@@ -30,7 +30,9 @@ namespace plat {
 
 /** performance.now(): milliseconds since the page was opened */
 double nowMs();
+/** window.confirm(text): a question the player answers with OK (true) or Cancel */
 bool confirm(const std::string& text);
+/** bytes fetched since page load */
 double downloaded();
 /** Date.now(): milliseconds since 1970 (UTC) */
 double dateMs();

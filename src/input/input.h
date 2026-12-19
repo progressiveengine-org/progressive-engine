@@ -34,7 +34,7 @@ struct WheelMapping {
   std::vector<int> shifter = {12, 13, 14, 15, 16, 17, 18};
 };
 
-/** Engine-facing input settings (game/settings.h embeds/aliases this). */
+/** Engine-facing input settings (game/settings.h inherits/embeds this). */
 struct InputSettings {
   double steerSensitivity = 1;
   bool speedGentle = true;
