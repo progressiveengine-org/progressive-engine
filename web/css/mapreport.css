@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ---------- 2.1.2: map problems reported from the picture (ui/mapreport.h) and the order of the regions ---------- */
+
+/* the bar at the top while a spot is being marked: only its ✕ takes taps – the picture under it stays the picture's
+   (#ui's children take pointer events: said again with #ui) */
+#ui > .mr-bar { pointer-events: none; }
+.mr-bar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 10px;
+  max-width: calc(100% - 24px); padding: 6px 6px 6px 14px; background: var(--panel); border: 1px solid var(--accent); border-radius: 26px;
+  font-size: 15px; font-weight: 600; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+.mr-bar[hidden] { display: none; }
+.mr-bar .mr-hint { flex: 1 1 auto; min-width: 0; }
+.mr-bar .mr-cancel { pointer-events: auto; min-width: 44px; min-height: 44px; border-radius: 22px; padding: 0 12px; font-size: 18px; }
+
+/* the form: the categories as big buttons, two in a row on a phone */
+.mr-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+.mr-cat { min-height: 52px; font-size: 15px; white-space: normal; }
+.mr-cat.on { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+.mr-note { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; color: var(--muted); font-size: 14px; }
+.mr-note textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06); color: inherit; resize: vertical; }
+.mr-form .buttons .btn, .mr-list-panel .buttons .btn { min-height: 48px; }
+
+/* the list */
+.mr-pick { width: 100%; min-height: 52px; font-size: 16px; margin: 6px 0 10px; }
+.mr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mr-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.mr-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.mr-text small { color: var(--muted); }
+.mr-text .mr-sent { color: var(--ok, #7ddc7d); }
+.mr-del { min-width: 48px; min-height: 48px; font-size: 18px; }
+.mr-message { color: var(--accent); }
+.mr-server { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+.mr-server input { min-height: 44px; font: inherit; font-size: 15px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06); color: inherit; }
+
+/* the order of the regions (the settings, the big map's layers): three buttons big enough for a finger */
+.region-sort, .bm-region-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.region-sort .btn.chip, .bm-region-sort .btn.chip { min-height: 44px; min-width: 56px; }
+.region-sort-label, .bm-region-sort > span { color: var(--muted); font-size: 13px; margin-right: 4px; }

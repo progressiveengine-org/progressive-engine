@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* 2.6.0, lane c: saved views and their pictures, scenes and movies (the editor's panels), a scene's bar, the strip
+   of a line ridden, the card of a line on the big map.  Tap targets are 44 px and more; nothing lies in the middle. */
+
+/* ---- the editor's bar: the camera beside the findings ---- */
+.ed-c26-bar { display: contents; }
+
+/* ---- the panels "Views" and "Scenes and movies" ---- */
+.ed-c26-view-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ed-c26-view-title { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.ed-card.ed-c26-view.on { border-color: var(--accent, #f6c817); }
+.ed-c26-stepper { align-items: center; }
+.ed-c26-steps { display: flex; align-items: center; gap: 6px; }
+.ed-c26-steps > .ed-btn { min-width: 44px; min-height: 44px; }
+.ed-c26-value { min-width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.ed-c26-bad, .ed-c26-memory { margin: 0; font-size: 14px; color: #ffb454; }
+.ed-c26-how { margin: 0; }
+.ed-c26-run > .ed-btn { flex: 1 1 auto; }
+.ed-c26-add.ed-c26-add-one { justify-content: flex-start; text-align: start; }
+
+/* the view's last picture over the live one: it blinks, so what changed since flickers */
+.ed-c26-blink { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 1; animation: ed-c26-blink 1.4s steps(1, end) infinite; }
+@keyframes ed-c26-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ed-c26-blink { animation-duration: 3s; } }
+
+/* ---- a scene played, a movie rendered: a small bar in the upper left corner (never in the picture kept) ---- */
+.c26-scenebar { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 30; display: flex; align-items: center; gap: 10px; max-width: min(92vw, 420px);
+  padding: 6px 6px 6px 12px; border-radius: 12px; background: rgba(16, 22, 30, 0.82); color: #fff; font-size: 14px; }
+.c26-scenebar-words { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.c26-scenebar-stop { min-height: 44px; min-width: 44px; }
+
+/* ---- riding a line: the strip at the foot of the picture ---- */
+.c26-ride { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 30; display: flex; flex-direction: column; gap: 6px;
+  width: min(96vw, 560px); max-height: 46vh; padding: 8px 10px; border-radius: 14px; background: rgba(16, 22, 30, 0.84); color: #fff; }
+.c26-ride-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.c26-ride-words b { font-size: 16px; overflow-wrap: anywhere; }
+.c26-ride-words small { opacity: 0.8; }
+.c26-ride-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.c26-ride-row > .btn { min-height: 44px; min-width: 44px; padding: 6px 12px; flex: 0 0 auto; }
+.c26-ride-row > .c26-ride-stops { flex: 1 1 auto; }
+.c26-ride-list { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; }
+.c26-ride-list > .btn { min-height: 44px; text-align: start; }
+@media (max-height: 480px) { .c26-ride { max-height: 70vh; width: min(96vw, 640px); } }
+
+/* ---- the big map: the card of the line chosen from the list ---- */
+.bm-linecard .bm-card-label { display: block; margin-top: 6px; opacity: 0.8; }
+.bm-linecard .bm-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bm-linecard .bm-row > .btn { min-height: 44px; min-width: 44px; }
+.bm-linecard .bm-card-stop { flex: 1 1 8em; text-align: center; overflow-wrap: anywhere; }
+.bm-linecard .bm-card-ride { width: 100%; min-height: 48px; margin-top: 8px; }
+
+/* a movie's size and rate of one's own: width x height @ pictures a second */
+.ed-c26-own { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ed-c26-own .ed-c26-num { width: 76px; min-height: 36px; text-align: end; }
+.ed-c26-own .ed-c26-rate { width: 60px; }

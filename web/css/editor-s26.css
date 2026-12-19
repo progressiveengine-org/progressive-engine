@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The world editor, 2.6.0 lane s: first-use cards, the search of "More", a thing's collision in its sheet. */
+
+/* a first-use card: under the bar, at the side on a wide picture – the middle of the picture stays free.
+   (v26-look: only the shell's own row of cards – "ed-cards" / "ed-card" are also the lists of Assets, My patches and
+   Findings, which this made float over their panels' fields and buttons) */
+.ed-root > .ed-cards { position: absolute; left: 8px; width: 420px; max-width: calc(100% - 16px); top: calc(var(--ed-top, 56px) + 44px); z-index: 2; display: flex; justify-content: flex-start; pointer-events: none; }
+.ed-root > .ed-cards[hidden] { display: none; }
+.ed-root > .ed-cards > .ed-card { pointer-events: auto; display: flex; align-items: center; gap: 10px; max-width: 420px; /* (2.6: plain lengths and a width of its own – the apps' page painter stretched the card across the window, where it took the view's gestures) */ box-sizing: border-box; padding: 8px 8px 8px 14px; border-radius: 14px;
+  background: rgba(16, 24, 34, 0.92); color: #fff; font-size: 14px; line-height: 1.35; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+.ed-root > .ed-cards > .ed-card p { margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ed-root > .ed-cards > .ed-card .ed-card-ok { flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+/* on a phone held sideways the card is narrow and low: it must not reach the picture's middle */
+@media (max-height: 480px) {
+  .ed-root > .ed-cards { width: 340px; }
+  .ed-root > .ed-cards > .ed-card { max-width: 340px; font-size: 13px; }
+}
+
+/* the search of the panel "More" */
+.ed-cmd-search { width: 100%; min-height: 44px; box-sizing: border-box; margin: 0 0 8px; font-size: 16px; }
+.ed-cmd-list { display: flex; flex-direction: column; gap: 6px; }
+.ed-cmd-hint { margin: -2px 4px 6px; font-size: 13px; }
+
+/* how a thing collides, in its sheet: a picture of the shape and its size */
+.ed-coll-is { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; }
+.ed-coll-is svg { width: 22px; height: 22px; flex: 0 0 auto; }

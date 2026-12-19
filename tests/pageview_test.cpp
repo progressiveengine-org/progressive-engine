@@ -1,0 +1,509 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// LINK: platform core
+/**
+ * The page seen without a browser (platform/native/pageview): style sheets matched and cascaded, the
+ * boxes laid out (block, lines, flex, grid, absolute), written back to the page (getBoundingClientRect),
+ * painted, and touched – a tap clicks, a finger scrolls, a field is typed into, a select chooses.  Text
+ * shaped and laid right to left (2.5): the game's own words in Arabic, Persian, Urdu, Hindi and Bengali
+ * against HarfBuzz's glyphs, the bidi order of words and runs.  Then the site's own sheets (web/css) over
+ * a page made like the game's menu.
+ *
+ *   tools/t.sh pageview_test [folder]   – with a folder: the pictures as PNG files there
+ */
+#include <cassert>
+#include <cmath>
+#include <filesystem>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "platform/canvas.h"
+#include "platform/dom.h"
+#include "platform/native/bidi.h"
+#include "platform/native/canvas_fonts.h"
+#include "platform/native/canvas_native.h"
+#include "platform/native/dom_native.h"
+#include "platform/native/native.h"
+#include "platform/native/pagecss.h"
+#include "platform/native/pageview.h"
+#include "platform/plat.h"
+
+using namespace fs;
+using dom::El;
+using dom::el;
+
+static void save(const pageview::Picture& p, const std::string& path) {
+  const Canvas c(p.width, p.height);
+  ImageData d;
+  d.width = p.width;
+  d.height = p.height;
+  d.data.assign(p.rgba, p.rgba + static_cast<size_t>(p.width) * static_cast<size_t>(p.height) * 4);
+  for (size_t i = 0; i < d.data.size(); i += 4) {
+    const int a = d.data[i + 3];
+    if (a > 0 && a < 255)
+      for (int k = 0; k < 3; k++) d.data[i + static_cast<size_t>(k)] = static_cast<uint8_t>(std::min(255, d.data[i + static_cast<size_t>(k)] * 255 / a));
+  }
+  c.getContext2D().putImageData(d, 0, 0);
+  assert(canvasNative::savePng(c, path));
+  std::printf("  %s\n", path.c_str());
+}
+
+static const uint8_t* px(const pageview::Picture& p, int x, int y) { return p.rgba + (static_cast<size_t>(y) * static_cast<size_t>(p.width) + static_cast<size_t>(x)) * 4; }
+
+static bool near(double a, double b, double eps = 0.6) { return std::abs(a - b) <= eps; }
+
+static void tap(double x, double y, int64_t id = 7) {
+  OverlayPointer p;
+  p.id = id;
+  p.x = x;
+  p.y = y;
+  p.type = "down";
+  pageview::pointer(p, false);
+  p.type = "up";
+  pageview::pointer(p, false);
+}
+
+int main(int argc, char** argv) {
+  const std::string out = argc > 1 ? argv[1] : "";
+  plat::native::setViewport(400, 300, 1);
+  const El view = el("canvas");
+  view.id("view");
+  const El ui = el("div");
+  ui.id("ui");
+  dom::body().append(view, ui);
+
+  // --- selectors and the cascade --------------------------------------------------------------
+  {
+    pageview::useSheets({R"(
+      :root { --gap: 6px; --accent: #ffcc00; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      #ui { position: fixed; inset: 0; pointer-events: none; }
+      #ui > * { pointer-events: auto; }
+      .row { display: flex; gap: var(--gap); padding: 10px; }
+      .row > .grow { flex: 1; }
+      .row button { width: 60px; height: 44px; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 304px; }
+      .grid > :nth-child(2) { grid-column: span 2; }
+      .abs { position: absolute; right: 8px; bottom: 8px; width: 50px; height: 20px; background: var(--accent); }
+      .lines { width: 100px; font-size: 10px; line-height: 12px; }
+      .hide:not(.keep) { display: none; }
+      .scroll { height: 50px; overflow: auto; }
+      .scroll div { height: 40px; }
+      .panel:has(> .flag) { border: 2px solid red; }
+      @media (max-width: 500px) { .wide-only { display: none; } }
+    )"});
+    const El row = el("div", "row");
+    const El a = el("button", "", "A"), grow = el("div", "grow", "x"), b = el("button", "", "B");
+    row.append(a, grow, b);
+    const El grid = el("div", "grid");
+    for (int i = 0; i < 4; i++) grid.append(el("div", "", std::to_string(i)));
+    const El abs = el("div", "abs");
+    const El lines = el("div", "lines", "one two three four five six seven eight nine ten");
+    const El gone = el("div", "hide", "gone"), kept = el("div", "hide keep", "kept"), wide = el("div", "wide-only", "wide");
+    const El scroll = el("div", "scroll");
+    for (int i = 0; i < 5; i++) scroll.append(el("div", "", "item " + std::to_string(i)));
+    const El panel = el("div", "panel");
+    panel.append(el("span", "flag", "!"));
+    ui.append(row, grid, abs, lines, gone, kept, wide, scroll, panel);
+    pageview::layoutNow(400, 300);
+
+    // flex: 10 px padding, the buttons 60 px, the middle takes the rest (400 - 20 - 120 - 12)
+    dom::Rect r = a.getBoundingClientRect();
+    assert(near(r.left, 10) && near(r.top, 10) && near(r.width, 60) && near(r.height, 44));
+    r = grow.getBoundingClientRect();
+    assert(near(r.left, 76) && near(r.width, 248));
+    r = b.getBoundingClientRect();
+    assert(near(r.left, 330));
+    assert(near(row.getBoundingClientRect().height, 64));
+    // grid: three columns of 98.67; the second item spans two
+    r = grid.child(1).getBoundingClientRect();
+    assert(near(r.left, 304.0 / 3 + 4 / 3.0 - 0.0, 1.5) && near(r.width, 2 * (296.0 / 3) + 4, 1));
+    r = grid.child(2).getBoundingClientRect();
+    assert(near(r.left, 0) && r.top > grid.child(0).getBoundingClientRect().top);
+    // absolute: bottom right of the window (#ui is fixed and fills it)
+    r = abs.getBoundingClientRect();
+    assert(near(r.left, 400 - 8 - 50) && near(r.top, 300 - 8 - 20));
+    // lines: the words wrap inside 100 px, 12 px a line
+    r = lines.getBoundingClientRect();
+    assert(r.height >= 24 && std::fmod(r.height, 12) < 0.01);
+    // display: none, :not(), @media
+    assert(gone.getBoundingClientRect().width == 0 && kept.getBoundingClientRect().width > 0 && wide.getBoundingClientRect().width == 0);
+    // scrolling: 5 × 40 px in a box of 50 px
+    assert(near(scroll.scrollHeight(), 200) && near(scroll.clientHeight(), 50));
+
+    // a tap on a button clicks it; on nothing of the interface: not taken
+    int clicks = 0;
+    a.onclick([&clicks] { clicks++; });
+    tap(40, 30);
+    assert(clicks == 1);
+    OverlayPointer p;
+    p.id = 3;
+    p.x = 200;
+    p.y = 290;
+    p.type = "down";
+    assert(!pageview::pointer(p, false));
+    assert(pageview::elementAt(40, 30) == a.handle());
+
+    // a finger dragged up in the scrolling box scrolls it, and clicks nothing
+    {
+      const dom::Rect sr = scroll.getBoundingClientRect();
+      int scrollClicks = 0;
+      scroll.onclick([&scrollClicks] { scrollClicks++; });
+      OverlayPointer d;
+      d.id = 9;
+      d.x = sr.left + 20;
+      d.y = sr.top + 40;
+      d.type = "down";
+      assert(pageview::pointer(d, false));
+      d.type = "move";
+      d.y -= 30;
+      pageview::pointer(d, false);
+      d.type = "up";
+      pageview::pointer(d, false);
+      assert(scrollClicks == 0);
+      assert(scroll.scrollTop() > 15);
+      pageview::layoutNow(400, 300);
+      assert(scroll.child(0).getBoundingClientRect().top < sr.top);
+    }
+    // the picture: the yellow box bottom right, transparent where nothing is
+    const pageview::Picture pic = pageview::paint(400, 300, 1);
+    assert(pic.rgba && pic.width == 400 && pic.height == 300);
+    {
+      const uint8_t* y = px(pic, 400 - 8 - 25, 300 - 8 - 10);
+      assert(y[0] > 240 && y[1] > 180 && y[2] < 40 && y[3] == 255);
+    }
+    assert(px(pic, 200, 200)[3] == 0);
+    if (!out.empty()) save(pic, out + "/pageview_basics.png");
+    // the same again: not painted anew
+    assert(pageview::paint(400, 300, 1).version == pic.version);
+    ui.replaceChildren();
+  }
+
+  // --- grid areas by name (the stage menu's foot) -------------------------------------------------
+  {
+    pageview::useSheets({R"(
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      #ui { position: fixed; inset: 0; }
+      .foot { display: grid; width: 300px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: 'kinds kinds kinds' 'place go mode'; gap: 10px; }
+      .kinds { grid-area: kinds; height: 20px; }
+      .go { grid-area: go; width: 40px; height: 40px; }
+      .place { grid-area: place; height: 30px; }
+      .mode { grid-area: mode; height: 30px; }
+    )"});
+    const El foot = el("div", "foot");
+    const El go = el("div", "go"), place = el("div", "place"), mode = el("div", "mode"), kinds = el("div", "kinds");
+    foot.append(place, go, mode, kinds);   // (not in the areas' order)
+    ui.append(foot);
+    pageview::layoutNow(400, 300);
+    const dom::Rect k = kinds.getBoundingClientRect(), g = go.getBoundingClientRect(), p = place.getBoundingClientRect(), m = mode.getBoundingClientRect();
+    assert(near(k.left, 0) && near(k.width, 300) && near(k.top, 0));
+    assert(near(g.top, 30) && near(g.left, 130) && near(g.width, 40));
+    assert(near(p.left, 0) && near(p.width, 120) && near(m.left, 180) && near(m.width, 120));
+    // a round button that holds its picture in the middle (the stage menu's start: display grid, place-items center)
+    pageview::useSheets({R"(
+      #ui { position: fixed; inset: 0; }
+      .go { display: grid; place-items: center; width: 84px; height: 84px; padding: 0; border: 0; border-radius: 50%; }
+      .go svg { width: 44%; height: 44%; }
+    )"});
+    ui.replaceChildren();
+    const El round = el("button", "go");
+    const El pic = el("svg");
+    pic.setAttribute("viewBox", "0 0 24 24");
+    pic.innerHTML(R"(<path d="M8 5v14l11-7z" fill="currentColor"/>)");
+    round.append(pic);
+    ui.append(round);
+    pageview::layoutNow(400, 300);
+    const dom::Rect rr = round.getBoundingClientRect(), pr = pic.getBoundingClientRect();
+    std::printf("  the round button: %.1f %.1f %.1f × %.1f, its picture %.1f %.1f %.1f × %.1f\n", rr.left, rr.top, rr.width, rr.height, pr.left, pr.top, pr.width, pr.height);
+    assert(near(rr.width, 84) && near(rr.height, 84));
+    assert(near(pr.width, 84 * 0.44) && near(pr.height, 84 * 0.44) && near(pr.left - rr.left, 84 * 0.28) && near(pr.top - rr.top, 84 * 0.28));
+    ui.replaceChildren();
+  }
+
+  // --- forms: a field typed into, a check box, a select -------------------------------------------
+  {
+    const El field = el("input");
+    field.type("text");
+    const El box = el("input");
+    box.type("checkbox");
+    const El sel = el("select");
+    for (const char* o : {"de", "en", "fr"}) {
+      const El opt = el("option", "", o);
+      opt.value(o);
+      sel.append(opt);
+    }
+    sel.value("de");
+    const El label = el("label", "", "tick");
+    const El labelled = el("input");
+    labelled.type("checkbox");
+    label.prepend(labelled);
+    ui.append(field, el("br"), box, el("br"), sel, el("br"), label);
+    std::string typed;
+    field.on("input", [&typed, field] { typed = field.value(); });
+    std::string chosen;
+    sel.on("change", [&chosen, sel] { chosen = sel.value(); });
+    pageview::layoutNow(400, 300);
+    dom::Rect r = field.getBoundingClientRect();
+    tap(r.left + 5, r.top + r.height / 2);
+    assert(pageview::wantsText());
+    pageview::text("Kassel");
+    pageview::key("Backspace", true);
+    assert(typed == "Kasse");
+    r = box.getBoundingClientRect();
+    tap(r.left + r.width / 2, r.top + r.height / 2);
+    assert(box.checked() && !pageview::wantsText());
+    r = label.getBoundingClientRect();
+    tap(r.right() - 3, r.top + r.height / 2);
+    assert(labelled.checked());
+    r = sel.getBoundingClientRect();
+    tap(r.left + 5, r.top + r.height / 2);
+    // the list of options over everything: the second row ("en")
+    pageview::Picture pic = pageview::paint(400, 300, 1);
+    if (!out.empty()) save(pic, out + "/pageview_select.png");
+    const double listH = 3 * 48, top = (300 - listH) / 2;
+    tap(200, top + 48 + 24);
+    assert(chosen == "en");
+    ui.replaceChildren();
+  }
+
+  // --- (2.5, lane y) shaping and right to left --------------------------------------------------
+  {
+    using canvasFonts::Layout;
+    canvasFonts::FontSpec f;
+    f.px = 100;   // (Noto's em is 1000 units: a glyph's advance in units is its width here in tenths)
+    const auto glyphs = [](const Layout& l) {
+      std::vector<int> v;
+      for (const auto& g : l.glyphs) v.push_back(g.index);
+      return v;
+    };
+    // The word "Settings" of the game's texts (web/lang/<code>.json, "settings"), shaped: the glyphs, left to right,
+    // and the width, as HarfBuzz gives them for the font alone (hb_shape with the bundled Noto Sans Arabic,
+    // Devanagari and Bengali at weight 400 – the joined forms, the lam-alef ligature, the conjuncts, the vowel signs
+    // put before their consonant).
+    struct Want {
+      const char* lang;
+      const char* text;
+      std::vector<int> ids;
+      int advance;
+    };
+    const std::vector<Want> wants = {
+        {"ar", "الإعدادات", {263, 13, 7, 27, 7, 28, 48, 301, 9, 72, 7}, 3801},
+        {"fa", "تنظیمات", {263, 13, 8, 77, 294, 17, 258, 43, 258, 15, 263, 20}, 3587},
+        {"ur", "سیٹنگز", {258, 30, 280, 59, 258, 15, 286, 17, 294, 17, 36}, 2777},
+        {"hi", "सेटिंग्स", {85, 38, 533, 64, 737, 212, 85}, 2396},
+        {"bn", "সেটিংস", {371, 53, 338, 36, 305, 9, 53}, 2858},
+    };
+    for (const Want& w : wants) {
+      for (bool rtlBase : {false, true}) {
+        Layout l;
+        assert(canvasFonts::layout(f, w.text, 0, l, rtlBase));
+        const std::vector<int> got = glyphs(l);
+        std::printf("  %s %s:", w.lang, rtlBase ? "rtl" : "ltr");
+        for (int g : got) std::printf(" %d", g);
+        std::printf("  (%.1f px)\n", l.width);
+        assert(got == w.ids);
+        assert(near(l.width, w.advance / 10.0, 0.05));
+        // (left to right: each glyph starts where the one before ends, marks aside)
+        assert(l.glyphs.front().x <= l.glyphs.back().x);
+      }
+    }
+    // a letter alone is not the letter joined: the first of "تنظیمات" (teh) alone, then as the word begins (its right end)
+    {
+      Layout alone, word;
+      assert(canvasFonts::layout(f, "ت", 0, alone) && canvasFonts::layout(f, "تنظیمات", 0, word));
+      // (Noto Sans Arabic draws a letter's dots as a mark of their own: its body is the last glyph, the rightmost)
+      std::printf("  teh alone %d, beginning the word %d\n", alone.glyphs.back().index, word.glyphs.back().index);
+      assert(alone.glyphs.back().index == 13 && word.glyphs.back().index == 20);
+    }
+    // marks sit on their letter (Hindi's anusvara above, moved up – not on the baseline beside it)
+    {
+      Layout l;
+      assert(canvasFonts::layout(f, "सेटिंग्स", 0, l));
+      double maxShift = 0;
+      for (const auto& g : l.glyphs) maxShift = std::max(maxShift, std::abs(g.y));
+      std::printf("  hi: the marks moved up to %.1f px\n", maxShift);
+    }
+    // bidi in one text: Latin and Arabic in a left-to-right text – the Arabic run's letters from the right; in a
+    // right-to-left one the runs change places (the Latin word right of the Arabic one … left of it)
+    {
+      Layout ltr, rtl, latin, arabic;
+      const std::string mixed = "DriveSim \xd8\xa7\xd9\x84\xd8\xa5\xd8\xb9\xd8\xaf\xd8\xa7\xd8\xaf\xd8\xa7\xd8\xaa";   // "DriveSim الإعدادات"
+      assert(canvasFonts::layout(f, mixed, 0, ltr, false) && canvasFonts::layout(f, mixed, 0, rtl, true));
+      assert(canvasFonts::layout(f, "DriveSim", 0, latin) && canvasFonts::layout(f, "الإعدادات", 0, arabic));
+      const size_t nl = latin.glyphs.size(), na = arabic.glyphs.size();
+      assert(ltr.glyphs.size() == nl + na + 1 && rtl.glyphs.size() == nl + na + 1);
+      // left to right: "DriveSim", the space, the Arabic word as it is seen alone
+      for (size_t i = 0; i < nl; i++) assert(ltr.glyphs[i].index == latin.glyphs[i].index);
+      for (size_t i = 0; i < na; i++) assert(ltr.glyphs[nl + 1 + i].index == arabic.glyphs[i].index);
+      // right to left: the Arabic word first (leftmost), then the space, then "DriveSim"
+      for (size_t i = 0; i < na; i++) assert(rtl.glyphs[i].index == arabic.glyphs[i].index);
+      for (size_t i = 0; i < nl; i++) assert(rtl.glyphs[na + 1 + i].index == latin.glyphs[i].index);
+      assert(near(ltr.width, rtl.width, 0.01));
+    }
+    // a number in a right-to-left sentence stays as it is written (bidi: European digits), brackets are mirrored
+    {
+      const std::u32string t = bidi::decode("السرعة (50 km/h)");
+      const std::vector<bidi::Run> runs = bidi::visualRuns(t, true);
+      // seen from the left: "50 km/h" (level 2) … the Arabic word (level 1) rightmost
+      assert(runs.size() >= 2 && runs.back().start == 0 && runs.back().rtl());
+      bool latin = false;
+      for (const auto& r : runs)
+        if (r.level == 2 && t[r.start] == U'5') latin = true;
+      assert(latin);
+      const std::vector<uint8_t> lv = {0, 1, 1, 2, 2, 1, 0};
+      assert((bidi::visualOrder(lv) == std::vector<size_t>{0, 5, 3, 4, 2, 1, 6}));
+    }
+
+    // the page: a right-to-left block – its words from the right, a Latin run in it left to right, text-align start
+    pageview::useSheets({R"(
+      html, body { margin: 0; }
+      #ui { position: fixed; inset: 0; }
+      .t { width: 360px; font: 20px sans-serif; }
+      .flexrow { display: flex; width: 360px; }
+      .flexrow > div { width: 50px; height: 20px; }
+    )"});
+    const El rtlBox = el("div", "t");
+    rtlBox.dir("rtl");
+    // (ar: "السرعة DriveSim 2 الإعدادات" – each word an element of its own, to find it)
+    const El w1 = el("span", "", "السرعة"), w2 = el("span", "", "DriveSim"), w3 = el("span", "", "2"), w4 = el("span", "", "الإعدادات");
+    rtlBox.append(w1, " ", w2, " ", w3, " ", w4);
+    const El ltrBox = el("div", "t");
+    const El l1 = el("span", "", "Hello"), l2 = el("span", "", "مرحبا"), l3 = el("span", "", "بالعالم");
+    ltrBox.append(l1, " ", l2, " ", l3);
+    const El row = el("div", "flexrow");
+    row.dir("rtl");
+    const El fa = el("div"), fb = el("div");
+    row.append(fa, fb);
+    ui.append(rtlBox, ltrBox, row);
+    pageview::layoutNow(400, 300);
+    const dom::Rect r1 = w1.getBoundingClientRect(), r2 = w2.getBoundingClientRect(), r3 = w3.getBoundingClientRect(), r4 = w4.getBoundingClientRect();
+    std::printf("  rtl line: %.1f+%.1f %.1f+%.1f %.1f+%.1f %.1f+%.1f (box right %.1f)\n", r1.left, r1.width, r2.left, r2.width, r3.left, r3.width, r4.left, r4.width, rtlBox.getBoundingClientRect().right());
+    // the first word at the right edge (text-align start), the Latin run "DriveSim 2" left to right to its left, the last word leftmost
+    assert(near(r1.right(), 360, 1));
+    assert(r2.right() < r1.left && r3.left > r2.right() && r3.right() < r1.left && r4.right() < r2.left);
+    const dom::Rect q1 = l1.getBoundingClientRect(), q2 = l2.getBoundingClientRect(), q3 = l3.getBoundingClientRect();
+    std::printf("  ltr line: %.1f %.1f %.1f\n", q1.left, q2.left, q3.left);
+    // left to right: "Hello" at the left, then the Arabic run – its first word right of its second
+    assert(near(q1.left, 0, 1) && q3.left > q1.right() && q2.left > q3.right());
+    // flex in a right-to-left box: the first item at the right
+    assert(near(fa.getBoundingClientRect().right(), 360, 0.6) && fb.getBoundingClientRect().right() <= fa.getBoundingClientRect().left + 0.6);
+    {
+      const pageview::Picture pic = pageview::paint(400, 300, 1);
+      if (!out.empty()) save(pic, out + "/pageview_rtl.png");
+    }
+    ui.replaceChildren();
+  }
+
+  // --- (2.5, lane y) the game's titles in five scripts – also as a page for Chromium (tools/ci/compare-shaping.py) ----
+  {
+    // (name.pageTitle and "free" of web/lang/<code>.json, {name} = DriveSim: Arabic, Persian and Urdu right to left with a
+    //  Latin name and "3D" in them; Hindi and Bengali with conjuncts and vowel signs)
+    const std::vector<std::pair<std::string, std::string>> lines = {
+        {"ar", "DriveSim – محاكي مدرسة قيادة مجاني ثلاثي الأبعاد"},
+        {"fa", "DriveSim – شبیه‌ساز رایگان و سه‌بعدی آموزش رانندگی"},
+        {"ur", "DriveSim – مفت 3D ڈرائیونگ اسکول سمیلیٹر"},
+        {"hi", "DriveSim – मुफ़्त 3D ड्राइविंग-स्कूल सिम्युलेटर"},
+        {"bn", "DriveSim – ফ্রি 3D ড্রাইভিং স্কুল সিমুলেটর"},
+        {"ar", "قيادة حرة · تابع القيادة"},
+        {"fa", "رانندگی آزاد · ادامه رانندگی"},
+        {"ur", "آزاد ڈرائیونگ · ڈرائیونگ جاری رکھیں"},
+        {"hi", "फ़्री ड्राइव · ड्राइविंग जारी रखें"},
+        {"bn", "মুক্ত ড্রাইভ · আবার চালান"},
+    };
+    const std::string css = R"(
+      html, body { margin: 0; }
+      #ui { position: fixed; inset: 0; background: #000; }
+      .l { height: 44px; line-height: 44px; padding: 0 12px; font-size: 22px; color: #fff; white-space: nowrap; }
+    )";
+    pageview::useSheets({css + ".l { font-family: sans-serif; }"});
+    for (const auto& [lang, t] : lines) {
+      const El l = el("div", "l", t);
+      if (lang == "ar" || lang == "fa" || lang == "ur") l.dir("rtl");
+      ui.append(l);
+    }
+    plat::native::setViewport(640, 440, 1);
+    pageview::layoutNow(640, 440);
+    const pageview::Picture pic = pageview::paint(640, 440, 1);
+    // (something drawn on each line, and the right-to-left ones from the right)
+    for (int i = 0; i < 10; i++) {
+      int left = 640, right = -1;
+      for (int y = i * 44 + 6; y < i * 44 + 38; y++)
+        for (int x = 0; x < 640; x++)
+          if (px(pic, x, y)[0] > 128) left = std::min(left, x), right = std::max(right, x);
+      const bool rtl = i % 5 < 3;
+      std::printf("  line %d: ink %d … %d\n", i, left, right);
+      assert(right > left + 100);
+      if (rtl) assert(right >= 640 - 12 - 3 && right <= 640 - 12 + 1);
+      else assert(left >= 12 - 1 && left <= 12 + 3);
+    }
+    if (!out.empty()) {
+      save(pic, out + "/shaping.png");
+      // the same page for a browser, with the same fonts
+      const std::string fonts = std::filesystem::absolute("third_party/fonts").string();
+      std::string html = "<!doctype html><html><head><meta charset=utf-8><style>\n";
+      const auto face = [&](const char* fam, const char* file, int w) {
+        html += "@font-face { font-family: '" + std::string(fam) + "'; src: url('file://" + fonts + "/" + file + "'); font-weight: " + std::to_string(w) + "; }\n";
+      };
+      face("FS Noto Sans", "NotoSans-400.ttf", 400);
+      face("FS Arabic", "NotoSansArabic-Regular.ttf", 400);
+      face("FS Devanagari", "NotoSansDevanagari-Regular.ttf", 400);
+      face("FS Bengali", "NotoSansBengali-Regular.ttf", 400);
+      html += css + "\n#ui { position: static; width: 640px; height: 440px; }\n.l { font-family: 'FS Noto Sans', 'FS Arabic', 'FS Devanagari', 'FS Bengali'; }\n</style></head><body><div id=ui>\n";
+      for (const auto& [lang, t] : lines) {
+        const bool r = lang == "ar" || lang == "fa" || lang == "ur";
+        html += "<div class=l lang=" + lang + (r ? " dir=rtl" : "") + ">" + t + "</div>\n";
+      }
+      html += "</div></body></html>\n";
+      FILE* f = std::fopen((out + "/shaping.html").c_str(), "wb");
+      assert(f);
+      std::fwrite(html.data(), 1, html.size(), f);
+      std::fclose(f);
+      std::printf("  %s/shaping.html\n", out.c_str());
+    }
+    ui.replaceChildren();
+    plat::native::setViewport(400, 300, 1);
+  }
+
+  // --- the site's own sheets over a page made as the game's menu is -------------------------------
+  {
+    plat::native::mount(plat::locationBase(), "web");
+    pageview::install(view, plat::locationBase());
+    const El o = el("div", "overlay");
+    const El panel = el("div", "panel narrow");
+    panel.innerHTML("<h1>DriveSim<span>:</span> Your Streets</h1><p>Practise the traffic rules on real streets.</p>");
+    const El buttons = el("div", "buttons");
+    const El go = el("button", "btn", "Drive");
+    const El more = el("button", "btn ghost", "Settings");
+    buttons.append(go, more);
+    panel.append(buttons);
+    o.append(panel);
+    ui.append(o);
+    plat::native::setViewport(390, 844, 1);
+    pageview::layoutNow(390, 844);
+    const dom::Rect pr = panel.getBoundingClientRect();
+    std::printf("  the menu's panel: %.1f %.1f %.1f × %.1f\n", pr.left, pr.top, pr.width, pr.height);
+    // the panel in the middle of the phone, inside it with the overlay's 16 px
+    assert(pr.left >= 15.5 && pr.right() <= 390 - 15.5 && pr.top > 0 && pr.bottom() < 844);
+    const dom::Rect gr = go.getBoundingClientRect();
+    assert(gr.height >= 40 && gr.width > 40);
+    int started = 0;
+    go.onclick([&started] { started++; });
+    double x, y;
+    int h;
+    assert(pageview::find("button", "Drive", x, y, h) && h == go.handle());
+    tap(x, y);
+    assert(started == 1);
+    const pageview::Picture pic = pageview::paint(390, 844, 1);
+    // the panel is the page's solid colour (#18222e), the overlay darkens the rest
+    {
+      const uint8_t* c = px(pic, static_cast<int>(pr.left + 8), static_cast<int>(pr.top + 8));
+      assert(c[3] == 255 && c[0] < 40 && c[2] < 60);
+    }
+    if (!out.empty()) save(pic, out + "/pageview_menu.png");
+    pageview::uninstall();
+  }
+  std::printf("pageview_test: ok\n");
+  return 0;
+}

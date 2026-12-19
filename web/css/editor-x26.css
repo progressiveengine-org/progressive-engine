@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The world editor, 2.6.0 lane x: the list "Changes" with a "Take back" per change, notes with colours, the box of
+   what is selected, the checks' rows. */
+
+/* a change of the list: what it was, and its "Take back" (44 px, at the row's end) */
+.ed-steps li.ed-step { display: flex; align-items: center; gap: 8px; }
+.ed-step .ed-step-what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ed-step .ed-step-revert { flex: 0 0 auto; min-width: 44px; min-height: 44px; font-size: 13px; }
+.ed-step .ed-step-revert.on { outline: 2px solid #ffd23c; }
+
+/* a size one can type (a collision shape's rows): the field between − and +, its unit after it */
+.ed-ctl input.ed-num { width: 76px; min-height: 44px; box-sizing: border-box; margin: 0 2px; text-align: right; font-size: 16px; }
+.ed-ctl .ed-unit { margin: 0 6px 0 2px; font-size: 13px; opacity: 0.8; }
+/* a collision shape while a corner is pulled */
+.ed-outlines polygon.coll.pull { stroke-dasharray: 6 4; }
+
+/* what is selected, in three dimensions: the edges of the box it stands in */
+.ed-outlines path.sel3d { fill: none; stroke: #ffd23c; stroke-width: 2; stroke-linejoin: round; pointer-events: none; }
+.ed-outlines path.sel3d.moving { stroke-dasharray: 6 4; }
+
+/* notes: a kind has a colour – on the chips of the panel, the note's card and its pin; a note to the player alone has a dashed rim */
+.ed-note-cats { flex-wrap: wrap; }
+.ed-note-cat, .ed-note-kind { border-left: 6px solid #ffd23f; }
+.ed-note-cat-todo, .ed-note.ed-note-cat-todo .ed-note-kind { border-left-color: #ff7a3d; }
+.ed-note-cat-ask, .ed-note.ed-note-cat-ask .ed-note-kind { border-left-color: #3fb6ff; }
+.ed-note-cat-fix, .ed-note.ed-note-cat-fix .ed-note-kind { border-left-color: #ff4f6d; }
+.ed-note-cat-idea, .ed-note.ed-note-cat-idea .ed-note-kind { border-left-color: #6fdc6f; }
+.ed-note .ed-note-about { display: block; font-size: 13px; }
+.ed-note .ed-note-kind, .ed-note .ed-note-private { min-width: 44px; min-height: 44px; }
+.ed-outlines circle.pin.on.note-todo { fill: #ff7a3d; }
+.ed-outlines circle.pin.on.note-ask { fill: #3fb6ff; }
+.ed-outlines circle.pin.on.note-fix { fill: #ff4f6d; }
+.ed-outlines circle.pin.on.note-idea { fill: #6fdc6f; }
+.ed-outlines circle.pin.note-own { stroke-dasharray: 3 2; }
+
+/* dimension lines: what is selected to the kerb, the wall, the nearest thing (thin, dashed – the picture stays free);
+   those kept from the tape dimmed; each with its length at its middle */
+.ed-outlines polyline.dim { fill: none; stroke: #7fe3ff; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ed-outlines polyline.dim.kept { stroke: rgba(255, 255, 255, 0.55); }
+.ed-outlines text.dimtext { fill: #fff; font-size: 13px; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, 0.75); stroke-width: 3px; pointer-events: none; }
+.ed-outlines text.dimtext.kept { fill: rgba(255, 255, 255, 0.75); }
+/* the sheet's distances: a row per line, the field between − and + */
+.ed-dims .ed-dim .ed-step { min-width: 44px; min-height: 44px; }
+.ed-dims .ed-dims-show { margin-top: 6px; }
+
+/* the picture from the air: the world's buildings and kerbs as thin lines over it; the neighbours' services */
+.ed-outlines polygon.aerial-ol { fill: none; stroke: #ffe066; stroke-width: 1.2; stroke-dasharray: none; }
+.ed-outlines polyline.aerial-ol.kerb { fill: none; stroke: #7fe3ff; stroke-width: 1.2; stroke-dasharray: none; }
+.ed-aerial-abroad.on { outline: 2px solid #ffd23c; }

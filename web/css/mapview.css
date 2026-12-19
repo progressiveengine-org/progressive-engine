@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* 2.0: the big map's light style, its search lists (all places, online hits) – ui/bigmap.cpp, ui/addresspicker.h */
+.bm-tools .btn.ghost.bm-style { min-width: 44px; font-size: 18px; }
+.bm-tools .btn.ghost.bm-style[aria-pressed="true"] { background: #f2efe9; color: #1d2733; border-color: #f2efe9; }
+.overlay.bigmap.bm-light { background: #aad3df; }
+/* the lists of the search field: long ones scroll (every town of the map is offered when nothing is typed yet) */
+.bm-top .bm-search .addr-list { max-height: min(60vh, 460px); overflow-y: auto; overscroll-behavior: contain; }
+.addr-list button.addr-dim { opacity: 0.55; }
+.addr-list .addr-note { display: block; font-size: 11px; color: var(--muted); padding: 2px 4px 4px; }
+.addr-list .addr-head { display: block; font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 4px 0; }
+/* 2.1.3: the orders the map's search lists its hits in (ui/addresspicker.h: shown only while there are hits) */
+.addr-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+.addr-sort[hidden] { display: none; }
+.addr-sort .btn.chip { min-height: 44px; min-width: 44px; padding: 4px 10px; font-size: 13px; }
+.addr-sort-title { color: var(--muted); font-size: 12px; margin-right: 2px; }
+/* (a phone: the chips alone, in one row – the title stays the row's accessible name) */
+@media (max-width: 640px), (max-height: 480px) { .addr-sort .addr-sort-title { display: none; } }
+.bm-top .bm-search .addr-sort { background: var(--panel-solid); border-radius: 8px; padding: 2px 6px; }
