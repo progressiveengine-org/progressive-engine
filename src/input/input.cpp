@@ -474,6 +474,27 @@ void Input::untouched() {
   touch.steer = 0;
 }
 
+void Input::clearHeld() {
+  keys.clear();
+  dragging = false;
+  rmbDown_ = false;
+  altHeld_ = false;
+  lookId = -1;
+  glance = false;
+  fingers.clear();
+  pinch = 0;
+  touch.active = false;
+  touch.steer = touch.pitch = touch.throttle = touch.brake = touch.clutch = 0;
+  stick.x = stick.y = 0;
+  c.throttle = 0;
+  c.starter = false;
+  c.horn = false;
+  c.steer = 0;
+  cam.yaw = cam.pitch = cam.right = cam.fwd = cam.dolly = 0;
+  cam.keyRight = cam.keyFwd = cam.keyUp = cam.lift = cam.speed = 0;
+  syncPointerLock();
+}
+
 void Input::press(const std::string& code, bool down) {
   mode = "touch";
   // (`new KeyboardEvent(down ? 'keydown' : 'keyup', { code })`: an event of the game's own making, not trusted)

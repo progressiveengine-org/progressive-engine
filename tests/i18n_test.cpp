@@ -986,11 +986,14 @@ void everyTextTheProgramAsksFor() {
   // 'every text the program asks for exists'
   std::set<std::string> asked;
   size_t files = 0;
-  for (const auto& entry : std::filesystem::recursive_directory_iterator("src")) {
-    const std::string path = entry.path().string();
-    if (!entry.is_regular_file() || !(endsWith(path, ".cpp") || endsWith(path, ".h"))) continue;
-    files++;
-    asksFor(readFile(path), asked);
+  for (const char* root : {"src", "external/progressive-engine/src"}) {
+    if (!std::filesystem::is_directory(root)) continue;
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(root)) {
+      const std::string path = entry.path().string();
+      if (!entry.is_regular_file() || !(endsWith(path, ".cpp") || endsWith(path, ".h"))) continue;
+      files++;
+      asksFor(readFile(path), asked);
+    }
   }
   // (the original looks for more than a hundred texts in its code; the port grows towards that – what must be
   // found today are the texts its own tables name: the buttons of keys.cpp, the words of violations.cpp)

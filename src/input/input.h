@@ -276,6 +276,9 @@ class Input {
   /** Let go of the on-screen controls (the tilt steering was switched off): the keys take over again. */
   void untouched();
 
+  /** Release every held key, touch and mouse drag (opening a text-entry modal over the game). */
+  void clearHeld();
+
   /** A button on the screen stands in for a key (down / up). */
   void press(const std::string& code, bool down);
 
