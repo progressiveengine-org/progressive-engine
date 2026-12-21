@@ -1,0 +1,579 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* DriveSim 3.0.0 — Rich glassmorphic loading overlay, slideshow, subsystem chips & telemetry drawer */
+
+.overlay.loading-screen {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: #0b1119;
+  backdrop-filter: none;
+  pointer-events: auto;
+  color: #f4f7fb;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Liberation Sans', sans-serif;
+  isolation: isolate;
+}
+
+/* Full-bleed rotating Baunatal showcase slideshow with subtle Ken Burns drift */
+.loading-screen .load-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 25%, #1a2c42 0%, #0b1119 78%);
+}
+
+.loading-screen .load-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 1.1s ease, transform 9s linear;
+  will-change: opacity, transform;
+  pointer-events: none;
+  user-select: none;
+}
+
+.loading-screen .load-slide.is-active {
+  opacity: 1;
+  transform: scale(1.0);
+}
+
+.loading-screen .load-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(7, 12, 20, 0.88) 0%, rgba(7, 12, 20, 0.68) 42%, rgba(7, 12, 20, 0.26) 100%),
+    linear-gradient(180deg, rgba(7, 12, 20, 0.58) 0%, rgba(7, 12, 20, 0.10) 34%, rgba(7, 12, 20, 0.78) 100%);
+}
+
+/* Top bar: brand identity + collapsible telemetry draw toggle */
+.loading-screen .load-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 16px max(24px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.loading-screen .load-brand {
+  pointer-events: auto;
+  display: grid;
+  gap: 3px;
+}
+
+.loading-screen .load-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffcc33;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+
+.loading-screen .load-brand h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.8vw, 36px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.7);
+}
+
+.loading-screen .load-brand h1 span {
+  color: #ffcc00;
+}
+
+.loading-screen .load-telemetry-toggle {
+  pointer-events: auto;
+  flex: none;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(12, 20, 31, 0.66);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #eaf2fb;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s, transform 0.12s;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34);
+}
+
+.loading-screen .load-telemetry-toggle:hover,
+.loading-screen .load-telemetry-toggle:focus-visible {
+  border-color: #ffcc00;
+  background: rgba(26, 38, 54, 0.86);
+  outline: none;
+}
+
+.loading-screen .load-telemetry-toggle.on {
+  border-color: rgba(54, 184, 255, 0.72);
+  background: rgba(22, 94, 156, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(54, 184, 255, 0.25), 0 8px 28px rgba(0, 0, 0, 0.42);
+}
+
+/* Main cinematic glass card anchored bottom-left so the Baunatal scene stays unobstructed */
+.loading-screen .load-content {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 76px max(24px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.loading-screen .load-card {
+  pointer-events: auto;
+  width: min(680px, 100%);
+  display: grid;
+  gap: 14px;
+  padding: 22px 24px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: linear-gradient(160deg, rgba(13, 22, 34, 0.82) 0%, rgba(9, 15, 24, 0.72) 100%);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.24s ease, opacity 0.24s ease;
+}
+
+.loading-screen .load-stage {
+  margin: 0;
+  font-size: clamp(15px, 1.45vw, 18px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+  letter-spacing: 0.005em;
+}
+
+/* Progress bar + glow fill */
+.loading-screen .load-progress-wrap {
+  position: relative;
+}
+
+.loading-screen .load-card .progress {
+  position: relative;
+  height: 10px;
+  margin: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.loading-screen .load-card .progress i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb800 0%, #ffd94a 48%, #38b6ff 100%);
+  box-shadow: 0 0 16px rgba(255, 204, 0, 0.55);
+  transition: width 0.24s cubic-bezier(0.22, 0.8, 0.24, 1);
+  animation: none;
+}
+
+/* Live stats row: percent, elapsed, MB/kB + MB/s */
+.loading-screen .load-stats-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.loading-screen .load-pct {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffcc00;
+  line-height: 1;
+}
+
+.loading-screen .load-elapsed {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c7d7ea;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.loading-screen .load-bytes {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: #a9c2dc;
+}
+
+/* Six subsystem telemetry chips */
+.loading-screen .load-subsystems {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.loading-screen .load-chip {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.045);
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  min-width: 0;
+}
+
+.loading-screen .load-chip-dot {
+  grid-row: 1 / 3;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.30);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+  transition: background 0.18s, box-shadow 0.18s;
+}
+
+.loading-screen .load-chip-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e9f2fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.loading-screen .load-chip-detail {
+  font-size: 11px;
+  line-height: 1.25;
+  color: #9cb3cb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.loading-screen .load-chip.active {
+  border-color: rgba(56, 184, 255, 0.56);
+  background: rgba(28, 92, 146, 0.26);
+}
+
+.loading-screen .load-chip.active .load-chip-dot {
+  background: #38b6ff;
+  box-shadow: 0 0 0 3px rgba(56, 184, 255, 0.24), 0 0 10px rgba(56, 184, 255, 0.8);
+}
+
+.loading-screen .load-chip.done {
+  border-color: rgba(55, 200, 113, 0.42);
+  background: rgba(24, 94, 58, 0.22);
+}
+
+.loading-screen .load-chip.done .load-chip-dot {
+  background: #37c871;
+  box-shadow: 0 0 0 2px rgba(55, 200, 113, 0.22);
+}
+
+.loading-screen .load-chip.done .load-chip-detail {
+  color: #9ce2bb;
+}
+
+/* Fahrschule practical-exam tip caption */
+.loading-screen .load-caption {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.loading-screen .load-tip-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffcc00;
+}
+
+.loading-screen .load-caption-loc {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8ec5ff;
+}
+
+.loading-screen .load-tip {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #dde8f4;
+}
+
+.loading-screen .load-slide-dots {
+  position: absolute;
+  right: max(28px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(10, 16, 24, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.loading-screen .load-slide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.34);
+  transition: width 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.loading-screen .load-slide-dot.is-active {
+  width: 22px;
+  border-radius: 999px;
+  background: #ffcc00;
+  box-shadow: 0 0 10px rgba(255, 204, 0, 0.65);
+}
+
+/* Collapsible debug telemetry drawer (right panel) */
+.loading-screen .load-drawer {
+  position: absolute;
+  top: max(74px, calc(env(safe-area-inset-top) + 66px));
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px));
+  z-index: 6;
+  width: min(430px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: rgba(8, 13, 21, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.58);
+  overflow: hidden;
+  pointer-events: auto;
+  transition: transform 0.24s ease, opacity 0.24s ease;
+}
+
+.loading-screen .load-drawer[hidden] {
+  display: none !important;
+}
+
+.loading-screen .load-drawer-head,
+.loading-screen .load-drawer-sub {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8ec5ff;
+}
+
+.loading-screen .load-drawer-head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.loading-screen .load-drawer-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.loading-screen .load-dstat {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  min-width: 0;
+}
+
+.loading-screen .load-dstat:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.loading-screen .load-dstat small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #9bb2ca;
+}
+
+.loading-screen .load-dstat b {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.loading-screen .load-log {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(4, 8, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #cfe1f5;
+}
+
+.loading-screen .load-log-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* When telemetry drawer is open on wide screens, pull the card left so nothing overlaps */
+@media (min-width: 1120px) {
+  .loading-screen.debug-open .load-content {
+    padding-right: 480px;
+  }
+}
+
+/* Stuck notice inside the glass card */
+.loading-screen .load-stuck {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 176, 32, 0.55);
+  background: rgba(64, 34, 8, 0.48);
+}
+
+.loading-screen .load-stuck p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #ffebc2;
+}
+
+/* Narrow / mobile screens */
+@media (max-width: 760px) {
+  .loading-screen .load-top {
+    padding: 14px 14px 10px;
+  }
+  .loading-screen .load-content {
+    padding: 64px 14px 14px;
+  }
+  .loading-screen .load-card {
+    padding: 16px;
+    gap: 10px;
+  }
+  .loading-screen .load-subsystems {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .loading-screen .load-slide-dots {
+    right: 14px;
+    bottom: 14px;
+  }
+  .loading-screen .load-drawer {
+    top: 66px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: 56px;
+  }
+  .loading-screen.debug-open .load-content {
+    opacity: 0.25;
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-screen .load-slide,
+  .loading-screen .load-card,
+  .loading-screen .load-slide-dot {
+    transition: none;
+  }
+  .loading-screen .load-slide.is-active {
+    transform: none;
+  }
+}
+
+/* Pre-WASM boot screen polish (index.html #boot) */
+#boot.ls-boot {
+  background:
+    linear-gradient(180deg, rgba(8, 13, 21, 0.62) 0%, rgba(8, 13, 21, 0.86) 100%),
+    #101a26 url('../assets/loading/slide_01_tha_fahrschule.jpg') center / cover no-repeat;
+}
+#boot .boot-panel {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 26px 30px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(11, 18, 28, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  max-width: min(540px, 90vw);
+}
+#boot .boot-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffcc33;
+}
+#boot b {
+  font-size: 26px;
+  color: #fff;
+}
+#boot b span {
+  color: #ffcc00;
+}
+#boot .boot-tip {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #cddcea;
+  max-width: 420px;
+}
+#boot progress {
+  width: min(68vw, 340px);
+  height: 8px;
+  accent-color: #ffcc00;
+}
+#boot .boot-meta {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #9ab3c9;
+  letter-spacing: 0.02em;
+}

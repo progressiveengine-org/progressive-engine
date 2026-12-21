@@ -32,8 +32,6 @@ namespace plat {
 double nowMs();
 /** window.confirm(text): a question the player answers with OK (true) or Cancel */
 bool confirm(const std::string& text);
-/** bytes fetched since page load */
-double downloaded();
 /** Date.now(): milliseconds since 1970 (UTC) */
 double dateMs();
 /** minutes the local time is behind UTC at that moment (`new Date(ms).getTimezoneOffset()`: -60 in a German winter) */
@@ -288,4 +286,12 @@ Task<std::string> hidDescriptor();
 std::vector<uint8_t> hidTakeReport();
 
 }  // namespace plat
+
+/** Bytes fetched since the page opened (browser resource timing / native test counter). */
+double downloaded();
+
+namespace plat {
+inline double downloaded() { return ::fs::downloaded(); }
+}  // namespace plat
+
 }  // namespace fs

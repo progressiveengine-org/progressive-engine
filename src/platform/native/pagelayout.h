@@ -108,6 +108,8 @@ struct Env {
 std::unique_ptr<Box> build(RNode& root, const Sheets& sheets, const std::function<bool(const RNode&)>& skip);
 /** lay them out for the window */
 void layout(Box& root, const Env& env);
+/** re-run only the placement/scroll/clip pass on an already laid-out box tree */
+void reposition(Box& root, const Env& env);
 /** call fn for every box, parents first */
 void walk(Box& b, const std::function<void(Box&)>& fn);
 /** text as written in a style (text-transform) */

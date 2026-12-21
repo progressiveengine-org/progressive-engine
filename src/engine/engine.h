@@ -322,6 +322,8 @@ class Texture {
   bool ownsImage = false;
   /** (2.8.0) true to immediately release CPU `image`/`data` after GPU upload (halves browser RAM/VRAM) */
   bool releaseSourceAfterUpload = false;
+  /** Allows the renderer to defer this texture's GPU upload to later frames under a per-frame budget. */
+  bool allowDeferredUpload = false;
 
   Texture();
   virtual ~Texture();

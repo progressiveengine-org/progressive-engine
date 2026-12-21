@@ -49,6 +49,7 @@ struct Host {
   bool primaryDown = false;
   // the picture over the frame
   GLuint program = 0, vao = 0, texture = 0;
+  GLint pictureLoc = -1;
   uint64_t overlayVersion = 0;
   int overlayW = 0, overlayH = 0;
   /** --shot: where the next picture shown is written, and whether it was */
@@ -605,6 +606,7 @@ void drawOverlay(int width, int height) {
     glAttachShader(h.program, v);
     glAttachShader(h.program, f);
     glLinkProgram(h.program);
+    h.pictureLoc = glGetUniformLocation(h.program, "picture");
     glDeleteShader(v);
     glDeleteShader(f);
     glGenVertexArrays(1, &h.vao);
@@ -639,7 +641,7 @@ void drawOverlay(int width, int height) {
   glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
   glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
   glUseProgram(h.program);
-  glUniform1i(glGetUniformLocation(h.program, "picture"), 0);
+  if (h.pictureLoc >= 0) glUniform1i(h.pictureLoc, 0);
   glBindVertexArray(h.vao);
   glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }

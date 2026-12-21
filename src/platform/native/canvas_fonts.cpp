@@ -125,8 +125,10 @@ std::string fontDir() {
     if (!ec) {
       places.push_back((exe.parent_path() / "fonts").string());
       places.push_back((exe.parent_path() / "../third_party/fonts").string());
+      places.push_back((exe.parent_path() / "../external/progressive-engine/third_party/fonts").string());
     }
     places.push_back("third_party/fonts");
+    places.push_back("external/progressive-engine/third_party/fonts");
     for (const std::string& p : places)
       if (std::filesystem::exists(std::filesystem::path(p) / "NotoSans-400.ttf", ec)) return p;
     std::fprintf(stderr, "fahrsim: the canvas finds no fonts (third_party/fonts; FAHRSIM_FONTS names another folder)\n");

@@ -207,6 +207,9 @@ class Renderer {
   void compile(Scene& scene, Camera& camera);
   /** upload a texture now (`renderer.initTexture`) */
   void initTexture(Texture& texture);
+  /** Per-frame GPU texture upload budget for textures with `allowDeferredUpload` (0 = unlimited). */
+  int maxTextureUploadsPerFrame = 0;
+  size_t maxTextureUploadBytesPerFrame = 0;
   /** the pixels of the current target (RGBA, the bottom row first) */
   void readPixels(int x, int y, int width, int height, uint8_t* out);
   /** copy the picture drawn so far into a texture (`copyFramebufferToTexture`) */

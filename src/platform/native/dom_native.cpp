@@ -506,11 +506,18 @@ void replaceWith(int h, int other) {
 }
 
 void setStr(int h, const char* prop, const char* value) {
-  // (what is not in the page does not change what it shows)
-  if (connected(h)) tree::touch();
   Node* n = node(h);
   if (!n) return;
   std::string p = prop;
+  if (p == "scrollTop" || p == "scrollLeft") {
+    auto it = n->props.find(p);
+    if (it != n->props.end() && it->second == value) return;
+    n->props[p] = value;
+    if (connected(h)) tree::touchScroll();
+    return;
+  }
+  // (what is not in the page does not change what it shows)
+  if (connected(h)) tree::touch();
   if (p == "className") n->classes = splitWords(value);
   else if (p == "textContent" || p == "innerText") {
     clear(h);
@@ -819,6 +826,7 @@ namespace tree {
 
 namespace {
 uint64_t changes = 1;
+uint64_t scrollChanges = 1;
 }
 
 const Node* get(int h) { return node(h); }
@@ -826,7 +834,9 @@ int html() { return page().html; }
 int body() { return page().body; }
 int focused() { return page().focused && connected(page().focused) ? page().focused : 0; }
 uint64_t version() { return changes; }
+uint64_t scrollVersion() { return scrollChanges; }
 void touch() { changes++; }
+void touchScroll() { scrollChanges++; }
 void placed(int h, double left, double top, double width, double height, double scrollWidth, double scrollHeight) {
   Node* n = node(h);
   if (!n) return;

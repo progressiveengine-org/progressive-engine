@@ -33,9 +33,11 @@
 #include <unordered_map>
 #include <vector>
 
+#include "core/threadpool.h"
 #include "platform/canvas.h"
 #include "platform/native/canvas_fonts.h"
 #include "platform/native/canvas_native.h"
+#include "platform/native/native.h"
 #include "platform/plat.h"
 
 #include "plutosvg.h"
@@ -628,32 +630,42 @@ struct Tap {
   int i;
   float w;
 };
+struct TapTable {
+  std::vector<uint32_t> off;
+  std::vector<Tap> data;
+};
 /** which source pixels make each of `out` pixels of the span from `s0`, `len` long (area average when shrinking, linear when growing) */
-std::vector<std::vector<Tap>> taps(double s0, double len, int out, int limit) {
-  std::vector<std::vector<Tap>> t(static_cast<size_t>(out));
+TapTable taps(double s0, double len, int out, int limit) {
+  TapTable t;
+  t.off.resize(static_cast<size_t>(out) + 1);
   const double scale = len / out;
   const int lo = std::clamp(static_cast<int>(std::floor(s0)), 0, limit - 1);
   const int hi = std::clamp(static_cast<int>(std::ceil(s0 + len)) - 1, lo, limit - 1);
+  t.data.reserve(static_cast<size_t>(out) * static_cast<size_t>(scale > 1 ? std::ceil(scale) + 2 : 2));
   for (int o = 0; o < out; o++) {
-    std::vector<Tap>& v = t[static_cast<size_t>(o)];
+    t.off[static_cast<size_t>(o)] = static_cast<uint32_t>(t.data.size());
+    const size_t start = t.data.size();
     if (scale > 1) {
       const double a = s0 + o * scale, b = a + scale;
       for (int k = static_cast<int>(std::floor(a)); k < static_cast<int>(std::ceil(b)); k++) {
         const double w = std::min(b, k + 1.0) - std::max(a, static_cast<double>(k));
-        if (w > 0) v.push_back({std::clamp(k, lo, hi), static_cast<float>(w)});
+        if (w > 0) t.data.push_back({std::clamp(k, lo, hi), static_cast<float>(w)});
       }
     } else {
       const double cpos = s0 + (o + 0.5) * scale - 0.5;
       const int k = static_cast<int>(std::floor(cpos));
       const double f = cpos - k;
-      v.push_back({std::clamp(k, lo, hi), static_cast<float>(1 - f)});
-      v.push_back({std::clamp(k + 1, lo, hi), static_cast<float>(f)});
+      t.data.push_back({std::clamp(k, lo, hi), static_cast<float>(1 - f)});
+      t.data.push_back({std::clamp(k + 1, lo, hi), static_cast<float>(f)});
     }
     float sum = 0;
-    for (const Tap& tp : v) sum += tp.w;
-    if (sum > 0)
-      for (Tap& tp : v) tp.w /= sum;
+    for (size_t idx = start; idx < t.data.size(); idx++) sum += t.data[idx].w;
+    if (sum > 0) {
+      const float inv = 1.0f / sum;
+      for (size_t idx = start; idx < t.data.size(); idx++) t.data[idx].w *= inv;
+    }
   }
+  t.off[static_cast<size_t>(out)] = static_cast<uint32_t>(t.data.size());
   return t;
 }
 
@@ -661,12 +673,11 @@ std::vector<std::vector<Tap>> taps(double s0, double len, int out, int limit) {
 plutovg_surface_t* resample(const plutovg_surface_t* src, double sx, double sy, double sw, double sh, int tw, int th) {
   const int w = plutovg_surface_get_width(src), h = plutovg_surface_get_height(src), stride = plutovg_surface_get_stride(src);
   const unsigned char* data = plutovg_surface_get_data(src);
-  const auto tx = taps(sx, sw, tw, w);
-  const auto ty = taps(sy, sh, th, h);
+  const TapTable tx = taps(sx, sw, tw, w);
+  const TapTable ty = taps(sy, sh, th, h);
   // the rows the columns need, across first
   int r0 = h, r1 = -1;
-  for (const auto& v : ty)
-    for (const Tap& t : v) r0 = std::min(r0, t.i), r1 = std::max(r1, t.i);
+  for (const Tap& t : ty.data) r0 = std::min(r0, t.i), r1 = std::max(r1, t.i);
   if (r1 < r0) return nullptr;
   const int rows = r1 - r0 + 1;
   std::vector<float> across(static_cast<size_t>(rows) * static_cast<size_t>(tw) * 4);
@@ -675,7 +686,9 @@ plutovg_surface_t* resample(const plutovg_surface_t* src, double sx, double sy, 
     float* o = across.data() + static_cast<size_t>(r) * static_cast<size_t>(tw) * 4;
     for (int x = 0; x < tw; x++) {
       float a = 0, rr = 0, g = 0, b = 0;
-      for (const Tap& t : tx[static_cast<size_t>(x)]) {
+      const uint32_t a0 = tx.off[static_cast<size_t>(x)], a1 = tx.off[static_cast<size_t>(x) + 1];
+      for (uint32_t k = a0; k < a1; k++) {
+        const Tap& t = tx.data[k];
         const uint32_t p = row[t.i];
         a += t.w * static_cast<float>(p >> 24);
         rr += t.w * static_cast<float>((p >> 16) & 0xff);
@@ -689,12 +702,14 @@ plutovg_surface_t* resample(const plutovg_surface_t* src, double sx, double sy, 
   if (!out) return nullptr;
   unsigned char* od = plutovg_surface_get_data(out);
   const int ostride = plutovg_surface_get_stride(out);
-  const auto byte = [](float v) { return static_cast<uint32_t>(std::clamp(std::lround(v), 0L, 255L)); };
+  const auto byte = [](float v) { return static_cast<uint32_t>(std::clamp(static_cast<int>(v + 0.5f), 0, 255)); };
   for (int y = 0; y < th; y++) {
     uint32_t* orow = reinterpret_cast<uint32_t*>(od + static_cast<size_t>(y) * static_cast<size_t>(ostride));
+    const uint32_t b0 = ty.off[static_cast<size_t>(y)], b1 = ty.off[static_cast<size_t>(y) + 1];
     for (int x = 0; x < tw; x++) {
       float a = 0, rr = 0, g = 0, b = 0;
-      for (const Tap& t : ty[static_cast<size_t>(y)]) {
+      for (uint32_t k = b0; k < b1; k++) {
+        const Tap& t = ty.data[k];
         const float* p = across.data() + (static_cast<size_t>(t.i - r0) * static_cast<size_t>(tw) + static_cast<size_t>(x)) * 4;
         a += t.w * p[0], rr += t.w * p[1], g += t.w * p[2], b += t.w * p[3];
       }
@@ -728,7 +743,8 @@ void drawSurface(Ctx& c, const plutovg_surface_t* src, double sx, double sy, dou
   plutovg_surface_t* own = nullptr;
   const plutovg_surface_t* tex = src;
   M texM;   // texture pixels → user space
-  const bool exact = std::fabs(ex - 1) < 1e-6 && std::fabs(ey - 1) < 1e-6 && sx == std::floor(sx) && sy == std::floor(sy);
+  // Skip expensive software resampling when source and destination pixel sizes match (within sub-pixel DPR rounding).
+  const bool exact = std::fabs(sw * ex - sw) < 0.55 && std::fabs(sh * ey - sh) < 0.55 && sx == std::floor(sx) && sy == std::floor(sy);
   if (c.s.smoothing && !exact) {
     const int tw = std::clamp(static_cast<int>(std::lround(sw * ex)), 1, MAX_SIDE), th = std::clamp(static_cast<int>(std::lround(sh * ey)), 1, MAX_SIDE);
     own = resample(src, sx, sy, sw, sh, tw, th);
@@ -818,33 +834,39 @@ void appendBytes(void* closure, void* data, int size) {
   v->insert(v->end(), p, p + size);
 }
 
-/** a picture from the bytes of a file: SVG (text that starts with markup), else what stb_image reads (PNG, JPEG, GIF, BMP) */
-Image decodeBytes(const Bytes& bytes) {
-  Image img;
-  if (bytes.empty()) return img;
+/** Pure-CPU image decoding (thread-safe: does not touch the `pictures()` table). */
+Picture decodePictureCpu(const Bytes& bytes) {
+  Picture p;
+  if (bytes.empty()) return p;
   size_t i = 0;
   if (bytes.size() >= 3 && bytes[0] == 0xef && bytes[1] == 0xbb && bytes[2] == 0xbf) i = 3;
   while (i < bytes.size() && std::isspace(bytes[i])) i++;
-  Picture p;
   if (i < bytes.size() && bytes[i] == '<') {
     char* copy = static_cast<char*>(std::malloc(bytes.size()));
-    if (!copy) return img;
+    if (!copy) return p;
     std::memcpy(copy, bytes.data(), bytes.size());
     // (without a size of its own an SVG picture is 300 × 150, as a browser's image is)
     p.svg = plutosvg_document_load_from_data(copy, static_cast<int>(bytes.size()), 300, 150, std::free, copy);
-    if (!p.svg) return img;
+    if (!p.svg) return p;
     p.width = static_cast<int>(std::ceil(plutosvg_document_get_width(p.svg)));
     p.height = static_cast<int>(std::ceil(plutosvg_document_get_height(p.svg)));
     if (p.width <= 0 || p.height <= 0) {
       dropPicture(p);
-      return img;
+      return p;
     }
   } else {
     p.raster = plutovg_surface_load_from_image_data(bytes.data(), static_cast<int>(bytes.size()));
-    if (!p.raster) return img;
+    if (!p.raster) return p;
     p.width = plutovg_surface_get_width(p.raster);
     p.height = plutovg_surface_get_height(p.raster);
   }
+  return p;
+}
+
+/** Registers a decoded picture in the handle table (main thread only). */
+Image registerPicture(Picture p) {
+  Image img;
+  if (!p.raster && !p.svg) return img;
   img.handle = ++lastPicture;
   img.width = p.width;
   img.height = p.height;
@@ -852,15 +874,34 @@ Image decodeBytes(const Bytes& bytes) {
   return img;
 }
 
+/** a picture from the bytes of a file: SVG (text that starts with markup), else what stb_image reads (PNG, JPEG, GIF, BMP) */
+Image decodeBytes(const Bytes& bytes) {
+  return registerPicture(decodePictureCpu(bytes));
+}
+
 Task<Image> fetchPicture(std::string url) {
   const plat::Response r = co_await plat::fetch(url);
-  co_return r.ok() ? decodeBytes(r.body) : Image();
+  co_return r.ok() ? co_await decodeImage(std::move(r.body), r.contentType) : Image();
 }
 
 /** pixels as RGBA bytes, top row first (premultiplied or not); what lies outside stays as it is */
 void readPixels(const plutovg_surface_t* s, int x, int y, int w, int h, uint8_t* out, bool premultiplied) {
   const int W = plutovg_surface_get_width(s), H = plutovg_surface_get_height(s), stride = plutovg_surface_get_stride(s);
   const unsigned char* d = plutovg_surface_get_data(s);
+  if (premultiplied && x == 0 && y == 0 && w == W && h == H) {
+    for (int r = 0; r < h; r++) {
+      const uint32_t* row = reinterpret_cast<const uint32_t*>(d + static_cast<size_t>(r) * static_cast<size_t>(stride));
+      uint8_t* o = out + static_cast<size_t>(r) * static_cast<size_t>(w) * 4;
+      for (int k = 0; k < w; k++) {
+        const uint32_t p = row[k];
+        o[k * 4 + 0] = static_cast<uint8_t>((p >> 16) & 0xff);
+        o[k * 4 + 1] = static_cast<uint8_t>((p >> 8) & 0xff);
+        o[k * 4 + 2] = static_cast<uint8_t>(p & 0xff);
+        o[k * 4 + 3] = static_cast<uint8_t>(p >> 24);
+      }
+    }
+    return;
+  }
   for (int r = 0; r < h; r++) {
     const int yy = y + r;
     if (yy < 0 || yy >= H) continue;
@@ -1289,7 +1330,27 @@ Task<Image> loadImage(std::string url) {
   }
   return fetchPicture(std::move(url));
 }
-Task<Image> decodeImage(Bytes bytes, std::string) { return resolved(decodeBytes(bytes)); }
+Task<Image> decodeImage(Bytes bytes, std::string) {
+  if (bytes.empty() || !threadsAvailable() || ThreadPool::inWorkerThread()) {
+    return resolved(decodeBytes(bytes));
+  }
+  Resolver<Image> r;
+  const long page = plat::native::beginBackground();
+  ThreadPool::get().submit([bytes = std::move(bytes), r, page]() mutable {
+    // RAII wrapper guarantees surface/SVG cleanup if the page is discarded via forgetPage().
+    auto pic = std::shared_ptr<Picture>(new Picture(decodePictureCpu(bytes)), [](Picture* p) {
+      if (!p) return;
+      dropPicture(*p);
+      delete p;
+    });
+    plat::native::finishBackground(page, [r, pic = std::move(pic)]() mutable {
+      Picture own = *pic;
+      *pic = Picture();
+      r.resolve(registerPicture(own));
+    });
+  });
+  return r.task();
+}
 void freeImage(Image& image) {
   const auto it = pictures().find(image.handle);
   if (it != pictures().end()) {
@@ -1326,8 +1387,13 @@ uint64_t version(const Ctx2D& g) {
 bool pixels(int canvasElement, std::vector<uint8_t>& rgba, int& width, int& height, bool premultiplied, bool flipY) {
   sizeOf(canvasElement, width, height);
   if (width <= 0 || height <= 0) return false;
-  rgba.assign(static_cast<size_t>(width) * static_cast<size_t>(height) * 4, 0);
-  if (const plutovg_surface_t* s = surfaceOf(ctxOfCanvas(canvasElement))) readPixels(s, 0, 0, width, height, rgba.data(), premultiplied);
+  const size_t bytes = static_cast<size_t>(width) * static_cast<size_t>(height) * 4;
+  if (const plutovg_surface_t* s = surfaceOf(ctxOfCanvas(canvasElement))) {
+    rgba.resize(bytes);
+    readPixels(s, 0, 0, width, height, rgba.data(), premultiplied);
+  } else {
+    rgba.assign(bytes, 0);
+  }
   if (flipY) flipRows(rgba, width, height);
   return true;
 }

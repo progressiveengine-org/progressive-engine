@@ -806,6 +806,22 @@ void post(std::function<void()> fn) {
   });
 }
 
+long beginBackground() {
+  Net& n = net();
+  std::lock_guard<std::mutex> lock(n.m);
+  n.busy++;
+  return n.page;
+}
+
+void finishBackground(long page, std::function<void()> fn) {
+  Net& n = net();
+  std::lock_guard<std::mutex> lock(n.m);
+  n.answered.push_back([page, fn = std::move(fn)]() mutable {
+    if (page == net().page) fn();
+    else forgotten().push_back(std::move(fn));
+  });
+}
+
 int networkBusy() {
   Net& n = net();
   std::lock_guard<std::mutex> lock(n.m);

@@ -560,6 +560,9 @@ struct Renderer::Impl {
   bool cameraOrtho = false;
   double debugNear = 0.1, debugFar = 2000.0;
   Scene* scene = nullptr;
+  /** Per-frame deferred texture upload budget (reset on screen pass when !target). */
+  int texUploadsThisFrame = 0;
+  size_t texUploadBytesThisFrame = 0;
   Color clearColor{0, 0, 0};
   double clearAlpha = 1;
   bool viewportSet = false;
@@ -695,8 +698,12 @@ struct Renderer::Impl {
 
   // --- handles handed back ---------------------------------------------------
   void freeReleased() {
-    auto& list = gpu::freed();
-    if (list.empty()) return;
+    std::vector<gpu::Freed> list;
+    {
+      std::lock_guard<std::mutex> lock(gpu::gpuMutex());
+      if (gpu::freed().empty()) return;
+      list.swap(gpu::freed());
+    }
     for (const gpu::Freed& f : list) {
       GLuint h = f.handle;
       switch (f.kind) {
@@ -722,7 +729,6 @@ struct Renderer::Impl {
         case gpu::Kind::Programs: delete static_cast<MaterialPrograms*>(f.pointer); break;
       }
     }
-    list.clear();
   }
 
   void bindFramebuffer(GLuint fbo) {
@@ -851,6 +857,33 @@ struct Renderer::Impl {
     const bool needUpload = !t.isRenderTarget && (t.gpuVersion != t.version);
     bindTexture(unit, t.gpu, target, needUpload);
     if (!needUpload) return;
+    const bool hasPayload = (t.width > 0 && t.height > 0 && (t.data || t.floatData || t.halfData)) ||
+                            (!is3d && t.canvas && t.image == 0) || (!is3d && t.image != 0);
+    const size_t estBytes = (t.width > 0 && t.height > 0)
+                                ? static_cast<size_t>(t.width) * static_cast<size_t>(t.height) * 4u * 4u / 3u
+                                : 512u * 512u * 4u;
+    if (!is3d && t.allowDeferredUpload && hasPayload && r.maxTextureUploadsPerFrame > 0) {
+      const bool overCount = texUploadsThisFrame >= r.maxTextureUploadsPerFrame;
+      const bool overBytes = r.maxTextureUploadBytesPerFrame > 0 && texUploadsThisFrame > 0 &&
+                             texUploadBytesThisFrame + estBytes > r.maxTextureUploadBytesPerFrame;
+      if (overCount || overBytes) {
+        // Defer the decode->GPU upload to a later frame; keep a placeholder white pixel if never uploaded.
+        if (t.gpuW != 1 || t.gpuH != 1 || t.gpuD != 1 || t.gpuInternalFormat != GL_RGBA8) {
+          ensureUnpackFlipYFalse();
+          setUnpackAlignment(1);
+          const uint8_t white[4] = {255, 255, 255, 255};
+          glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
+          t.gpuW = 1;
+          t.gpuH = 1;
+          t.gpuD = 1;
+          t.gpuInternalFormat = GL_RGBA8;
+          r.perfStats.texAllocations++;
+        }
+        return;
+      }
+      texUploadsThisFrame++;
+      texUploadBytesThisFrame += estBytes;
+    }
     t.gpuVersion = t.version;
     bool uploaded = false;
     const int depth = std::max(1, t.depth);
@@ -2727,6 +2760,10 @@ void Renderer::render(Scene& scene, Camera& camera) {
   d.scene = &scene;
   d.frameStamp++;
   d.itemSeq = 0;
+  if (!target_) {
+    d.texUploadsThisFrame = 0;
+    d.texUploadBytesThisFrame = 0;
+  }
 
   const auto clock = [] { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); };
   const double tWalk = clock();

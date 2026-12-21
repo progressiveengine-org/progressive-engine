@@ -92,6 +92,8 @@ struct Held {
   bool mouse = false;
   int button = 0;          // (2.5, lane d) the mouse's button: 0 left, 1 middle, 2 right
   double x0 = 0, y0 = 0, x = 0, y = 0;
+  double scrollLastX = 0, scrollLastY = 0;
+  bool hasScrollLast = false;
   int scroller = 0;        // the box it may scroll
   bool scrolling = false;
   bool cancelled = false;
@@ -110,6 +112,7 @@ struct View {
   std::unique_ptr<Box> boxes;
   std::unordered_map<int, Box*> boxOf;
   uint64_t builtVersion = 0;
+  uint64_t builtScrollVersion = 0;
   int builtW = 0, builtH = 0;
   uint64_t dirty = 1, builtDirty = 0;
   double safe[4] = {0, 0, 0, 0};
@@ -357,46 +360,8 @@ void extent(Box& b) {
   b.contentW = wide - b.pad[1] - b.pad[3];
 }
 
-void rebuild(int W, int H) {
-  View& v = view();
-  const double started = plat::nowMs();
-  readSheets();
-  Viewport vp;
-  vp.width = W;
-  vp.height = H;
-  vp.coarse = plat::matchMedia("(pointer: coarse)");
-  for (int k = 0; k < 4; k++) vp.safe[k] = v.safe[k];
-  if (vp.width != v.sheets.viewport().width || vp.height != v.sheets.viewport().height || vp.coarse != v.sheets.viewport().coarse || v.builtW == 0) v.sheets.viewport(vp);
-  states.focused = dom::tree::focused();
-  states.active.clear();
-  for (const auto& [id, hd] : v.held)
-    if (!hd.scrolling && !hd.cancelled)
-      for (int cur = hd.target; cur; cur = dom::tree::get(cur) ? dom::tree::get(cur)->parent : 0) states.active.push_back(cur);
-  // (what was hit before points into the boxes that go now: it is found again when the page is painted)
-  v.hits.clear();
-  v.paintedKey.clear();
-  v.boxes.reset();
-  v.root = copyNode(dom::tree::html());
-  styleTree(*v.root, nullptr);
-  const int skip = v.viewHandle;
-  v.boxes = build(*v.root, v.sheets, [skip](const RNode& n) { return n.h && n.h == skip; });
-  Env env;
-  env.vp = vp;
-  env.measure = measure;
-  env.imageSize = imageSize;
-  env.scroll = [](const Box& b, double& left, double& top) {
-    // (sized now: what it holds is known – clamped to what can be scrolled)
-    Box& bb = const_cast<Box&>(b);
-    extent(bb);
-    left = std::clamp(static_cast<double>(scrollOf(*b.node, "scrollLeft")), 0.0, scrollMax(b, false));
-    top = std::clamp(static_cast<double>(scrollOf(*b.node, "scrollTop")), 0.0, scrollMax(b, true));
-  };
-  layout(*v.boxes, env);
-  // the boxes back to the page (getBoundingClientRect & co.)
-  v.boxOf.clear();
-  walk(*v.boxes, [&](Box& b) {
-    if (b.kind == Box::Element && b.node && b.node->h) v.boxOf[b.node->h] = &b;
-  });
+void writePlaced(View& v) {
+  if (!v.root) return;
   std::function<void(const RNode&)> place = [&](const RNode& n) {
     // (2.5, lane d: the 3D view is not laid out here – its box is the window's, as the host set it; written over with
     //  nothing, a tap on the world measured against an empty canvas and was dropped: no "Teleport here", no "Edit")
@@ -417,7 +382,55 @@ void rebuild(int W, int H) {
     for (const auto& k : n.kids) place(*k);
   };
   place(*v.root);
+}
+
+Env makeEnv(int W, int H) {
+  View& v = view();
+  Env env;
+  env.vp.width = W;
+  env.vp.height = H;
+  env.vp.coarse = plat::matchMedia("(pointer: coarse)");
+  for (int k = 0; k < 4; k++) env.vp.safe[k] = v.safe[k];
+  env.measure = measure;
+  env.imageSize = imageSize;
+  env.scroll = [](const Box& b, double& left, double& top) {
+    // (sized now: what it holds is known – clamped to what can be scrolled)
+    Box& bb = const_cast<Box&>(b);
+    extent(bb);
+    left = std::clamp(static_cast<double>(scrollOf(*b.node, "scrollLeft")), 0.0, scrollMax(b, false));
+    top = std::clamp(static_cast<double>(scrollOf(*b.node, "scrollTop")), 0.0, scrollMax(b, true));
+  };
+  return env;
+}
+
+void rebuild(int W, int H) {
+  View& v = view();
+  const double started = plat::nowMs();
+  readSheets();
+  Env env = makeEnv(W, H);
+  if (env.vp.width != v.sheets.viewport().width || env.vp.height != v.sheets.viewport().height || env.vp.coarse != v.sheets.viewport().coarse || v.builtW == 0) v.sheets.viewport(env.vp);
+  states.focused = dom::tree::focused();
+  states.active.clear();
+  for (const auto& [id, hd] : v.held)
+    if (!hd.scrolling && !hd.cancelled)
+      for (int cur = hd.target; cur; cur = dom::tree::get(cur) ? dom::tree::get(cur)->parent : 0) states.active.push_back(cur);
+  // (what was hit before points into the boxes that go now: it is found again when the page is painted)
+  v.hits.clear();
+  v.paintedKey.clear();
+  v.boxes.reset();
+  v.root = copyNode(dom::tree::html());
+  styleTree(*v.root, nullptr);
+  const int skip = v.viewHandle;
+  v.boxes = build(*v.root, v.sheets, [skip](const RNode& n) { return n.h && n.h == skip; });
+  layout(*v.boxes, env);
+  // the boxes back to the page (getBoundingClientRect & co.)
+  v.boxOf.clear();
+  walk(*v.boxes, [&](Box& b) {
+    if (b.kind == Box::Element && b.node && b.node->h) v.boxOf[b.node->h] = &b;
+  });
+  writePlaced(v);
   v.builtVersion = dom::tree::version();
+  v.builtScrollVersion = dom::tree::scrollVersion();
   v.builtW = W;
   v.builtH = H;
   v.builtDirty = v.dirty;
@@ -425,14 +438,31 @@ void rebuild(int W, int H) {
   v.layouts++;
 }
 
-bool fresh(int W, int H) {
+void repositionScroll(int W, int H) {
+  View& v = view();
+  if (!v.boxes) return;
+  Env env = makeEnv(W, H);
+  reposition(*v.boxes, env);
+  writePlaced(v);
+  v.hits.clear();
+  v.paintedKey.clear();
+  v.builtScrollVersion = dom::tree::scrollVersion();
+}
+
+bool layoutFresh(int W, int H) {
   View& v = view();
   return v.boxes && v.builtVersion == dom::tree::version() && v.builtW == W && v.builtH == H && v.builtDirty == v.dirty;
 }
 
+void ensureSize(int W, int H) {
+  View& v = view();
+  if (!layoutFresh(W, H)) rebuild(W, H);
+  else if (v.builtScrollVersion != dom::tree::scrollVersion()) repositionScroll(W, H);
+}
+
 void ensure() {
   const int W = static_cast<int>(std::lround(plat::innerWidth())), H = static_cast<int>(std::lround(plat::innerHeight()));
-  if (!fresh(W, H)) rebuild(W, H);
+  ensureSize(W, H);
 }
 
 // -------------------------------------------------------------------------------------- painting
@@ -441,8 +471,50 @@ struct Painter {
   const Ctx2D& g;
   double ratio;
   std::vector<Hit>& hits;
+  double viewW;
+  double viewH;
   const std::vector<Box::Clip>* clipNow = nullptr;
   bool clipped = false;
+
+  /** Fast screen & axis-aligned clip culling so scrolled off-screen elements skip rasterization. */
+  bool boxVisible(const Box& b, double padLeft = 4.0, double padRight = 4.0, double padY = 4.0) const {
+    if (b.st && b.st->display == Display::ListItem) padLeft = std::max(padLeft, b.st->fontSize * 3.0 + 16.0);
+    const double bw = b.isScroller() ? b.w : std::max(b.w, b.contentW + b.pad[1] + b.pad[3] + b.bord[1] + b.bord[3]);
+    const double bh = b.isScroller() ? b.h : std::max(b.h, b.contentH + b.pad[0] + b.pad[2] + b.bord[0] + b.bord[2]);
+    double x0 = b.ax - padLeft, y0 = b.ay - padY, x1 = b.ax + bw + padRight, y1 = b.ay + bh + padY;
+    if (!b.m.identity()) {
+      double cx[4], cy[4];
+      b.m.apply(x0, y0, cx[0], cy[0]);
+      b.m.apply(x1, y0, cx[1], cy[1]);
+      b.m.apply(x1, y1, cx[2], cy[2]);
+      b.m.apply(x0, y1, cx[3], cy[3]);
+      x0 = std::min({cx[0], cx[1], cx[2], cx[3]});
+      x1 = std::max({cx[0], cx[1], cx[2], cx[3]});
+      y0 = std::min({cy[0], cy[1], cy[2], cy[3]});
+      y1 = std::max({cy[0], cy[1], cy[2], cy[3]});
+    }
+    if (x1 < 0 || y1 < 0 || x0 > viewW || y0 > viewH) return false;
+    for (const Box::Clip& c : b.clips) {
+      if (c.w <= 0 || c.h <= 0) return false;
+      if (c.m.identity()) {
+        if (x1 < c.x || y1 < c.y || x0 > c.x + c.w || y0 > c.y + c.h) return false;
+      }
+    }
+    return true;
+  }
+
+  /** Effective vertical clip window in box-local coords (for line culling when unrotated). */
+  bool clipYRange(const Box& b, double& yMin, double& yMax) const {
+    if (!b.m.identity()) return false;
+    yMin = -4.0;
+    yMax = viewH + 4.0;
+    for (const Box::Clip& c : b.clips) {
+      if (!c.m.identity()) continue;
+      yMin = std::max(yMin, c.y - 4.0);
+      yMax = std::min(yMax, c.y + c.h + 4.0);
+    }
+    return yMin <= yMax;
+  }
 
   void state(const Box& b) {
     // the clips (when they differ from those set), then the box's transform
@@ -596,8 +668,11 @@ struct Painter {
   void lines(const Box& b) {
     if (b.lines.empty()) return;
     const double ox = b.ax + b.pad[3] + b.bord[3], oy = b.ay + b.pad[0] + b.bord[0];
+    double clipY0 = -1e9, clipY1 = 1e9;
+    const bool cullY = clipYRange(b, clipY0, clipY1);
     // the backgrounds and borders of inline boxes, line by line
     for (const Line& l : b.lines) {
+      if (cullY && (oy + l.y + l.h < clipY0 || oy + l.y > clipY1)) continue;
       std::vector<const Box*> seen;
       for (const Frag& f : l.frags)
         for (const Box* in : f.inlines) {
@@ -625,9 +700,11 @@ struct Painter {
           background(tmp);
         }
     }
-    for (const Line& l : b.lines)
+    for (const Line& l : b.lines) {
+      if (cullY && (oy + l.y + l.h + 8.0 < clipY0 || oy + l.y - 8.0 > clipY1)) continue;
       for (const Frag& f : l.frags)
         if (!f.text.empty() && f.st) text(f.text, *f.st, ox + f.x, oy + l.baseline, f.rtl());
+    }
   }
 
   Image svgImage(const RNode& n, const Color& color) {
@@ -824,8 +901,10 @@ struct Painter {
   void scrollbar(const Box& b) {
     if (!b.isScroller() || !b.node) return;
     if (b.st->overflowY != Overflow::Auto && b.st->overflowY != Overflow::Scroll) return;
+    if (!boxVisible(b)) return;
     const double mx = scrollMax(b, true);
     if (mx <= 1) return;
+    state(b);
     const double clientH = b.h - b.bord[0] - b.bord[2];
     const double top = std::clamp(static_cast<double>(scrollOf(*b.node, "scrollTop")), 0.0, mx);
     const double barH = std::max(24.0, clientH * clientH / (clientH + mx));
@@ -840,12 +919,14 @@ struct Painter {
   void self(Box& b) {
     if (b.kind == Box::Text || b.kind == Box::Anonymous) {
       if (b.kind == Box::Anonymous) {
+        if (!boxVisible(b)) return;
         state(b);
         lines(b);
       }
       return;
     }
     if (!b.st) return;
+    if (!boxVisible(b)) return;
     state(b);
     const bool inlineBox = b.st->display == Display::Inline && !b.replaced;
     // (the root's and the body's backgrounds lie under the 3D view – #view fills the window over them – and are not
@@ -1263,7 +1344,7 @@ void safeArea(double top, double right, double bottom, double left) {
 }
 
 void layoutNow(int width, int height) {
-  if (!fresh(width, height)) rebuild(width, height);
+  ensureSize(width, height);
 }
 
 Picture paint(int width, int height, double ratio) {
@@ -1271,9 +1352,9 @@ Picture paint(int width, int height, double ratio) {
   if (width <= 0 || height <= 0) return Picture{};
   layoutNow(width, height);
   const int pw = static_cast<int>(std::lround(width * ratio)), ph = static_cast<int>(std::lround(height * ratio));
-  // painted again only when something shown changed (the page, the window, a canvas in it)
-  std::string key = std::to_string(v.builtVersion) + "/" + std::to_string(v.builtDirty) + "/" + std::to_string(pw) + "x" + std::to_string(ph) + "/" + std::to_string(v.picker) + "/" +
-                    std::to_string(static_cast<long>(v.pickerScroll));
+  // painted again only when something shown changed (the page, scrolling, the window, a canvas in it)
+  std::string key = std::to_string(v.builtVersion) + "/" + std::to_string(v.builtScrollVersion) + "/" + std::to_string(v.builtDirty) + "/" + std::to_string(pw) + "x" +
+                    std::to_string(ph) + "/" + std::to_string(v.picker) + "/" + std::to_string(static_cast<long>(v.pickerScroll));
   for (int c : v.paintedCanvases) {
     const dom::El el = dom::El::of(c);
     if (!el) continue;
@@ -1293,7 +1374,7 @@ Picture paint(int width, int height, double ratio) {
   g.clearRect(0, 0, pw, ph);
   v.hits.clear();
   {
-    Painter painter{g, ratio, v.hits};
+    Painter painter{g, ratio, v.hits, static_cast<double>(width), static_cast<double>(height)};
     if (v.boxes) painter.stack(*v.boxes);
     painter.done();
   }
@@ -1303,8 +1384,8 @@ Picture paint(int width, int height, double ratio) {
   int w = 0, h = 0;
   canvasNative::pixels(v.canvas.el().handle(), v.pixels, w, h, true, false);
   // (the key once more: the canvases painted are known now)
-  key = std::to_string(v.builtVersion) + "/" + std::to_string(v.builtDirty) + "/" + std::to_string(pw) + "x" + std::to_string(ph) + "/" + std::to_string(v.picker) + "/" +
-        std::to_string(static_cast<long>(v.pickerScroll));
+  key = std::to_string(v.builtVersion) + "/" + std::to_string(v.builtScrollVersion) + "/" + std::to_string(v.builtDirty) + "/" + std::to_string(pw) + "x" +
+        std::to_string(ph) + "/" + std::to_string(v.picker) + "/" + std::to_string(static_cast<long>(v.pickerScroll));
   for (int c : v.paintedCanvases) key += "," + std::to_string(canvasNative::version(Canvas(dom::El::of(c)).getContext2D()));
   v.paintedKey = key;
   v.picVersion++;
@@ -1521,11 +1602,12 @@ bool pointer(const OverlayPointer& p, bool mouse) {
       }
     }
     if (hd.scrolling) {
-      static std::map<int64_t, std::pair<double, double>> last;
-      auto l = last.find(p.id);
-      const double lx = l == last.end() ? hd.x0 : l->second.first, ly = l == last.end() ? hd.y0 : l->second.second;
+      const double lx = hd.hasScrollLast ? hd.scrollLastX : hd.x0;
+      const double ly = hd.hasScrollLast ? hd.scrollLastY : hd.y0;
       scrollBy(hd.scroller, -(p.x - lx), -(p.y - ly));
-      last[p.id] = {p.x, p.y};
+      hd.scrollLastX = p.x;
+      hd.scrollLastY = p.y;
+      hd.hasScrollLast = true;
       return true;
     }
     if (hd.range) setRange(hd.range, p.x, false);

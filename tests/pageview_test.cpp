@@ -164,7 +164,21 @@ int main(int argc, char** argv) {
       assert(scrollClicks == 0);
       assert(scroll.scrollTop() > 15);
       pageview::layoutNow(400, 300);
-      assert(scroll.child(0).getBoundingClientRect().top < sr.top);
+      const double topAfterFirst = scroll.child(0).getBoundingClientRect().top;
+      assert(topAfterFirst < sr.top);
+      // A second touch scroll with the same finger ID must continue cleanly without jumping back.
+      const double scrollBeforeSecond = scroll.scrollTop();
+      d.y = sr.top + 40;
+      d.type = "down";
+      assert(pageview::pointer(d, false));
+      d.type = "move";
+      d.y -= 20;
+      pageview::pointer(d, false);
+      d.type = "up";
+      pageview::pointer(d, false);
+      assert(scroll.scrollTop() > scrollBeforeSecond + 10 && scroll.scrollTop() < scrollBeforeSecond + 35);
+      pageview::layoutNow(400, 300);
+      assert(scroll.child(0).getBoundingClientRect().top < topAfterFirst);
     }
     // the picture: the yellow box bottom right, transparent where nothing is
     const pageview::Picture pic = pageview::paint(400, 300, 1);
@@ -441,7 +455,9 @@ int main(int argc, char** argv) {
     if (!out.empty()) {
       save(pic, out + "/shaping.png");
       // the same page for a browser, with the same fonts
-      const std::string fonts = std::filesystem::absolute("third_party/fonts").string();
+      const std::string fonts = std::filesystem::exists("third_party/fonts")
+                                    ? std::filesystem::absolute("third_party/fonts").string()
+                                    : std::filesystem::absolute("external/progressive-engine/third_party/fonts").string();
       std::string html = "<!doctype html><html><head><meta charset=utf-8><style>\n";
       const auto face = [&](const char* fam, const char* file, int w) {
         html += "@font-face { font-family: '" + std::string(fam) + "'; src: url('file://" + fonts + "/" + file + "'); font-weight: " + std::to_string(w) + "; }\n";

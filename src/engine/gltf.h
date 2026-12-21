@@ -126,6 +126,14 @@ struct Primitive {
   std::vector<uint32_t> index;
   /** Index into `materials` (`-1` selects the default light-gray Lambert material). */
   int material = -1;
+  /** Source glTF node name (flattened pipeline only; empty for hierarchy mesh-local primitives). */
+  std::string nodeName;
+  /** Source glTF mesh name (flattened pipeline only). */
+  std::string meshName;
+  /** True when the source node or mesh name starts with FS_DRIVABLE (case-insensitive). */
+  bool drivableTag = false;
+  /** True when the source node or mesh name starts with FS_COLLIDER (case-insensitive). */
+  bool colliderTag = false;
 };
 
 /**
@@ -243,6 +251,19 @@ TexturePtr mapTexture(const Image& image);
  * and enables `castShadow = true` on every mesh.
  */
 ObjectPtr buildObject(const Model& model, const MaterialMaker& maker);
+
+/**
+ * Builds pure-CPU geometry buffers (positions, normals, UVs, indices, bounding spheres) for every
+ * primitive in `model`. Thread-safe: creates no textures or materials and touches neither GL nor
+ * coroutines, so it may run on a ThreadPool worker before calling `buildObject(model, geos, maker)`.
+ */
+std::vector<GeometryPtr> buildGeometries(const Model& model);
+
+/**
+ * Builds a scene `Group` from `model` reusing prebuilt `BufferGeometry` instances (e.g. produced
+ * on a worker thread) while creating textures and materials on the main thread.
+ */
+ObjectPtr buildObject(const Model& model, const std::vector<GeometryPtr>& prebuiltGeos, const MaterialMaker& maker);
 
 /**
  * @brief Estimates total decoded texel count summed across all non-empty images in `model`.

@@ -5,6 +5,8 @@
  * start of the next frame (a destructor may run where no context is current).
  */
 #pragma once
+#include <atomic>
+#include <mutex>
 
 #include <cstdint>
 #include <vector>
@@ -19,7 +21,7 @@ struct Freed {
   void* pointer;
 };
 
-/** the handles waiting to be freed (the renderer empties it) */
+/** the handles waiting to be freed (the renderer empties it; guarded by gpuMutex()) */
 inline std::vector<Freed>& freed() {
   // (never destroyed: a material or a geometry held by a static object is let go while the program ends, after a
   // static list would be gone already – that wrote into freed memory, crane_play_test's "double free")
@@ -27,13 +29,23 @@ inline std::vector<Freed>& freed() {
   return *list;
 }
 
+/** Protects `freed()`: workers create/destroy objects concurrently with the renderer's frame drain. */
+inline std::mutex& gpuMutex() {
+  static auto* m = new std::mutex();
+  return *m;
+}
+
 /** hand a handle back (0 is ignored) */
 inline void release(Kind kind, uint32_t handle) {
-  if (handle) freed().push_back(Freed{kind, handle, nullptr});
+  if (!handle) return;
+  std::lock_guard<std::mutex> lock(gpuMutex());
+  freed().push_back(Freed{kind, handle, nullptr});
 }
 /** hand back what a material's `gpuPrograms` points to (null is ignored) */
 inline void releasePrograms(void* pointer) {
-  if (pointer) freed().push_back(Freed{Kind::Programs, 0, pointer});
+  if (!pointer) return;
+  std::lock_guard<std::mutex> lock(gpuMutex());
+  freed().push_back(Freed{Kind::Programs, 0, pointer});
 }
 
 /**
@@ -49,14 +61,16 @@ inline uint32_t& contextGeneration() {
 }
 /** the context has gone: what was waiting to be freed is forgotten (with the context it is freed), its handles stale */
 inline void forgetContext() {
+  std::lock_guard<std::mutex> lock(gpuMutex());
   freed().clear();   // (the programs' lists it pointed to are let be: they hold only that context's handles)
   contextGeneration()++;
 }
 
 /** the next id for a geometry, a material, a texture, an object */
 inline uint32_t nextId() {
-  static uint32_t id = 0;
-  return ++id;
+  // (atomic: tile builds and GLB parsing also create materials/textures/objects on worker threads)
+  static std::atomic<uint32_t> id{0};
+  return id.fetch_add(1, std::memory_order_relaxed) + 1;
 }
 
 }  // namespace fs::gpu

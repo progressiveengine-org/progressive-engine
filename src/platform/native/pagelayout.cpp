@@ -2270,6 +2270,13 @@ void layout(Box& root, const Env& env) {
   E = nullptr;
 }
 
+void reposition(Box& root, const Env& env) {
+  E = &env;
+  Affine id;
+  placeAll(root, 0, 0, id, {}, 1, env);
+  E = nullptr;
+}
+
 namespace {
 
 /** the containing block of an absolute box: the nearest positioned ancestor (fixed: the window) */

@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <deque>
 #include <memory>
 #include <optional>
 #include <unordered_map>
@@ -379,16 +380,34 @@ struct Reader {
     const Json& nodes = doc.at("nodes");
     const Json& meshes = doc.at("meshes");
     const std::vector<int> roots = sceneRoots();
+    auto hasPrefixCi = [](const std::string& name, const char* prefix) -> bool {
+      const size_t len = std::strlen(prefix);
+      if (name.size() < len) return false;
+      for (size_t i = 0; i < len; i++) {
+        const unsigned char c = static_cast<unsigned char>(name[i]);
+        char lo = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c);
+        if (lo != prefix[i]) return false;
+      }
+      return true;
+    };
+    auto isDrivableName = [&](const std::string& name) -> bool { return hasPrefixCi(name, "fs_drivable"); };
+    auto isColliderName = [&](const std::string& name) -> bool { return hasPrefixCi(name, "fs_collider"); };
     bool first = true;
     int depth = 0;
-    std::function<bool(int, const Mat&)> walk = [&](int ni, const Mat& parent) -> bool {
+    std::function<bool(int, const Mat&, bool, bool)> walk = [&](int ni, const Mat& parent, bool parentDrivable, bool parentCollider) -> bool {
       if (!nodes.isArray() || ni < 0 || static_cast<size_t>(ni) >= nodes.array.size()) return fail(why, "a node that is not there");
       if (++depth > 64) return fail(why, "nodes nested too deep (or in a ring)");
       const Json& n = nodes.array[ni];
       const Mat world = mul(parent, nodeMatrix(n));
+      const std::string nodeName = n.at("name").isString() ? n.at("name").str : std::string();
+      const bool nodeDrivable = parentDrivable || isDrivableName(nodeName);
+      const bool nodeCollider = parentCollider || isColliderName(nodeName);
       if (n.at("mesh").isNumber()) {
         const int mi = static_cast<int>(n.at("mesh").number);
         if (!meshes.isArray() || mi < 0 || static_cast<size_t>(mi) >= meshes.array.size()) return fail(why, "a mesh that is not there");
+        const std::string meshName = meshes.array[mi].at("name").isString() ? meshes.array[mi].at("name").str : std::string();
+        const bool primDrivable = nodeDrivable || isDrivableName(meshName);
+        const bool primCollider = nodeCollider || isColliderName(meshName);
         // True inverse-transpose 3x3 normal matrix so non-uniform scale and mirrored nodes (det < 0) preserve outward normals
         const double m00 = world[0], m01 = world[4], m02 = world[8];
         const double m10 = world[1], m11 = world[5], m12 = world[9];
@@ -414,6 +433,10 @@ struct Reader {
           const Json& at = pj.at("attributes");
           if (!at.at("POSITION").isNumber()) continue;
           Primitive p;
+          p.nodeName = nodeName;
+          p.meshName = meshName;
+          p.drivableTag = primDrivable;
+          p.colliderTag = primCollider;
           int c = 0;
           std::vector<float> pos;
           if (!floats(static_cast<int>(at.at("POSITION").number), pos, c) || c != 3) return fail(why, why && !why->empty() ? *why : "positions that are not x, y, z");
@@ -464,6 +487,11 @@ struct Reader {
             }
           }
           p.material = pj.at("material").isNumber() && static_cast<size_t>(pj.at("material").number) < m.materials.size() ? static_cast<int>(pj.at("material").number) : -1;
+          if (p.material >= 0) {
+            const std::string& matName = m.materials[static_cast<size_t>(p.material)].name;
+            if (isDrivableName(matName)) p.drivableTag = true;
+            if (isColliderName(matName)) p.colliderTag = true;
+          }
           m.triangles += p.index.size() / 3;
           m.vertices += nv;
           if (!p.index.empty()) m.prims.push_back(std::move(p));
@@ -471,12 +499,12 @@ struct Reader {
       }
       if (n.at("children").isArray())
         for (const Json& ch : n.at("children").array)
-          if (!walk(static_cast<int>(num(ch, -1)), world)) return false;
+          if (!walk(static_cast<int>(num(ch, -1)), world, nodeDrivable, nodeCollider)) return false;
       depth--;
       return true;
     };
     for (int r : roots)
-      if (!walk(r, IDENTITY)) return false;
+      if (!walk(r, IDENTITY, false, false)) return false;
     if (m.prims.empty()) return fail(why, "the model has no triangles");
     return true;
   }
@@ -680,20 +708,65 @@ bool splitGlb(const Bytes& bytes, std::string_view& json, Bytes& bin, std::strin
  * halving browser RAM/VRAM residency), updates `(width, height)`, and increments `t->version`
  * via `t->needsUpdate()` so the next render frame uploads the newly decoded texture.
  */
-Task<void> decodeInto(TexturePtr t, Bytes bytes, std::string mime) {
-  fs::Image img = co_await decodeImage(std::move(bytes), mime.empty() ? "image/png" : mime);
-  if (!img) co_return;
-  if (t->ownsImage && t->image > 0) {
-    fs::Image old;
-    old.handle = t->image;
-    freeImage(old);
+/** Global decode throttle: prevents a single multi-texture GLB from launching
+ *  dozens of concurrent createImageBitmap decompressions on the main thread. */
+struct DecodeThrottle {
+  int active = 0;
+  int maxConcurrent = 2;
+  std::deque<Resolver<void>> waiters;
+};
+DecodeThrottle& decodeThrottle() {
+  static DecodeThrottle* q = new DecodeThrottle();
+  return *q;
+}
+
+Task<void> acquireDecodeSlot() {
+  DecodeThrottle& q = decodeThrottle();
+  if (q.active < q.maxConcurrent) {
+    q.active++;
+    co_return;
   }
-  t->image = img.handle;
-  t->ownsImage = true;
-  t->releaseSourceAfterUpload = true;
-  t->width = img.width;
-  t->height = img.height;
-  t->needsUpdate();
+  Resolver<void> r;
+  q.waiters.push_back(r);
+  co_await r.task();
+  // The releaser hands its slot directly to this waiter (active stays unchanged).
+}
+
+void releaseDecodeSlot() {
+  DecodeThrottle& q = decodeThrottle();
+  if (!q.waiters.empty()) {
+    Resolver<void> next = q.waiters.front();
+    q.waiters.pop_front();
+    next.resolve();
+  } else if (q.active > 0) {
+    q.active--;
+  }
+}
+
+Task<void> decodeInto(TexturePtr t, Bytes bytes, std::string mime) {
+  if (!t) co_return;
+  co_await acquireDecodeSlot();
+  fs::Image img;
+  try {
+    img = co_await decodeImage(std::move(bytes), mime.empty() ? "image/png" : mime);
+  } catch (...) {
+    releaseDecodeSlot();
+    throw;
+  }
+  if (img) {
+    if (t->ownsImage && t->image > 0) {
+      fs::Image old;
+      old.handle = t->image;
+      freeImage(old);
+    }
+    t->image = img.handle;
+    t->ownsImage = true;
+    t->releaseSourceAfterUpload = true;
+    t->width = img.width;
+    t->height = img.height;
+    t->needsUpdate();
+  }
+  releaseDecodeSlot();
 }
 
 }  // namespace
@@ -852,8 +925,24 @@ ObjectPtr buildObject(const Model& model) { return buildObject(model, nullptr); 
  *   normals if `pr.normal` is empty, precomputing `boundingSphere` for frustum culling,
  *   and marking `mesh->castShadow = true`.
  */
+std::vector<GeometryPtr> buildGeometries(const Model& model) {
+  std::vector<GeometryPtr> geos;
+  geos.reserve(model.prims.size());
+  for (const Primitive& pr : model.prims) {
+    auto geo = make<BufferGeometry>();
+    geo->setAttribute("position", attr(pr.pos, 3));
+    if (!pr.uv.empty()) geo->setAttribute("uv", attr(pr.uv, 2));
+    geo->setIndex(pr.index);
+    if (!pr.normal.empty()) geo->setAttribute("normal", attr(pr.normal, 3));
+    else geo->computeVertexNormals();
+    geo->computeBoundingSphere();
+    geos.push_back(std::move(geo));
+  }
+  return geos;
+}
+
 // --- 2.6 lane t: each material through a maker (the detailed materials: render/skinmat.h) ---
-ObjectPtr buildObject(const Model& model, const MaterialMaker& maker) {
+ObjectPtr buildObject(const Model& model, const std::vector<GeometryPtr>& prebuiltGeos, const MaterialMaker& maker) {
   auto group = make<Group>();
   group->name = "model";
   // the pictures, each one texture shared by the materials that use it (decoded when the host has done so)
@@ -900,19 +989,28 @@ ObjectPtr buildObject(const Model& model, const MaterialMaker& maker) {
     if (!mats[k]) mats[k] = lambert(p);
     return mats[k];
   };
-  for (const Primitive& pr : model.prims) {
-    auto geo = make<BufferGeometry>();
-    geo->setAttribute("position", attr(pr.pos, 3));
-    if (!pr.uv.empty()) geo->setAttribute("uv", attr(pr.uv, 2));
-    geo->setIndex(pr.index);
-    if (!pr.normal.empty()) geo->setAttribute("normal", attr(pr.normal, 3));
-    else geo->computeVertexNormals();
-    geo->computeBoundingSphere();
+  const bool reusePrebuilt = prebuiltGeos.size() == model.prims.size();
+  for (size_t pi = 0; pi < model.prims.size(); pi++) {
+    const Primitive& pr = model.prims[pi];
+    GeometryPtr geo = reusePrebuilt ? prebuiltGeos[pi] : nullptr;
+    if (!geo) {
+      geo = make<BufferGeometry>();
+      geo->setAttribute("position", attr(pr.pos, 3));
+      if (!pr.uv.empty()) geo->setAttribute("uv", attr(pr.uv, 2));
+      geo->setIndex(pr.index);
+      if (!pr.normal.empty()) geo->setAttribute("normal", attr(pr.normal, 3));
+      else geo->computeVertexNormals();
+      geo->computeBoundingSphere();
+    }
     auto mesh = make<Mesh>(geo, material(pr.material));
     mesh->castShadow = true;
     group->add(mesh);
   }
   return group;
+}
+
+ObjectPtr buildObject(const Model& model, const MaterialMaker& maker) {
+  return buildObject(model, buildGeometries(model), maker);
 }
 
 

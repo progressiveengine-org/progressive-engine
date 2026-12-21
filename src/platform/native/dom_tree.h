@@ -46,8 +46,12 @@ int body();
 int focused();
 /** changes whenever the page does (its tree, an element's properties, attributes, classes or style, the focus) */
 uint64_t version();
+/** changes when only scroll offsets (scrollTop / scrollLeft) change */
+uint64_t scrollVersion();
 /** (dom_native.cpp) the page changed */
 void touch();
+/** (dom_native.cpp) only a scroll offset changed */
+void touchScroll();
 /** the layout's answer for an element: its box (CSS pixels, from the window's top left) and what it holds */
 void placed(int h, double left, double top, double width, double height, double scrollWidth, double scrollHeight);
 

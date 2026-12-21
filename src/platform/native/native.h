@@ -96,6 +96,14 @@ int networkBusy();
  */
 void post(std::function<void()> fn);
 
+/**
+ * Registers a background ThreadPool job whose completion must be delivered in pump():
+ * `beginBackground()` increments the busy counter upfront (so `wait()` waits for completion),
+ * and `finishBackground(page, fn)` enqueues the main-thread callback without double-counting.
+ */
+long beginBackground();
+void finishBackground(long page, std::function<void()> fn);
+
 /** Run the host until the task has finished, and hand back its value. */
 template <class T>
 T wait(Task<T> task) {
