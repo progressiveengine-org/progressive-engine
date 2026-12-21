@@ -863,8 +863,24 @@ addToLibrary({
       }
     }
     if (bodyLen > 0) init.body = HEAPU8.slice(bodyPtr, bodyPtr + bodyLen);
+    const w = typeof window !== 'undefined' ? window : globalThis;
+    w.__fsFetchBytes = w.__fsFetchBytes || 0;
+    w.__fsActiveFetches = (w.__fsActiveFetches || 0) + 1;
+    let countedBytes = 0;
+    let settled = false;
+    const finishCount = (finalLen) => {
+      if (finalLen > countedBytes) {
+        w.__fsFetchBytes += finalLen - countedBytes;
+        countedBytes = finalLen;
+      }
+      if (!settled) {
+        settled = true;
+        w.__fsActiveFetches = Math.max(0, (w.__fsActiveFetches || 1) - 1);
+      }
+    };
     const deliver = (status, bytes, type) => {
       const n = bytes ? bytes.length : 0;
+      finishCount(n);
       const ptr = _fsp_fetch_room(id, n);
       if (n) HEAPU8.set(bytes, ptr);
       const t = FSD.out(type || '');
@@ -883,6 +899,8 @@ addToLibrary({
             if (done) break;
             parts.push(value);
             got += value.length;
+            w.__fsFetchBytes += value.length;
+            countedBytes += value.length;
             _fsp_fetch_progress(id, got, total);
           }
           const all = new Uint8Array(got);

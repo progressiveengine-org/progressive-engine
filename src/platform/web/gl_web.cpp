@@ -52,6 +52,10 @@ bool createContext(const std::string& canvasId, int width, int height, const Con
   context = emscripten_webgl_create_context(canvasSelector.c_str(), &attr);
   if (context <= 0) return false;
   emscripten_webgl_make_context_current(context);
+  // Explicitly enable float/half-float render targets and linear float sampling for Sierra Water & HDR passes.
+  emscripten_webgl_enable_extension(context, "EXT_color_buffer_float");
+  emscripten_webgl_enable_extension(context, "EXT_color_buffer_half_float");
+  emscripten_webgl_enable_extension(context, "OES_texture_float_linear");
   emscripten_set_canvas_element_size(canvasSelector.c_str(), width, height);
   fsg_watch_context(canvasId.c_str());
   return true;

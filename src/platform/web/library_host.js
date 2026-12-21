@@ -91,18 +91,18 @@ addToLibrary({
       w.__fsBytes = 0;
       try {
         const add = (list) => {
-          for (const e of list.getEntries()) w.__fsBytes += e.transferSize || 0;
+          for (const e of list.getEntries()) w.__fsBytes += e.transferSize || e.encodedBodySize || 0;
         };
         new PerformanceObserver(add).observe({ type: 'resource', buffered: true });
         new PerformanceObserver(add).observe({ type: 'navigation', buffered: true });
       } catch (e) {
         // (no observer: what the list holds)
         try {
-          for (const e of performance.getEntriesByType('navigation')) w.__fsBytes += e.transferSize || 0;
-          for (const e of performance.getEntriesByType('resource')) w.__fsBytes += e.transferSize || 0;
+          for (const e of performance.getEntriesByType('navigation')) w.__fsBytes += e.transferSize || e.encodedBodySize || 0;
+          for (const e of performance.getEntriesByType('resource')) w.__fsBytes += e.transferSize || e.encodedBodySize || 0;
         } catch (e2) {}
       }
     }
-    return w.__fsBytes;
+    return Math.max(w.__fsBytes || 0, w.__fsFetchBytes || 0);
   },
 });
