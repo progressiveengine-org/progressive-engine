@@ -160,7 +160,7 @@ else()
   target_compile_options(pe_harfbuzz PRIVATE -O2 -w -fno-exceptions -fno-rtti)
 endif()
 
-set(PE_SYSTEM_LIBS ZLIB::ZLIB pe_pluto pe_sheenbidi pe_harfbuzz Threads::Threads)
+set(PE_SYSTEM_LIBS ZLIB::ZLIB pe_pluto pe_sheenbidi pe_harfbuzz $<LINK_ONLY:Threads::Threads>)
 if(ANDROID)
   list(APPEND PE_SYSTEM_LIBS EGL GLESv3)
 elseif(TARGET pe_angle)
