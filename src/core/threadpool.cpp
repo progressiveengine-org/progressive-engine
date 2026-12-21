@@ -8,6 +8,7 @@
 
 #if defined(__EMSCRIPTEN__) && defined(__EMSCRIPTEN_PTHREADS__)
 #include <emscripten.h>
+#include <emscripten/threading.h>
 #endif
 
 namespace fs {
@@ -145,6 +146,15 @@ void ThreadPool::submit(std::function<void()> fn) {
 
 void ThreadPool::parallelChunks(size_t count, size_t grain, const std::function<void(size_t, size_t)>& fn) {
   if (count == 0) return;
+#if defined(__EMSCRIPTEN__) && defined(__EMSCRIPTEN_PTHREADS__)
+  // Never block the browser main thread on condition_variable::wait (emscripten_futex_wait
+  // busy-spins at 100% CPU on the main thread and can deadlock if workers wait on main-thread
+  // proxies). Async ThreadPool::submit() still uses all pthread workers off the main thread.
+  if (emscripten_is_main_browser_thread()) {
+    fn(0, count);
+    return;
+  }
+#endif
   if (workers_ <= 0 || inPoolWorker() || grain == 0) {
     fn(0, count);
     return;

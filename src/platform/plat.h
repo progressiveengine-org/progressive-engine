@@ -74,6 +74,8 @@ struct Request {
   std::function<void(double got, double total)> progress;
   /** 2.4 (the reality view): `credentials: 'omit', referrerPolicy: 'no-referrer'` – the server learns the address asked for and nothing else */
   bool anonymous = false;
+  /** Optional per-request network abort timeout in milliseconds (0 = default / none). */
+  double timeoutMs = 0;
 };
 
 /** fetch(url) and `await response.arrayBuffer()` in one: never throws, see Response::status */

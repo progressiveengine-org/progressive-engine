@@ -123,6 +123,7 @@ Task<Response> fetch(Request request) {
   std::string headers;
   // (2.4: a line of its own, which the page takes for the fetch's options – library_fahrsim.js)
   if (request.anonymous) headers += "!anonymous\n";
+  if (request.timeoutMs > 0) headers += "!timeout:" + std::to_string(static_cast<long>(request.timeoutMs)) + "\n";
   for (const auto& h : request.headers) headers += h.first + ": " + h.second + "\n";
   fsp_fetch(id, request.url.c_str(), request.method.c_str(), headers.c_str(), request.body.data(), static_cast<int>(request.body.size()), request.cache.c_str(),
             p.progress ? 1 : 0);

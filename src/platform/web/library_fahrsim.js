@@ -844,9 +844,11 @@ addToLibrary({
   // ---------------------------------------------------------------------------
   fsp_fetch__deps: ['$FSD', 'free'],
   fsp_fetch: function (id, urlPtr, methodPtr, headersPtr, bodyPtr, bodyLen, cachePtr, wantProgress) {
+    const url = FSD.str(urlPtr);
     const init = { method: FSD.str(methodPtr) };
     const cache = FSD.str(cachePtr);
     if (cache) init.cache = cache;
+    let timeoutMs = 0;
     const headers = FSD.str(headersPtr);
     if (headers) {
       // "Name: value" lines
@@ -858,6 +860,11 @@ addToLibrary({
           init.referrerPolicy = 'no-referrer';
           continue;
         }
+        if (line.startsWith('!timeout:')) {
+          const ms = Number(line.slice(9));
+          if (isFinite(ms) && ms > 0) timeoutMs = ms;
+          continue;
+        }
         const i = line.indexOf(':');
         if (i > 0) init.headers[line.slice(0, i)] = line.slice(i + 1).trim();
       }
@@ -866,9 +873,53 @@ addToLibrary({
     const w = typeof window !== 'undefined' ? window : globalThis;
     w.__fsFetchBytes = w.__fsFetchBytes || 0;
     w.__fsActiveFetches = (w.__fsActiveFetches || 0) + 1;
+    if (!w.__fsFetches) w.__fsFetches = new Map();
+    if (!w.__fsFetchLog) w.__fsFetchLog = [];
+    if (!w.__fsFetchSummary) {
+      w.__fsFetchSummary = () => {
+        const now = performance.now();
+        const active = [];
+        for (const entry of w.__fsFetches.values()) {
+          active.push({
+            id: entry.id,
+            url: entry.url,
+            ageMs: Math.round(now - entry.startedAt),
+            bytes: entry.bytes,
+            total: entry.total,
+            phase: entry.phase,
+          });
+        }
+        active.sort((a, b) => b.ageMs - a.ageMs);
+        return {
+          activeCount: active.length,
+          totalBytes: w.__fsFetchBytes || 0,
+          active: active.slice(0, 12),
+          recentIssues: w.__fsFetchLog.slice(-20),
+        };
+      };
+    }
+    const startedAt = performance.now();
+    const rec = { id, url, startedAt, bytes: 0, total: -1, phase: 'connecting' };
+    w.__fsFetches.set(id, rec);
+    let controller = null;
+    let abortTimer = 0;
+    if (typeof AbortController === 'function' && timeoutMs > 0) {
+      controller = new AbortController();
+      init.signal = controller.signal;
+      abortTimer = setTimeout(() => {
+        rec.phase = 'abort-timeout';
+        try {
+          controller.abort();
+        } catch (e) {}
+      }, timeoutMs);
+    }
     let countedBytes = 0;
     let settled = false;
-    const finishCount = (finalLen) => {
+    const finishCount = (finalLen, status, errMsg) => {
+      if (abortTimer) {
+        clearTimeout(abortTimer);
+        abortTimer = 0;
+      }
       if (finalLen > countedBytes) {
         w.__fsFetchBytes += finalLen - countedBytes;
         countedBytes = finalLen;
@@ -876,21 +927,37 @@ addToLibrary({
       if (!settled) {
         settled = true;
         w.__fsActiveFetches = Math.max(0, (w.__fsActiveFetches || 1) - 1);
+        w.__fsFetches.delete(id);
+        const ms = Math.round(performance.now() - startedAt);
+        if (status === 0 || status >= 400 || ms >= 4000) {
+          w.__fsFetchLog.push({
+            t: Math.round(performance.now()),
+            url,
+            status,
+            ms,
+            bytes: finalLen,
+            err: errMsg || '',
+          });
+          if (w.__fsFetchLog.length > 50) w.__fsFetchLog.shift();
+        }
       }
     };
-    const deliver = (status, bytes, type) => {
+    const deliver = (status, bytes, type, errMsg) => {
+      if (settled) return;
       const n = bytes ? bytes.length : 0;
-      finishCount(n);
+      finishCount(n, status, errMsg);
       const ptr = _fsp_fetch_room(id, n);
       if (n) HEAPU8.set(bytes, ptr);
       const t = FSD.out(type || '');
       _fsp_fetch_done(id, status, t);
       _free(t);
     };
-    fetch(FSD.str(urlPtr), init)
+    fetch(url, init)
       .then(async (res) => {
+        rec.phase = 'reading:' + res.status;
         if (wantProgress && res.body) {
           const total = Number(res.headers.get('content-length') || '') || -1;
+          rec.total = total;
           const reader = res.body.getReader();
           const parts = [];
           let got = 0;
@@ -899,6 +966,7 @@ addToLibrary({
             if (done) break;
             parts.push(value);
             got += value.length;
+            rec.bytes = got;
             w.__fsFetchBytes += value.length;
             countedBytes += value.length;
             _fsp_fetch_progress(id, got, total);
@@ -909,10 +977,17 @@ addToLibrary({
             all.set(p, at);
             at += p.length;
           }
-          deliver(res.status, all, res.headers.get('content-type'));
-        } else deliver(res.status, new Uint8Array(await res.arrayBuffer()), res.headers.get('content-type'));
+          deliver(res.status, all, res.headers.get('content-type'), '');
+        } else {
+          const buf = new Uint8Array(await res.arrayBuffer());
+          rec.bytes = buf.length;
+          deliver(res.status, buf, res.headers.get('content-type'), '');
+        }
       })
-      .catch(() => deliver(0, null, ''));
+      .catch((err) => {
+        const msg = rec.phase === 'abort-timeout' ? 'timeout(' + timeoutMs + 'ms)' : (err && err.message ? err.message : 'network error');
+        deliver(0, null, '', msg);
+      });
   },
   /** which: 0 localStorage, 1 sessionStorage; returns 0 when there is nothing under the key */
   fsp_storage_get__deps: ['$FSD'],
