@@ -203,6 +203,7 @@ struct Hit {
   isGlass: bool,
   t: f32,
   pos: vec3<f32>,
+  localPos: vec3<f32>,
   normal: vec3<f32>,
   uv: vec2<f32>,
   matId: u32,
@@ -290,6 +291,7 @@ fn traceAll(origin: vec3<f32>, dir: vec3<f32>, tMin: f32, tMax: f32, allowFluid:
     let w = 1.0 - bestU - bestV;
     let ln = normalize(tri.n0.xyz * w + tri.n1.xyz * bestU + tri.n2.xyz * bestV);
     best.pos = origin + dir * best.t;
+    best.localPos = (inst.invModel * vec4<f32>(best.pos, 1.0)).xyz;
     best.normal = normalize((transpose(inst.invModel) * vec4<f32>(ln, 0.0)).xyz);
     let uv0 = vec2<f32>(tri.v0.w, tri.v1.w);
     let uv1 = vec2<f32>(tri.v2.w, tri.n0.w);
@@ -440,6 +442,54 @@ struct ShadeResult {
   normal: vec3<f32>,
 };
 
+fn hash31(p: vec3<f32>) -> f32 {
+  var q = fract(p * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+fn valueNoise3(p: vec3<f32>) -> f32 {
+  let i = floor(p);
+  let f = fract(p);
+  let u = f * f * (3.0 - 2.0 * f);
+  let n000 = hash31(i + vec3<f32>(0.0, 0.0, 0.0));
+  let n100 = hash31(i + vec3<f32>(1.0, 0.0, 0.0));
+  let n010 = hash31(i + vec3<f32>(0.0, 1.0, 0.0));
+  let n110 = hash31(i + vec3<f32>(1.0, 1.0, 0.0));
+  let n001 = hash31(i + vec3<f32>(0.0, 0.0, 1.0));
+  let n101 = hash31(i + vec3<f32>(1.0, 0.0, 1.0));
+  let n011 = hash31(i + vec3<f32>(0.0, 1.0, 1.0));
+  let n111 = hash31(i + vec3<f32>(1.0, 1.0, 1.0));
+  let nx00 = mix(n000, n100, u.x);
+  let nx10 = mix(n010, n110, u.x);
+  let nx01 = mix(n001, n101, u.x);
+  let nx11 = mix(n011, n111, u.x);
+  return mix(mix(nx00, nx10, u.y), mix(nx01, nx11, u.y), u.z);
+}
+
+fn osteoHeight(lp: vec3<f32>) -> f32 {
+  // Longitudinal Haversian / osteon striations + fine periosteal micro-porosity
+  let grain = valueNoise3(vec3<f32>(lp.x * 165.0, lp.y * 30.0, lp.z * 165.0));
+  let pore1 = pow(valueNoise3(lp * 280.0), 4.0);
+  let pore2 = pow(valueNoise3(lp * 540.0), 5.0);
+  var h = grain * 0.45 - pore1 * 0.85 - pore2 * 0.65;
+  // Cranial vault serrated sutures (sagittal, coronal, lambdoid) on upper skull (lp.y > 0.64)
+  if (lp.y > 0.635 && abs(lp.x) < 0.085 && lp.z > -0.11 && lp.z < 0.11) {
+    let zigS = 0.0026 * sin(lp.z * 230.0) + 0.0014 * sin(lp.z * 590.0);
+    let dSag = abs(lp.x - zigS);
+    let sagMask = select(0.0, smoothstep(0.0020, 0.0002, dSag), (lp.z < 0.025 && lp.y > 0.68));
+    let zigC = 0.0028 * sin(lp.x * 240.0) + 0.0014 * sin(lp.x * 610.0);
+    let dCor = abs((lp.z - 0.020 + abs(lp.x) * 0.18) - zigC);
+    let corMask = select(0.0, smoothstep(0.0020, 0.0002, dCor), (lp.y > 0.655));
+    let zigL = 0.0028 * sin(lp.x * 230.0) + 0.0015 * sin(lp.y * 520.0);
+    let dLam = abs((lp.z + 0.056 + abs(lp.x) * 0.35 - (lp.y - 0.68) * 0.55) - zigL);
+    let lamMask = select(0.0, smoothstep(0.0022, 0.0002, dLam), (lp.z < -0.025 && lp.y > 0.64));
+    let suture = max(sagMask, max(corMask, lamMask));
+    h -= suture * 2.2;
+  }
+  return h;
+}
+
 fn shadeOpaqueHit(hit: Hit, viewDir: vec3<f32>, seed: ptr<function, u32>, doGlossyBounce: bool) -> ShadeResult {
   var res: ShadeResult;
   let mat = materials[hit.matId];
@@ -476,6 +526,32 @@ fn shadeOpaqueHit(hit: Hit, viewDir: vec3<f32>, seed: ptr<function, u32>, doGlos
     let t = normalize(cross(up, n));
     let b = cross(n, t);
     n = normalize(t * (nmap.x * 0.65) + b * (nmap.y * 0.65) + n * max(nmap.z, 0.25));
+  }
+
+  // Opt-in Photorealistic Procedural Osteology Surface Micro-Relief (mat.flags & 8u):
+  // Haversian osteon striations, periosteal micro-porosity, warm mineral mottling & serrated cranial sutures!
+  if ((mat.flags & 8u) != 0u) {
+    let lp = hit.localPos;
+    let m1 = valueNoise3(lp * 16.0);
+    let m2 = valueNoise3(lp * 48.0 + vec3<f32>(11.3, 7.1, 3.7));
+    let mottle = m1 * 0.65 + m2 * 0.35;
+    let warmBone = vec3<f32>(0.76, 0.66, 0.51);
+    let ivoryBone = vec3<f32>(0.93, 0.89, 0.80);
+    albedo = mix(warmBone, ivoryBone, clamp(0.20 + mottle * 0.78, 0.0, 1.0));
+
+    let h0 = osteoHeight(lp);
+    let eps = 0.00075;
+    let gx = osteoHeight(lp + vec3<f32>(eps, 0.0, 0.0)) - h0;
+    let gy = osteoHeight(lp + vec3<f32>(0.0, eps, 0.0)) - h0;
+    let gz = osteoHeight(lp + vec3<f32>(0.0, 0.0, eps)) - h0;
+    let grad = vec3<f32>(gx, gy, gz) / eps;
+    let surfGrad = grad - n * dot(grad, n);
+    n = normalize(n - surfGrad * 0.00052);
+
+    // Darken micro-pores, Haversian grooves & serrated cranial sutures subtly for realistic cavity AO
+    let cavity = clamp(-h0 * 0.42, 0.0, 0.65);
+    albedo *= (1.0 - cavity * 0.58);
+    rough = clamp(rough + (1.0 - mottle) * 0.16 + cavity * 0.34, 0.24, 0.88);
   }
 
   // Soft-jittered directional kitchen window / sun light
