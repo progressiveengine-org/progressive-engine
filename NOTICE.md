@@ -236,3 +236,38 @@ ISC-Lizenz:
 > INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
 > AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 > PERFORMANCE OF THIS SOFTWARE.
+
+## QuasiRay (Hybrid GI, Nested Dielectrics, Caustics, and Separable SSS)
+
+The global illumination algorithms, nested dielectric Beer-Lambert absorption model, photon caustics, and
+irradiance-demodulated separable subsurface scattering shaders in `src/gi/` are adapted and extended into C++26
+from **QuasiRay** (<https://github.com/jordan-gibbs/QuasiRay>), MIT License:
+
+> MIT License
+>
+> Copyright (c) 2026 Jordan Gibbs
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+> documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+> the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software,
+> and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions
+> of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+> TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+> THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+> CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+> DEALINGS IN THE SOFTWARE.
+
+## wgpu-native (Native WebGPU C Implementation)
+
+Optional native WebGPU builds (`-DPE_WEBGPU=ON`) link against **wgpu-native**
+(<https://github.com/gfx-rs/wgpu-native>), dual-licensed under Apache-2.0 and MIT.
+
+## Poly Haven Assets (Kitchen & Fluids Showcase Demo)
+
+Optional runtime HDRI environment maps and PBR textures downloaded by `tools/fetch_kitchen_assets.sh` are
+provided by **Poly Haven** (<https://polyhaven.com>) under the CC0 1.0 Universal Public Domain Dedication.
+
