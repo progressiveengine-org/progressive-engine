@@ -75,6 +75,10 @@ void close();
  * Android's share sheet.
  */
 void installFiles();
+/**
+ * Install the native geolocation provider (Android LocationManager + runtime permission prompt via JNI).
+ */
+void installGeolocation();
 
 /**
  * Android: a request over the network, through Java's HttpURLConnection (android_net.cpp – for

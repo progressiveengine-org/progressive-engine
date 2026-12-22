@@ -19,6 +19,7 @@ namespace {
 
 struct GeoState {
   bool there = false;
+  bool customProvider = false;
   std::optional<GeoCoords> coords;
   int error = 2;
   Geolocation api;
@@ -77,7 +78,7 @@ void notify(int kind, int element, const std::string& attribute) {
 const Geolocation* geolocation() {
   GeoState& g = geo();
   if (!g.there) return nullptr;
-  if (!g.api.getCurrentPosition) {
+  if (!g.customProvider && !g.api.getCurrentPosition) {
     g.api.getCurrentPosition = [](std::function<void(const GeoPosition&)> ok, std::function<void(const GeoError&)> fail, const GeoOptions&) {
       // (later, as the browser answers: never inside the call)
       GeoState now = geo();
@@ -87,7 +88,7 @@ const Geolocation* geolocation() {
       });
     };
   }
-  return &g.api;
+  return g.api.getCurrentPosition ? &g.api : nullptr;
 }
 
 int requestAnimationFrame(std::function<void(double now)> fn) {
@@ -141,17 +142,33 @@ int offsetParent(int element) {
 namespace native {
 
 void setGeolocation(const GeoCoords& coords) {
-  geo().there = true;
-  geo().coords = coords;
+  GeoState& g = geo();
+  g.there = true;
+  g.customProvider = false;
+  g.api = Geolocation{};
+  g.coords = coords;
 }
 void setGeolocationError(int code) {
-  geo().there = true;
-  geo().coords.reset();
-  geo().error = code;
+  GeoState& g = geo();
+  g.there = true;
+  g.customProvider = false;
+  g.api = Geolocation{};
+  g.coords.reset();
+  g.error = code;
+}
+void setGeolocationProvider(Geolocation provider) {
+  GeoState& g = geo();
+  g.there = static_cast<bool>(provider.getCurrentPosition);
+  g.customProvider = g.there;
+  g.coords.reset();
+  g.api = std::move(provider);
 }
 void clearGeolocation() {
-  geo().there = false;
-  geo().coords.reset();
+  GeoState& g = geo();
+  g.there = false;
+  g.customProvider = false;
+  g.api = Geolocation{};
+  g.coords.reset();
 }
 
 int runFrames() {

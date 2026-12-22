@@ -427,10 +427,22 @@ std::string locationSearch() { return host().search; }
 std::string locationBase() { return "http://localhost/"; }
 void replaceSearch(const std::string& search) { host().search = search; }
 void backGuard(bool on) { native::backGuarded = on; }
-void reload() {}
-void openTab(const std::string&) {}
-void assign(const std::string& url) { native::assigned.push_back(url); }
-void copyText(const std::string& text) { native::clipboard = text; }
+void reload() {
+  native::reloadCount++;
+  if (native::reloadHook) native::reloadHook();
+}
+void openTab(const std::string& url) {
+  native::openedTabs.push_back(url);
+  if (native::openUrlHook && !url.empty()) native::openUrlHook(url);
+}
+void assign(const std::string& url) {
+  native::assigned.push_back(url);
+  if (native::openUrlHook && (url.rfind("https://", 0) == 0 || url.rfind("http://", 0) == 0)) native::openUrlHook(url);
+}
+void copyText(const std::string& text) {
+  native::clipboard = text;
+  if (native::copyHook) native::copyHook(text);
+}
 Task<std::optional<std::string>> pasteText() {
   // (2.6, lane t)
   std::optional<std::string> text = native::pasteHook ? native::pasteHook() : native::clipboard;

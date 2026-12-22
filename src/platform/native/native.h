@@ -120,6 +120,16 @@ T wait(Task<T> task) {
 /** what window.confirm answers on this machine (OK unless a test says otherwise), and the questions asked */
 inline bool confirmAnswer = true;
 inline std::vector<std::string> confirmed;
+/** optional native confirm dialog hook (SDL desktop message box); null: confirmAnswer */
+inline std::function<bool(const std::string&)> confirmHook;
+/** optional in-process page reload hook (SDL/Android host restarts Game cleanly); null: no-op */
+inline std::function<void()> reloadHook;
+inline int reloadCount = 0;
+/** optional external URL opener hook (Android ACTION_VIEW Intent / desktop SDL_OpenURL) */
+inline std::function<void(const std::string&)> openUrlHook;
+inline std::vector<std::string> openedTabs;
+/** optional system clipboard writer hook (SDL_SetClipboardText) */
+inline std::function<void(const std::string&)> copyHook;
 /** 2.2.2: the back button is guarded (the browser's history, plat::backGuard) */
 inline bool backGuarded = false;
 /** 2.2: what plat::saveFile handed to the user so far */

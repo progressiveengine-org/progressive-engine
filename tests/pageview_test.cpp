@@ -23,6 +23,7 @@
 #include "platform/native/canvas_fonts.h"
 #include "platform/native/canvas_native.h"
 #include "platform/native/dom_native.h"
+#include "platform/native/maps_native.h"
 #include "platform/native/native.h"
 #include "platform/native/pagecss.h"
 #include "platform/native/pageview.h"
@@ -594,6 +595,89 @@ int main(int argc, char** argv) {
     assert(px(pic, static_cast<int>(rrc.left + 2), static_cast<int>(rrc.top + 2))[1] < 30);
     assert(px(pic, static_cast<int>(rrc.left + 40), static_cast<int>(rrc.top + 40))[1] > 220);
     if (!out.empty()) save(pic, out + "/pageview_svg_clip.png");
+    ui.replaceChildren();
+  }
+
+  // --- 3.0.2: <a href> opens external tab, offsetLeft/offsetTop, reloadHook, custom geolocation provider ---
+  {
+    ui.replaceChildren();
+    pageview::useSheets({R"(
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      #ui { position: fixed; inset: 0; }
+      .box { position: relative; margin: 20px; width: 200px; height: 140px; }
+      .child { position: absolute; left: 30px; top: 15px; width: 100px; height: 40px; }
+      a.ext { display: inline-block; margin-top: 70px; padding: 10px 14px; }
+    )"});
+    const El box = el("div", "box");
+    const El child = el("div", "child");
+    const El link = el("a", "ext", "Open-Meteo");
+    link.setAttribute("href", "https://open-meteo.com/");
+    box.append(child, link);
+    ui.append(box);
+    plat::native::setViewport(400, 300, 1);
+    pageview::layoutNow(400, 300);
+    // offsetLeft / offsetTop relative to parent box
+    assert(std::abs(child.num("offsetLeft") - 30.0) < 1.5);
+    assert(std::abs(child.num("offsetTop") - 15.0) < 1.5);
+    // Clicking <a href="https://..."> dispatches through plat::openTab -> openUrlHook
+    plat::native::openedTabs.clear();
+    std::string hookedUrl;
+    plat::native::openUrlHook = [&hookedUrl](const std::string& u) { hookedUrl = u; };
+    const dom::Rect lr = link.getBoundingClientRect();
+    tap(lr.left + lr.width / 2, lr.top + lr.height / 2);
+    assert(plat::native::openedTabs.size() == 1 && plat::native::openedTabs[0] == "https://open-meteo.com/");
+    assert(hookedUrl == "https://open-meteo.com/");
+    plat::native::openUrlHook = nullptr;
+    // plat::reload() invokes reloadHook
+    int reloaded = 0;
+    plat::native::reloadHook = [&reloaded] { reloaded++; };
+    plat::reload();
+    assert(reloaded == 1);
+    plat::native::reloadHook = nullptr;
+    // Custom geolocation provider hook
+    plat::Geolocation custom;
+    custom.getCurrentPosition = [](std::function<void(const plat::GeoPosition&)> ok, std::function<void(const plat::GeoError&)>, const plat::GeoOptions&) {
+      ok(plat::GeoPosition{{51.2583, 9.4193, 12.0}});
+    };
+    plat::native::setGeolocationProvider(std::move(custom));
+    assert(plat::geolocation() != nullptr);
+    double gotLat = 0, gotLon = 0;
+    plat::geolocation()->getCurrentPosition([&](const plat::GeoPosition& p) { gotLat = p.coords.latitude; gotLon = p.coords.longitude; }, [](const plat::GeoError&) {}, {});
+    assert(std::abs(gotLat - 51.2583) < 1e-4 && std::abs(gotLon - 9.4193) < 1e-4);
+    plat::native::clearGeolocation();
+    assert(plat::geolocation() == nullptr);
+
+    // Flex-column container with max-height: 100% shrinks flex-1 scrollable body so pinned footer stays in bounds
+    ui.replaceChildren();
+    pageview::useSheets({R"(
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      #ui { position: fixed; inset: 0; display: flex; flex-direction: column; }
+      .mid { flex: 1 1 0; min-height: 0; display: flex; align-items: flex-start; }
+      .shell { display: flex; flex-direction: column; max-height: 100%; width: 240px; overflow: hidden; padding: 10px; gap: 6px; }
+      .hd { flex: none; height: 30px; }
+      .bd { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+      .tall { height: 500px; }
+      .ft { flex: none; height: 36px; }
+    )"});
+    const El mid = el("div", "mid");
+    const El shell = el("div", "shell");
+    const El hd = el("div", "hd", "Head");
+    const El bd = el("div", "bd");
+    bd.append(el("div", "tall", "Scrollable"));
+    const El ft = el("button", "ft", "Start");
+    shell.append(hd, bd, ft);
+    mid.append(shell);
+    ui.append(mid);
+    plat::native::setViewport(400, 260, 1);
+    pageview::layoutNow(400, 260);
+    const dom::Rect sr = shell.getBoundingClientRect();
+    const dom::Rect bdr = bd.getBoundingClientRect();
+    const dom::Rect ftr = ft.getBoundingClientRect();
+    assert(sr.height <= 260.5);
+    assert(ftr.top + ftr.height <= 260.5 && ftr.top >= bdr.top + bdr.height - 1.0);
+    assert(bdr.height < 200.0 && bd.num("scrollHeight") >= 499.0);
     ui.replaceChildren();
   }
   std::printf("pageview_test: ok\n");

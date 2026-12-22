@@ -1257,6 +1257,12 @@ void click(int target, double x, double y, bool mouse) {
       else click(control.handle(), x, y, mouse);
     }
   }
+  // <a href="...">: open external links through the platform URL opener
+  const int anchor = closestEl(target, [](const dom::tree::Node& c) { return lower(c.tag) == "a" && !propOf(c, "href").empty(); });
+  if (anchor) {
+    const std::string href = propOf(*dom::tree::get(anchor), "href");
+    if (!href.empty() && href[0] != '#') plat::openTab(href);
+  }
   // <details>: its summary opens and closes it
   const int summary = closestEl(target, [](const dom::tree::Node& c) { return lower(c.tag) == "summary"; });
   if (summary) {
@@ -1589,7 +1595,7 @@ bool pointer(const OverlayPointer& p, bool mouse) {
   }
   if (p.type == "move") {
     // a finger that moves in a box that scrolls: it scrolls (unless a control holds the pointer)
-    if (!hd.mouse && !hd.scrolling && !hd.cancelled && !hd.range && hd.scroller && std::hypot(p.x - hd.x0, p.y - hd.y0) > 10) {
+    if (!hd.mouse && !hd.scrolling && !hd.cancelled && !hd.range && hd.scroller && std::hypot(p.x - hd.x0, p.y - hd.y0) > 14) {
       bool captured = false;
       for (int cur = hd.target; cur; cur = dom::tree::get(cur) ? dom::tree::get(cur)->parent : 0)
         if (dom::El::of(cur).hasPointerCapture(hd.pointerId)) captured = true;

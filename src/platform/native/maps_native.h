@@ -17,6 +17,8 @@ namespace fs::plat::native {
 void setGeolocation(const GeoCoords& coords);
 /** … or fails with this error (1 denied, 2 unavailable, 3 timeout) */
 void setGeolocationError(int code);
+/** install a live native geolocation provider (Android LocationManager, etc.) */
+void setGeolocationProvider(Geolocation provider);
 /** … or is not there at all (as at the start) */
 void clearGeolocation();
 

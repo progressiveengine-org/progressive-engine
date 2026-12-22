@@ -564,6 +564,14 @@ double getNum(int h, const char* prop) {
   std::string p = prop;
   if (p == "clientWidth" || p == "offsetWidth") return n->rect[2];
   if (p == "clientHeight" || p == "offsetHeight") return n->rect[3];
+  if (p == "offsetLeft") {
+    const Node* par = n->parent ? node(n->parent) : nullptr;
+    return par ? n->rect[0] - par->rect[0] : n->rect[0];
+  }
+  if (p == "offsetTop") {
+    const Node* par = n->parent ? node(n->parent) : nullptr;
+    return par ? n->rect[1] - par->rect[1] : n->rect[1];
+  }
   // (laid out by the page view – platform/native/pageview: what it holds; else what was set)
   if (p == "scrollWidth" && n->scrollSize[0] > 0) return n->scrollSize[0];
   if (p == "scrollHeight" && n->scrollSize[1] > 0) return n->scrollSize[1];

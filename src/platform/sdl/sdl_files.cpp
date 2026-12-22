@@ -199,6 +199,22 @@ bool shareAddress(const std::string& address, const std::string& mime, const std
   return !thrown(env, "startActivity");
 }
 
+/** open an external http(s) URL in the device browser via ACTION_VIEW */
+bool openUrlAndroid(const std::string& url) {
+  auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+  Frame frame(env);
+  auto activity = frame.ok ? static_cast<jobject>(SDL_GetAndroidActivity()) : nullptr;
+  if (!frame.ok || !activity) return false;
+  jobject uri = uriOf(env, url);
+  if (!uri) return false;
+  jclass ic = env->FindClass("android/content/Intent");
+  jobject view = env->NewObject(ic, env->GetMethodID(ic, "<init>", "(Ljava/lang/String;Landroid/net/Uri;)V"),
+                                env->NewStringUTF("android.intent.action.VIEW"), uri);
+  if (thrown(env, "view intent") || !view) return false;
+  env->CallVoidMethod(activity, env->GetMethodID(env->GetObjectClass(activity), "startActivity", "(Landroid/content/Intent;)V"), view);
+  return !thrown(env, "openUrl startActivity");
+}
+
 #endif
 
 /** what a save dialog is asked to write, and what to do then (the address written to – '' none) */
@@ -292,7 +308,7 @@ void installFiles() {
     co_return f;
   };
 
-  // (2.6, lane t: plat::pasteText – the system's clipboard)
+  // (2.6, lane t: plat::pasteText & plat::copyText – the system's clipboard)
   plat::native::pasteHook = []() -> std::optional<std::string> {
     if (!SDL_HasClipboardText()) return std::nullopt;
     char* text = SDL_GetClipboardText();
@@ -302,6 +318,32 @@ void installFiles() {
     if (out.empty()) return std::nullopt;
     return out;
   };
+  plat::native::copyHook = [](const std::string& text) { SDL_SetClipboardText(text.c_str()); };
+  plat::native::openUrlHook = [](const std::string& url) {
+    if (url.empty()) return;
+#if defined(SDL_PLATFORM_ANDROID)
+    if (!openUrlAndroid(url)) SDL_OpenURL(url.c_str());
+#else
+    SDL_OpenURL(url.c_str());
+#endif
+  };
+#if !defined(SDL_PLATFORM_ANDROID)
+  plat::native::confirmHook = [](const std::string& text) -> bool {
+    static const SDL_MessageBoxButtonData buttons[] = {
+        {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Cancel"},
+        {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "OK"},
+    };
+    SDL_MessageBoxData data{};
+    data.flags = SDL_MESSAGEBOX_WARNING;
+    data.title = "DriveSim: Your Streets";
+    data.message = text.c_str();
+    data.numbuttons = 2;
+    data.buttons = buttons;
+    int pressed = 1;
+    if (!SDL_ShowMessageBox(&data, &pressed)) return plat::native::confirmAnswer;
+    return pressed == 1;
+  };
+#endif
   plat::native::saveHook = [](const plat::native::SavedFile& f) {
 #if defined(SDL_PLATFORM_ANDROID)
     const std::string at = intoDownloads(f);

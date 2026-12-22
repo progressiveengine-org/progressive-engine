@@ -5,6 +5,7 @@
 namespace fs::plat {
 bool confirm(const std::string& text) {
   native::confirmed.push_back(text);
+  if (native::confirmHook) return native::confirmHook(text);
   return native::confirmAnswer;
 }
 }  // namespace fs::plat

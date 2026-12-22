@@ -1,0 +1,439 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * Smartphone GPS / network geolocation on Android (sdl_host.h: installGeolocation).
+ *
+ * Uses JNI directly against android.app.Activity (checkSelfPermission / requestPermissions)
+ * and android.location.LocationManager (getProviders / getLastKnownLocation), matching the
+ * zero-Java NativeActivity architecture of android_net.cpp and sdl_files.cpp.
+ *
+ * Because j4niwzis/SDL's NativeActivity stub does not implement SDL_RequestAndroidPermission,
+ * we call Activity.requestPermissions directly on the first location request and wait on a
+ * detached worker thread without stalling the GL/UI loop, delivering the fix back on the
+ * main thread via plat::native::post().
+ */
+#include "platform/sdl/sdl_host.h"
+
+#if defined(__ANDROID__)
+
+#include <SDL3/SDL.h>
+#include <jni.h>
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <functional>
+#include <optional>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "platform/native/maps_native.h"
+#include "platform/native/native.h"
+
+namespace fs::sdl {
+
+namespace {
+
+constexpr jint LOCATION_REQ_CODE = 4201;
+constexpr const char* PERM_FINE = "android.permission.ACCESS_FINE_LOCATION";
+constexpr const char* PERM_COARSE = "android.permission.ACCESS_COARSE_LOCATION";
+
+std::atomic<bool> gPromptActive{false};
+
+struct JniFrame {
+  JNIEnv* env;
+  bool ok;
+  explicit JniFrame(JNIEnv* e, jint cap = 64) : env(e), ok(e && e->PushLocalFrame(cap) == 0) {
+    if (e && !ok) e->ExceptionClear();
+  }
+  ~JniFrame() {
+    if (ok) env->PopLocalFrame(nullptr);
+  }
+};
+
+bool clearExc(JNIEnv* env, const char* what) {
+  if (!env->ExceptionCheck()) return false;
+  env->ExceptionClear();
+  std::fprintf(stderr, "fahrsim-sdl: geo: Java exception in %s\n", what);
+  return true;
+}
+
+int androidSdkInt(JNIEnv* env) {
+  jclass ver = env->FindClass("android/os/Build$VERSION");
+  if (clearExc(env, "Build.VERSION") || !ver) return 0;
+  jfieldID f = env->GetStaticFieldID(ver, "SDK_INT", "I");
+  if (clearExc(env, "SDK_INT") || !f) return 0;
+  const jint sdk = env->GetStaticIntField(ver, f);
+  return clearExc(env, "get SDK_INT") ? 0 : static_cast<int>(sdk);
+}
+
+bool hasLocationPermission(JNIEnv* env, jobject activity, int sdk) {
+  if (sdk < 23) return true;
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "activity class") || !actCls) return false;
+  jmethodID checkPerm = env->GetMethodID(actCls, "checkSelfPermission", "(Ljava/lang/String;)I");
+  if (clearExc(env, "checkSelfPermission") || !checkPerm) return false;
+  for (const char* perm : {PERM_FINE, PERM_COARSE}) {
+    jstring js = env->NewStringUTF(perm);
+    const jint res = env->CallIntMethod(activity, checkPerm, js);
+    env->DeleteLocalRef(js);
+    if (!clearExc(env, "call checkSelfPermission") && res == 0) return true;
+  }
+  return false;
+}
+
+bool requestLocationPermissions(JNIEnv* env, jobject activity, int sdk) {
+  if (sdk < 23) return true;
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "activity class") || !actCls) return false;
+  jmethodID reqPerm = env->GetMethodID(actCls, "requestPermissions", "([Ljava/lang/String;I)V");
+  if (clearExc(env, "requestPermissions") || !reqPerm) return false;
+  jclass strCls = env->FindClass("java/lang/String");
+  if (clearExc(env, "java/lang/String") || !strCls) return false;
+  jobjectArray arr = env->NewObjectArray(2, strCls, nullptr);
+  if (clearExc(env, "NewObjectArray") || !arr) return false;
+  env->SetObjectArrayElement(arr, 0, env->NewStringUTF(PERM_FINE));
+  env->SetObjectArrayElement(arr, 1, env->NewStringUTF(PERM_COARSE));
+  env->CallVoidMethod(activity, reqPerm, arr, LOCATION_REQ_CODE);
+  if (clearExc(env, "call requestPermissions")) return false;
+  return true;
+}
+
+bool activityHasFocus(JNIEnv* env, jobject activity) {
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "activity class focus") || !actCls) return true;
+  jmethodID m = env->GetMethodID(actCls, "hasWindowFocus", "()Z");
+  if (clearExc(env, "hasWindowFocus") || !m) return true;
+  const jboolean f = env->CallBooleanMethod(activity, m);
+  return clearExc(env, "call hasWindowFocus") ? true : (f != JNI_FALSE);
+}
+
+struct Fix {
+  double lat = 0;
+  double lon = 0;
+  double acc = 50;
+  int64_t timeMs = 0;
+};
+
+std::optional<Fix> queryLocationManager(JNIEnv* env, jobject activity, int sdk) {
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "actCls") || !actCls) return std::nullopt;
+  jmethodID getSvc = env->GetMethodID(actCls, "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;");
+  if (clearExc(env, "getSystemService") || !getSvc) return std::nullopt;
+  jobject lm = env->CallObjectMethod(activity, getSvc, env->NewStringUTF("location"));
+  if (clearExc(env, "location service") || !lm) return std::nullopt;
+
+  jclass lmCls = env->FindClass("android/location/LocationManager");
+  if (clearExc(env, "LocationManager") || !lmCls) return std::nullopt;
+  jmethodID getLast = env->GetMethodID(lmCls, "getLastKnownLocation", "(Ljava/lang/String;)Landroid/location/Location;");
+  if (clearExc(env, "getLastKnownLocation") || !getLast) return std::nullopt;
+
+  // Gather enabled providers from the OS first, then append well-known provider names as fallbacks.
+  std::vector<std::string> providers;
+  auto addUnique = [&providers](const std::string& p) {
+    if (p.empty()) return;
+    if (std::find(providers.begin(), providers.end(), p) == providers.end()) providers.push_back(p);
+  };
+  if (jmethodID getProvs = env->GetMethodID(lmCls, "getProviders", "(Z)Ljava/util/List;"); !clearExc(env, "getProviders") && getProvs) {
+    jobject list = env->CallObjectMethod(lm, getProvs, JNI_TRUE);
+    if (!clearExc(env, "call getProviders") && list) {
+      jclass listCls = env->GetObjectClass(list);
+      jmethodID szM = env->GetMethodID(listCls, "size", "()I");
+      jmethodID getM = env->GetMethodID(listCls, "get", "(I)Ljava/lang/Object;");
+      if (!clearExc(env, "List methods") && szM && getM) {
+        const jint n = env->CallIntMethod(list, szM);
+        if (!clearExc(env, "List.size")) {
+          for (jint i = 0; i < n && i < 16; i++) {
+            auto s = static_cast<jstring>(env->CallObjectMethod(list, getM, i));
+            if (!clearExc(env, "List.get") && s) {
+              const char* chars = env->GetStringUTFChars(s, nullptr);
+              if (chars) {
+                addUnique(chars);
+                env->ReleaseStringUTFChars(s, chars);
+              }
+              env->DeleteLocalRef(s);
+            }
+          }
+        }
+      }
+    }
+  }
+  if (sdk >= 31) addUnique("fused");
+  addUnique("gps");
+  addUnique("network");
+  addUnique("passive");
+
+  jclass locCls = env->FindClass("android/location/Location");
+  if (clearExc(env, "Location") || !locCls) return std::nullopt;
+  jmethodID getLat = env->GetMethodID(locCls, "getLatitude", "()D");
+  jmethodID getLon = env->GetMethodID(locCls, "getLongitude", "()D");
+  jmethodID hasAcc = env->GetMethodID(locCls, "hasAccuracy", "()Z");
+  jmethodID getAcc = env->GetMethodID(locCls, "getAccuracy", "()F");
+  jmethodID getTime = env->GetMethodID(locCls, "getTime", "()J");
+  if (clearExc(env, "Location methods") || !getLat || !getLon || !getTime) return std::nullopt;
+
+  std::optional<Fix> best;
+  for (const std::string& prov : providers) {
+    jstring jp = env->NewStringUTF(prov.c_str());
+    jobject loc = env->CallObjectMethod(lm, getLast, jp);
+    env->DeleteLocalRef(jp);
+    if (clearExc(env, prov.c_str()) || !loc) continue;
+    const double lat = env->CallDoubleMethod(loc, getLat);
+    const double lon = env->CallDoubleMethod(loc, getLon);
+    double acc = 50.0;
+    if (hasAcc && getAcc && env->CallBooleanMethod(loc, hasAcc) != JNI_FALSE) {
+      acc = static_cast<double>(env->CallFloatMethod(loc, getAcc));
+    }
+    const int64_t t = static_cast<int64_t>(env->CallLongMethod(loc, getTime));
+    env->DeleteLocalRef(loc);
+    if (clearExc(env, "Location getters")) continue;
+    if (!std::isfinite(lat) || !std::isfinite(lon) || (std::abs(lat) < 1e-7 && std::abs(lon) < 1e-7)) continue;
+    if (!std::isfinite(acc) || acc <= 0) acc = 50.0;
+
+    const Fix cand{lat, lon, acc, t};
+    if (!best) {
+      best = cand;
+    } else {
+      // Prefer a significantly fresher fix (> 60 s newer); otherwise prefer higher accuracy.
+      const int64_t dt = cand.timeMs - best->timeMs;
+      if (dt > 60000 || (std::abs(dt) <= 60000 && cand.acc < best->acc)) best = cand;
+    }
+  }
+  return best;
+}
+
+jobject makeWakePendingIntent(JNIEnv* env, jobject activity, int sdk) {
+  jclass intentCls = env->FindClass("android/content/Intent");
+  jclass piCls = env->FindClass("android/app/PendingIntent");
+  if (clearExc(env, "Intent/PendingIntent classes") || !intentCls || !piCls) return nullptr;
+  jmethodID intentCtor = env->GetMethodID(intentCls, "<init>", "(Landroid/content/Context;Ljava/lang/Class;)V");
+  jmethodID getBc = env->GetStaticMethodID(piCls, "getBroadcast",
+                                           "(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;");
+  if (clearExc(env, "Intent/PendingIntent methods") || !intentCtor || !getBc) return nullptr;
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "activity class for PendingIntent") || !actCls) return nullptr;
+  jobject intent = env->NewObject(intentCls, intentCtor, activity, actCls);
+  if (clearExc(env, "new Intent") || !intent) return nullptr;
+  // FLAG_UPDATE_CURRENT (0x08000000); Android 12+ requires FLAG_MUTABLE (0x02000000) for LocationManager PendingIntents.
+  const jint flags = sdk >= 31 ? (0x08000000 | 0x02000000) : 0x08000000;
+  jobject pi = env->CallStaticObjectMethod(piCls, getBc, activity, static_cast<jint>(4202), intent, flags);
+  if (clearExc(env, "PendingIntent.getBroadcast")) return nullptr;
+  return pi;
+}
+
+bool startLocationWake(JNIEnv* env, jobject activity, int sdk, jobject pi) {
+  if (!pi) return false;
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "wake actCls") || !actCls) return false;
+  jmethodID getSvc = env->GetMethodID(actCls, "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;");
+  if (clearExc(env, "wake getSystemService") || !getSvc) return false;
+  jobject lm = env->CallObjectMethod(activity, getSvc, env->NewStringUTF("location"));
+  if (clearExc(env, "wake location service") || !lm) return false;
+  jclass lmCls = env->FindClass("android/location/LocationManager");
+  if (clearExc(env, "wake LocationManager") || !lmCls) return false;
+  jmethodID req = env->GetMethodID(lmCls, "requestLocationUpdates", "(Ljava/lang/String;JFLandroid/app/PendingIntent;)V");
+  if (clearExc(env, "requestLocationUpdates") || !req) return false;
+  bool any = false;
+  const char* provs[3] = {sdk >= 31 ? "fused" : "network", "gps", "network"};
+  for (const char* p : provs) {
+    jstring jp = env->NewStringUTF(p);
+    env->CallVoidMethod(lm, req, jp, static_cast<jlong>(1000), static_cast<jfloat>(0.0f), pi);
+    env->DeleteLocalRef(jp);
+    if (!clearExc(env, p)) any = true;
+  }
+  return any;
+}
+
+void stopLocationWake(JNIEnv* env, jobject activity, jobject pi) {
+  if (!pi) return;
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "stop actCls") || !actCls) return;
+  jmethodID getSvc = env->GetMethodID(actCls, "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;");
+  if (clearExc(env, "stop getSystemService") || !getSvc) return;
+  jobject lm = env->CallObjectMethod(activity, getSvc, env->NewStringUTF("location"));
+  if (clearExc(env, "stop location service") || !lm) return;
+  jclass lmCls = env->FindClass("android/location/LocationManager");
+  if (clearExc(env, "stop LocationManager") || !lmCls) return;
+  jmethodID rem = env->GetMethodID(lmCls, "removeUpdates", "(Landroid/app/PendingIntent;)V");
+  if (clearExc(env, "removeUpdates") || !rem) return;
+  env->CallVoidMethod(lm, rem, pi);
+  clearExc(env, "call removeUpdates");
+}
+
+int64_t nowEpochMs() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
+void getAndroidPosition(std::function<void(const plat::GeoPosition&)> ok, std::function<void(const plat::GeoError&)> fail,
+                        const plat::GeoOptions& options) {
+  bool needPrompt = false;
+  bool promptedHere = false;
+  {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if (!env) {
+      plat::soon([fail] { fail(plat::GeoError{2}); });
+      return;
+    }
+    JniFrame frame(env);
+    if (!frame.ok) {
+      plat::soon([fail] { fail(plat::GeoError{2}); });
+      return;
+    }
+    jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if (!activity) {
+      plat::soon([fail] { fail(plat::GeoError{2}); });
+      return;
+    }
+    const int sdk = androidSdkInt(env);
+    if (!hasLocationPermission(env, activity, sdk)) {
+      needPrompt = true;
+      if (!gPromptActive.exchange(true)) {
+        promptedHere = true;
+        if (!requestLocationPermissions(env, activity, sdk)) {
+          gPromptActive.store(false);
+          plat::soon([fail] { fail(plat::GeoError{1}); });
+          return;
+        }
+      }
+    }
+  }
+
+  const double timeoutMs = std::max(options.timeout > 0 ? options.timeout : 15000.0, needPrompt ? 30000.0 : 5000.0);
+  std::thread([ok = std::move(ok), fail = std::move(fail), needPrompt, promptedHere, timeoutMs]() {
+    struct PromptReset {
+      bool own;
+      ~PromptReset() {
+        if (own) gPromptActive.store(false);
+      }
+    } reset{promptedHere};
+
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if (!env) {
+      plat::native::post([fail] { fail(plat::GeoError{2}); });
+      return;
+    }
+
+    auto started = std::chrono::steady_clock::now();
+    bool granted = !needPrompt;
+    bool sawLostFocus = false;
+    int regainedTicks = 0;
+
+    // Wait for runtime permission dialog result without blocking the SDL render thread.
+    while (!granted) {
+      {
+        JniFrame frame(env);
+        if (frame.ok) {
+          if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+            const int sdk = androidSdkInt(env);
+            if (hasLocationPermission(env, activity, sdk)) {
+              granted = true;
+              break;
+            }
+            const bool focused = activityHasFocus(env, activity);
+            if (!focused) {
+              sawLostFocus = true;
+              regainedTicks = 0;
+            } else if (sawLostFocus) {
+              regainedTicks++;
+              if (regainedTicks >= 5) break;  // ~1 s after user dismissed dialog without granting
+            }
+          }
+        }
+      }
+      const double elapsed = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+      if (elapsed >= timeoutMs) break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    }
+
+    if (!granted) {
+      plat::native::post([fail] { fail(plat::GeoError{1}); });
+      return;
+    }
+
+    // Query Android LocationManager; if missing or stale (> 15 s), briefly wake GPS/fused/network via PendingIntent.
+    std::optional<Fix> fix;
+    int sdk = 0;
+    {
+      JniFrame frame(env);
+      if (frame.ok) {
+        if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+          sdk = androidSdkInt(env);
+          fix = queryLocationManager(env, activity, sdk);
+        }
+      }
+    }
+
+    const bool stale = !fix || (nowEpochMs() - fix->timeMs > 15000);
+    if (stale) {
+      jobject wakePi = nullptr;
+      bool woke = false;
+      {
+        JniFrame frame(env);
+        if (frame.ok) {
+          if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+            if (jobject localPi = makeWakePendingIntent(env, activity, sdk)) {
+              wakePi = env->NewGlobalRef(localPi);
+              woke = wakePi && startLocationWake(env, activity, sdk, wakePi);
+            }
+          }
+        }
+      }
+
+      const int64_t initialTime = fix ? fix->timeMs : 0;
+      const int maxTries = needPrompt ? 10 : (woke ? 8 : 3);
+      for (int attempt = 0; attempt < maxTries; attempt++) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(350));
+        JniFrame frame(env);
+        if (frame.ok) {
+          if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+            if (auto cand = queryLocationManager(env, activity, sdk)) {
+              if (!fix || cand->timeMs > fix->timeMs || (cand->timeMs == fix->timeMs && cand->acc < fix->acc)) {
+                fix = cand;
+              }
+            }
+          }
+        }
+        if (fix && (fix->timeMs > initialTime || (nowEpochMs() - fix->timeMs <= 15000))) break;
+      }
+
+      if (wakePi) {
+        JniFrame frame(env);
+        if (frame.ok) {
+          if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+            stopLocationWake(env, activity, wakePi);
+          }
+        }
+        env->DeleteGlobalRef(wakePi);
+      }
+    }
+
+    if (fix) {
+      const plat::GeoPosition pos{{fix->lat, fix->lon, fix->acc}};
+      plat::native::post([ok, pos] { ok(pos); });
+    } else {
+      plat::native::post([fail] { fail(plat::GeoError{2}); });
+    }
+  }).detach();
+}
+
+}  // namespace
+
+void installGeolocation() {
+  plat::Geolocation api;
+  api.getCurrentPosition = getAndroidPosition;
+  plat::native::setGeolocationProvider(std::move(api));
+}
+
+}  // namespace fs::sdl
+
+#else
+
+namespace fs::sdl {
+
+void installGeolocation() {}
+
+}  // namespace fs::sdl
+
+#endif  // __ANDROID__
