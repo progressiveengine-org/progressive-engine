@@ -845,8 +845,9 @@ Picture decodePictureCpu(const Bytes& bytes) {
     char* copy = static_cast<char*>(std::malloc(bytes.size()));
     if (!copy) return p;
     std::memcpy(copy, bytes.data(), bytes.size());
-    // (without a size of its own an SVG picture is 300 × 150, as a browser's image is)
-    p.svg = plutosvg_document_load_from_data(copy, static_cast<int>(bytes.size()), 300, 150, std::free, copy);
+    // Let PlutoSVG derive intrinsic size from viewBox when width/height are omitted
+    // (falling back to 300 x 150 only if neither width/height nor viewBox is present).
+    p.svg = plutosvg_document_load_from_data(copy, static_cast<int>(bytes.size()), -1, -1, std::free, copy);
     if (!p.svg) return p;
     p.width = static_cast<int>(std::ceil(plutosvg_document_get_width(p.svg)));
     p.height = static_cast<int>(std::ceil(plutosvg_document_get_height(p.svg)));

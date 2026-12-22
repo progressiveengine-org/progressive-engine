@@ -520,6 +520,82 @@ int main(int argc, char** argv) {
     if (!out.empty()) save(pic, out + "/pageview_menu.png");
     pageview::uninstall();
   }
+
+  // --- SVG viewBox aspect ratio, nested <rect width=...>, calc() border-radius, rounded overflow clipping ---
+  {
+    ui.replaceChildren();
+    pageview::useSheets({R"(
+      :root { --ico: 40px; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      #ui { position: fixed; inset: 0; background: #000; }
+      .bar { display: flex; gap: 10px; padding: 10px; }
+      .ico { width: var(--ico); height: var(--ico); padding: 0; border: 0; border-radius: 50%; display: inline-grid; place-items: center; background: #101820; color: #ffffff; }
+      .ico svg { display: block; width: 60%; height: 60%; }
+      .pill { width: 80px; height: var(--ico); border-radius: calc(var(--ico) / 2); background: #ffcc00; }
+      .roundclip { width: 80px; height: 80px; border-radius: 50%; overflow: hidden; background: #000; }
+      .roundclip canvas { display: block; width: 100%; height: 100%; }
+    )"});
+    const El bar = el("div", "bar");
+    // Square 24x24 viewBox circle icon without width/height attributes: must paint symmetrically (1:1), never squished 2:1 horizontally.
+    const El b1 = el("button", "ico");
+    b1.innerHTML(R"(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>)");
+    // Tram icon containing a child <rect width="13"> inside <svg viewBox="0 0 24 24">: must stay centered inside the 40x40 grid button.
+    const El b2 = el("button", "ico");
+    b2.innerHTML(R"(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 2.5h10M12 2.5L9.5 5.5h5z"/><rect x="5.5" y="5.5" width="13" height="13.5" rx="3"/><path d="M5.5 12h13"/></svg>)");
+    // Pill with border-radius: calc(var(--ico) / 2) = 20px (top-left corner pixel must remain black background, not yellow).
+    const El pill = el("div", "pill");
+    // Circular overflow:hidden clipping a bright green canvas: corner pixel outside circle must stay black.
+    const El rc = el("div", "roundclip");
+    const El cvEl = el("canvas");
+    cvEl.width(80);
+    cvEl.height(80);
+    Canvas cv(cvEl);
+    auto g2 = cv.getContext2D();
+    g2.fillStyle("#00ff00");
+    g2.fillRect(0, 0, 80, 80);
+    rc.append(cvEl);
+    bar.append(b1, b2, pill, rc);
+    ui.append(bar);
+    plat::native::setViewport(400, 140, 1);
+    pageview::layoutNow(400, 140);
+    const pageview::Picture pic = pageview::paint(400, 140, 1);
+    auto inkBounds = [&](const dom::Rect& r) {
+      int x0 = 9999, x1 = -1, y0 = 9999, y1 = -1, n = 0;
+      for (int y = static_cast<int>(r.top) + 1; y < static_cast<int>(r.bottom()) - 1; y++)
+        for (int x = static_cast<int>(r.left) + 1; x < static_cast<int>(r.right()) - 1; x++) {
+          const uint8_t* c = px(pic, x, y);
+          if (c[0] > 180 && c[1] > 180 && c[2] > 180) {
+            x0 = std::min(x0, x);
+            x1 = std::max(x1, x);
+            y0 = std::min(y0, y);
+            y1 = std::max(y1, y);
+            n++;
+          }
+        }
+      return std::array<int, 5>{x0, x1, y0, y1, n};
+    };
+    const dom::Rect r1 = b1.getBoundingClientRect();
+    const auto i1 = inkBounds(r1);
+    const int w1 = i1[1] - i1[0] + 1, h1 = i1[3] - i1[2] + 1;
+    std::printf("  svg circle ink: %d x %d (%d px)\n", w1, h1, i1[4]);
+    assert(i1[4] > 20 && std::abs(w1 - h1) <= 2 && w1 >= 16);
+    const dom::Rect r2 = b2.getBoundingClientRect();
+    const auto i2 = inkBounds(r2);
+    const int w2 = i2[1] - i2[0] + 1, h2 = i2[3] - i2[2] + 1;
+    std::printf("  svg tram(<rect width>) ink: %d x %d (%d px)\n", w2, h2, i2[4]);
+    assert(i2[4] > 20 && w2 >= 10 && h2 >= 14);
+    // Pill corner must be rounded (top-left pixel outside the 20px corner radius stays dark, centre is yellow).
+    const dom::Rect rp = pill.getBoundingClientRect();
+    assert(px(pic, static_cast<int>(rp.left + 1), static_cast<int>(rp.top + 1))[0] < 30);
+    assert(px(pic, static_cast<int>(rp.left + 40), static_cast<int>(rp.top + 20))[0] > 220);
+    // Circular clip must cut the green canvas corners while keeping its centre bright green.
+    const dom::Rect rrc = rc.getBoundingClientRect();
+    assert(px(pic, static_cast<int>(rrc.left + 2), static_cast<int>(rrc.top + 2))[1] < 30);
+    assert(px(pic, static_cast<int>(rrc.left + 40), static_cast<int>(rrc.top + 40))[1] > 220);
+    if (!out.empty()) save(pic, out + "/pageview_svg_clip.png");
+    ui.replaceChildren();
+  }
   std::printf("pageview_test: ok\n");
   return 0;
 }

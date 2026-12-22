@@ -78,10 +78,11 @@ struct Box {
 
   // after the layout: the page's coordinates
   double ax = 0, ay = 0;
-  /** where it is clipped (page coordinates under `clipM`; w < 0: not) */
+  /** where it is clipped (page coordinates under `m`; w < 0: not) */
   struct Clip {
     double x, y, w, h;
     Affine m;
+    std::array<double, 4> r{0, 0, 0, 0};
   };
   std::vector<Clip> clips;
   Affine m;   // page → window (the transforms of it and its ancestors)

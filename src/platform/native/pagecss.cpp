@@ -1224,10 +1224,8 @@ void expand(const std::string& name, const std::string& value, std::vector<std::
   } else if (name == "border-width" || name == "border-style" || name == "border-color") {
     fourSides("border-", name.substr(6), value, out);
   } else if (name == "border-radius") {
-    std::string v = value;
-    const size_t slash = v.find('/');
-    if (slash != std::string::npos) v = v.substr(0, slash);
-    std::vector<std::string> p = split(v, ' ');
+    const std::vector<std::string> halves = split(value, '/');
+    std::vector<std::string> p = halves.empty() ? std::vector<std::string>{} : split(halves[0], ' ');
     if (p.empty()) return;
     if (p.size() == 1) p = {p[0], p[0], p[0], p[0]};
     else if (p.size() == 2) p = {p[0], p[1], p[0], p[1]};

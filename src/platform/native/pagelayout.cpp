@@ -749,26 +749,32 @@ void intrinsic(const Box& b, double& w, double& h, double avail) {
       h = num("height", 0);
     }
   } else if (n.tag == "svg") {
+    const size_t tagEnd = n.svg.find('>');
+    const std::string head = tagEnd == std::string::npos ? n.svg : n.svg.substr(0, tagEnd);
+    auto headAttr = [&](const char* name) {
+      std::string v = n.attr(name);
+      if (v.empty()) {
+        for (char q : {'"', '\''}) {
+          const std::string key = std::string(" ") + name + "=" + q;
+          const size_t at = head.find(key);
+          if (at != std::string::npos) {
+            const size_t end = head.find(q, at + key.size());
+            if (end != std::string::npos) return head.substr(at + key.size(), end - at - key.size());
+          }
+        }
+      }
+      return v;
+    };
     double vw = 0, vh = 0;
     {
       std::string vb = n.attr("viewbox");
-      if (vb.empty()) {
-        const size_t at = n.svg.find("viewBox=\"");
-        if (at != std::string::npos) vb = n.svg.substr(at + 9, n.svg.find('"', at + 9) - at - 9);
-      }
+      if (vb.empty()) vb = headAttr("viewBox");
+      if (vb.empty()) vb = headAttr("viewbox");
       double a, bb;
       if (std::sscanf(vb.c_str(), "%lf%*[ ,]%lf%*[ ,]%lf%*[ ,]%lf", &a, &bb, &vw, &vh) != 4) vw = vh = 0;
     }
     auto attrNum = [&](const char* name) {
-      std::string v = n.attr(name);
-      if (v.empty()) {
-        // (an SVG of an innerHTML: its own attributes are in the markup's first tag)
-        const size_t tagEnd = n.svg.find('>');
-        const std::string head = n.svg.substr(0, tagEnd);
-        const std::string key = std::string(" ") + name + "=\"";
-        const size_t at = head.find(key);
-        if (at != std::string::npos) v = head.substr(at + key.size(), head.find('"', at + key.size()) - at - key.size());
-      }
+      const std::string v = headAttr(name);
       const double x = v.empty() || v.find('%') != std::string::npos ? NaN : std::atof(v.c_str());
       return x > 0 ? x : NaN;
     };
@@ -1046,10 +1052,14 @@ void intrinsicWidths(Box& b) {
   if (b.replaced) {
     double w, h;
     intrinsic(b, w, h, NaN);
-    if (b.node->tag == "svg" && b.node->attr("width").empty() && b.node->svg.find(" width=") == std::string::npos) {
-      // (an SVG that takes the room it is given: as little as a letter when there is none)
-      const double ht = sizeOf(b, b.st->height, NaN, false);
-      w = !std::isnan(ht) && h > 0 ? (ht - vEdges(b)) * w / h : b.st->fontSize;
+    if (b.node->tag == "svg" && b.node->attr("width").empty()) {
+      const size_t tagEnd = b.node->svg.find('>');
+      const std::string head = tagEnd == std::string::npos ? b.node->svg : b.node->svg.substr(0, tagEnd);
+      if (head.find(" width=") == std::string::npos) {
+        // (an SVG that takes the room it is given: as little as a letter when there is none)
+        const double ht = sizeOf(b, b.st->height, NaN, false);
+        w = !std::isnan(ht) && h > 0 ? (ht - vEdges(b)) * w / h : b.st->fontSize;
+      }
     }
     if (b.st->aspectRatio > 0) {
       const double ht = sizeOf(b, b.st->height, NaN, false);
@@ -2388,7 +2398,19 @@ void placeAll(Box& b, double ox, double oy, const Affine& m, std::vector<Box::Cl
       if (lp->isScroller()) {
         const double cx = lp->ax + lp->bord[3], cy = lp->ay + lp->bord[0];
         const double cw = lp->w - lp->bord[1] - lp->bord[3], chh = lp->h - lp->bord[0] - lp->bord[2];
-        cl.push_back(Box::Clip{cx, cy, cw, chh, lp->m});
+        std::array<double, 4> cr{0, 0, 0, 0};
+        if (lp->st) {
+          const double minSide = std::min(lp->w, lp->h);
+          const double minClip = std::max(0.0, std::min(cw, chh));
+          const double bPad[4] = {std::max(lp->bord[0], lp->bord[3]), std::max(lp->bord[0], lp->bord[1]), std::max(lp->bord[2], lp->bord[1]), std::max(lp->bord[2], lp->bord[3])};
+          for (int k = 0; k < 4; k++) {
+            double rv = lp->st->radius[k];
+            if (rv < 0) rv = -rv * minSide * 2;
+            rv = std::max(0.0, std::min(rv, minSide / 2) - bPad[k]);
+            cr[static_cast<size_t>(k)] = std::min(rv, minClip / 2);
+          }
+        }
+        cl.push_back(Box::Clip{cx, cy, cw, chh, lp->m, cr});
       }
     }
   } else if (b.parent) {

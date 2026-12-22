@@ -523,7 +523,7 @@ struct Painter {
     if (same)
       for (size_t i = 0; i < want->size(); i++) {
         const Box::Clip &a = (*want)[i], &c = (*clipNow)[i];
-        if (a.x != c.x || a.y != c.y || a.w != c.w || a.h != c.h) same = false;
+        if (a.x != c.x || a.y != c.y || a.w != c.w || a.h != c.h || a.r != c.r) same = false;
       }
     if (!same) {
       if (clipped) g.restore();
@@ -533,8 +533,7 @@ struct Painter {
         clipped = true;
         for (const Box::Clip& c : *want) {
           setM(c.m);
-          g.beginPath();
-          g.rect(c.x, c.y, std::max(0.0, c.w), std::max(0.0, c.h));
+          roundRect(c.x, c.y, std::max(0.0, c.w), std::max(0.0, c.h), c.r);
           g.clip();
         }
       }
