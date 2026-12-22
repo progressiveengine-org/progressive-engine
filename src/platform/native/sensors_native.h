@@ -31,6 +31,10 @@ void setDeviceOrientation(bool has, bool asks = false, const std::string& answer
 int permissionAsked();
 /** what screenOrientationDeg() answers (normalized to 0, 90, 180, or 270; default 0) */
 void setScreenOrientationDeg(int deg);
+/** Native/SDL screen orientation hook (installed on Android via Activity.setRequestedOrientation). */
+void setOrientationProvider(std::function<bool(const std::string& mode)> fn);
+/** Last mode requested via plat::setScreenOrientation() ("portrait", "landscape", "auto", or ""). */
+std::string lastRequestedOrientation();
 /** the lines written with plat::debug (they are kept, not printed) */
 const std::vector<std::string>& debugLines();
 

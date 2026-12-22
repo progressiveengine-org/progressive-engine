@@ -54,6 +54,12 @@ Task<std::string> requestDeviceOrientationPermission();
  * (`screen.orientation.angle`, falling back to legacy `window.orientation`).
  */
 int screenOrientationDeg();
+/**
+ * Request a screen orientation lock ("portrait", "landscape", or "auto").
+ * On Android this calls Activity.setRequestedOrientation; on Web it invokes screen.orientation.lock/unlock.
+ * Returns true if the host accepted the request.
+ */
+bool setScreenOrientation(const std::string& mode);
 
 // --- gamepads ----------------------------------------------------------------
 

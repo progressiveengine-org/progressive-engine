@@ -34,6 +34,7 @@
 
 #include "platform/native/maps_native.h"
 #include "platform/native/native.h"
+#include "platform/native/sensors_native.h"
 
 namespace fs::sdl {
 
@@ -44,6 +45,7 @@ constexpr const char* PERM_FINE = "android.permission.ACCESS_FINE_LOCATION";
 constexpr const char* PERM_COARSE = "android.permission.ACCESS_COARSE_LOCATION";
 
 std::atomic<bool> gPromptActive{false};
+std::atomic<bool> gPermDenied{false};
 
 struct JniFrame {
   JNIEnv* env;
@@ -613,6 +615,160 @@ void clearAndroidWatch(int id) {
   }
 }
 
+void queryAndroidPermission(std::function<void(const std::string&)> done) {
+  if (!done) return;
+  std::string state = "unsupported";
+  if (auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv())) {
+    JniFrame frame(env);
+    if (frame.ok) {
+      if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+        const int sdk = androidSdkInt(env);
+        if (hasLocationPermission(env, activity, sdk)) {
+          gPermDenied.store(false);
+          state = "granted";
+        } else {
+          state = gPermDenied.load() ? "denied" : "prompt";
+        }
+      }
+    }
+  }
+  plat::soon([done = std::move(done), state = std::move(state)] { done(state); });
+}
+
+void requestAndroidPermission(std::function<void(const std::string&)> done) {
+  bool needPrompt = false;
+  bool promptedHere = false;
+  {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if (!env) {
+      if (done) plat::soon([done = std::move(done)] { done("unsupported"); });
+      return;
+    }
+    JniFrame frame(env);
+    jobject activity = frame.ok ? static_cast<jobject>(SDL_GetAndroidActivity()) : nullptr;
+    if (!activity) {
+      if (done) plat::soon([done = std::move(done)] { done("unsupported"); });
+      return;
+    }
+    const int sdk = androidSdkInt(env);
+    if (hasLocationPermission(env, activity, sdk)) {
+      gPermDenied.store(false);
+      if (done) plat::soon([done = std::move(done)] { done("granted"); });
+      return;
+    }
+    needPrompt = true;
+    if (!gPromptActive.exchange(true)) {
+      promptedHere = true;
+      if (!requestLocationPermissions(env, activity, sdk)) {
+        gPromptActive.store(false);
+        gPermDenied.store(true);
+        if (done) plat::soon([done = std::move(done)] { done("denied"); });
+        return;
+      }
+    }
+  }
+
+  std::thread([done = std::move(done), needPrompt, promptedHere]() {
+    struct PromptReset {
+      bool own;
+      ~PromptReset() { if (own) gPromptActive.store(false); }
+    } reset{promptedHere};
+
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if (!env) {
+      if (done) plat::native::post([done] { done("unsupported"); });
+      return;
+    }
+    auto started = std::chrono::steady_clock::now();
+    bool granted = !needPrompt;
+    bool sawLostFocus = false;
+    int regainedTicks = 0;
+    int noFocusLossTicks = 0;
+    while (!granted) {
+      {
+        JniFrame frame(env);
+        if (frame.ok) {
+          if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+            const int sdk = androidSdkInt(env);
+            if (hasLocationPermission(env, activity, sdk)) {
+              granted = true;
+              break;
+            }
+            const bool focused = activityHasFocus(env, activity);
+            if (!focused) {
+              sawLostFocus = true;
+              regainedTicks = 0;
+            } else if (sawLostFocus) {
+              if (++regainedTicks >= 5) break;
+            } else {
+              // If Android suppressed the dialog ("Don't ask again"), focus never drops.
+              if (++noFocusLossTicks >= 8) break;
+            }
+          }
+        }
+      }
+      if (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count() >= 30000.0) break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    }
+    gPermDenied.store(!granted);
+    const std::string res = granted ? "granted" : "denied";
+    if (done) plat::native::post([done, res] { done(res); });
+  }).detach();
+}
+
+bool openAndroidAppSettings() {
+  auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+  if (!env) return false;
+  JniFrame frame(env);
+  if (!frame.ok) return false;
+  jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+  if (!activity) return false;
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "settings actCls") || !actCls) return false;
+  jmethodID getPkg = env->GetMethodID(actCls, "getPackageName", "()Ljava/lang/String;");
+  jmethodID startAct = env->GetMethodID(actCls, "startActivity", "(Landroid/content/Intent;)V");
+  if (clearExc(env, "settings act methods") || !getPkg || !startAct) return false;
+  auto pkg = static_cast<jstring>(env->CallObjectMethod(activity, getPkg));
+  if (clearExc(env, "getPackageName") || !pkg) return false;
+
+  jclass uriCls = env->FindClass("android/net/Uri");
+  jclass intentCls = env->FindClass("android/content/Intent");
+  if (clearExc(env, "Uri/Intent classes") || !uriCls || !intentCls) return false;
+  jmethodID fromParts = env->GetStaticMethodID(uriCls, "fromParts", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;");
+  jmethodID intentCtor = env->GetMethodID(intentCls, "<init>", "(Ljava/lang/String;Landroid/net/Uri;)V");
+  jmethodID addFlags = env->GetMethodID(intentCls, "addFlags", "(I)Landroid/content/Intent;");
+  if (clearExc(env, "Uri/Intent methods") || !fromParts || !intentCtor || !addFlags) return false;
+
+  jobject uri = env->CallStaticObjectMethod(uriCls, fromParts, env->NewStringUTF("package"), pkg, nullptr);
+  if (clearExc(env, "Uri.fromParts") || !uri) return false;
+  jobject intent = env->NewObject(intentCls, intentCtor, env->NewStringUTF("android.settings.APPLICATION_DETAILS_SETTINGS"), uri);
+  if (clearExc(env, "new Intent settings") || !intent) return false;
+  env->CallObjectMethod(intent, addFlags, static_cast<jint>(0x10000000));  // FLAG_ACTIVITY_NEW_TASK
+  if (clearExc(env, "addFlags")) return false;
+  env->CallVoidMethod(activity, startAct, intent);
+  return !clearExc(env, "startActivity settings");
+}
+
+bool setAndroidScreenOrientation(const std::string& mode) {
+  auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+  if (!env) return false;
+  JniFrame frame(env);
+  if (!frame.ok) return false;
+  jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+  if (!activity) return false;
+  jclass actCls = env->GetObjectClass(activity);
+  if (clearExc(env, "ori actCls") || !actCls) return false;
+  jmethodID setOri = env->GetMethodID(actCls, "setRequestedOrientation", "(I)V");
+  if (clearExc(env, "setRequestedOrientation") || !setOri) return false;
+  // ActivityInfo constants: PORTRAIT = 1, SENSOR_LANDSCAPE = 6, UNSPECIFIED = -1
+  jint orientation = 6;
+  if (mode == "portrait") orientation = 1;
+  else if (mode == "auto") orientation = -1;
+  else orientation = 6;
+  env->CallVoidMethod(activity, setOri, orientation);
+  return !clearExc(env, "call setRequestedOrientation");
+}
+
 }  // namespace
 
 void installGeolocation() {
@@ -620,7 +776,11 @@ void installGeolocation() {
   api.getCurrentPosition = getAndroidPosition;
   api.watchPosition = watchAndroidPosition;
   api.clearWatch = clearAndroidWatch;
+  api.queryPermission = queryAndroidPermission;
+  api.requestPermission = requestAndroidPermission;
+  api.openAppSettings = openAndroidAppSettings;
   plat::native::setGeolocationProvider(std::move(api));
+  plat::native::setOrientationProvider(setAndroidScreenOrientation);
 }
 
 }  // namespace fs::sdl

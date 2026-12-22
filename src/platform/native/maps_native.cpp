@@ -27,6 +27,9 @@ struct GeoState {
   bool customProvider = false;
   std::optional<GeoCoords> coords;
   int error = 2;
+  std::string permState;
+  std::string permAfterRequest = "granted";
+  int permRequests = 0;
   Geolocation api;
   int nextWatch = 1;
   std::map<int, GeoWatch> watches;
@@ -106,10 +109,32 @@ const Geolocation* geolocation() {
           auto it = geo().watches.find(id);
           if (it != geo().watches.end() && it->second.ok) it->second.ok(GeoPosition{c});
         });
+      } else {
+        const int err = st.error;
+        soon([id, err] {
+          auto it = geo().watches.find(id);
+          if (it != geo().watches.end() && it->second.fail) it->second.fail(GeoError{err});
+        });
       }
       return id;
     };
     g.api.clearWatch = [](int id) { geo().watches.erase(id); };
+    g.api.queryPermission = [](std::function<void(const std::string&)> done) {
+      if (!done) return;
+      const GeoState& st = geo();
+      std::string state = st.permState;
+      if (state.empty()) state = st.coords ? "granted" : (st.error == 1 ? "denied" : "prompt");
+      soon([done = std::move(done), state] { done(state); });
+    };
+    g.api.requestPermission = [](std::function<void(const std::string&)> done) {
+      GeoState& st = geo();
+      st.permRequests++;
+      const std::string next = st.permAfterRequest.empty() ? "granted" : st.permAfterRequest;
+      st.permState = next;
+      if (next == "granted" && st.error == 1) st.error = 0;
+      if (!done) return;
+      soon([done = std::move(done), next] { done(next); });
+    };
   }
   return g.api.getCurrentPosition ? &g.api : nullptr;
 }
@@ -170,6 +195,7 @@ void setGeolocation(const GeoCoords& coords) {
   g.customProvider = false;
   g.api = Geolocation{};
   g.coords = coords;
+  if (g.permState.empty() || g.permState == "denied") g.permState = "granted";
 }
 void setGeolocationError(int code) {
   GeoState& g = geo();
@@ -178,7 +204,17 @@ void setGeolocationError(int code) {
   g.api = Geolocation{};
   g.coords.reset();
   g.error = code;
+  if (code == 1) g.permState = "denied";
 }
+void setGeolocationPermission(const std::string& state, const std::string& afterRequest) {
+  GeoState& g = geo();
+  g.there = true;
+  g.customProvider = false;
+  g.api = Geolocation{};
+  g.permState = state;
+  g.permAfterRequest = afterRequest;
+}
+int geoPermissionRequests() { return geo().permRequests; }
 void setGeolocationProvider(Geolocation provider) {
   GeoState& g = geo();
   g.there = static_cast<bool>(provider.getCurrentPosition);
@@ -200,6 +236,9 @@ void clearGeolocation() {
   g.customProvider = false;
   g.api = Geolocation{};
   g.coords.reset();
+  g.permState.clear();
+  g.permAfterRequest = "granted";
+  g.permRequests = 0;
   g.watches.clear();
 }
 

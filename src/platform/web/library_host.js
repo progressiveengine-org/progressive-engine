@@ -62,11 +62,32 @@ addToLibrary({
   fsx_has_geolocation: function () {
     return navigator.geolocation ? 1 : 0;
   },
+  fsx_set_screen_orientation: function (modePtr) {
+    const mode = UTF8ToString(modePtr);
+    try {
+      const o = screen && screen.orientation;
+      if (!o) return 0;
+      if (mode === 'portrait' && o.lock) {
+        Promise.resolve(o.lock('portrait')).catch(() => {});
+        return 1;
+      }
+      if (mode === 'landscape' && o.lock) {
+        Promise.resolve(o.lock('landscape')).catch(() => {});
+        return 1;
+      }
+      if (mode === 'auto' && o.unlock) {
+        o.unlock();
+        return 1;
+      }
+    } catch (e) {}
+    return 0;
+  },
   fsx_geolocate__deps: ['fsx_geo_done'],
   fsx_geolocate: function (id, high, timeout, maximumAge) {
     const opts = { enableHighAccuracy: !!high, maximumAge: maximumAge };
     if (timeout < 1e15) opts.timeout = timeout;
     const emit = (p) => {
+      window.__fsGeoGranted = true;
       const c = p.coords || {};
       const hasAlt = typeof c.altitude === 'number' && Number.isFinite(c.altitude) ? 1 : 0;
       const hasSpd = typeof c.speed === 'number' && Number.isFinite(c.speed) && c.speed >= 0 ? 1 : 0;
@@ -90,6 +111,7 @@ addToLibrary({
     const opts = { enableHighAccuracy: !!high, maximumAge: maximumAge };
     if (timeout < 1e15) opts.timeout = timeout;
     const emit = (p) => {
+      window.__fsGeoGranted = true;
       const c = p.coords || {};
       const hasAlt = typeof c.altitude === 'number' && Number.isFinite(c.altitude) ? 1 : 0;
       const hasSpd = typeof c.speed === 'number' && Number.isFinite(c.speed) && c.speed >= 0 ? 1 : 0;
@@ -111,6 +133,63 @@ addToLibrary({
     try {
       if (navigator.geolocation && navigator.geolocation.clearWatch && nativeId > 0) navigator.geolocation.clearWatch(nativeId);
     } catch (e) {}
+  },
+  fsx_geo_query_perm__deps: ['fsx_geo_perm_done', '$stringToNewUTF8', 'free'],
+  fsx_geo_query_perm: function (id) {
+    const reply = (s) => {
+      const p = stringToNewUTF8(String(s || 'prompt'));
+      _fsx_geo_perm_done(id, p);
+      _free(p);
+    };
+    if (!navigator.geolocation) {
+      setTimeout(() => reply('unsupported'));
+      return;
+    }
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(
+        (res) => reply(res && res.state ? res.state : (window.__fsGeoGranted ? 'granted' : 'prompt')),
+        () => reply(window.__fsGeoGranted ? 'granted' : 'prompt'),
+      );
+    } else {
+      setTimeout(() => reply(window.__fsGeoGranted ? 'granted' : 'prompt'));
+    }
+  },
+  fsx_geo_request_perm__deps: ['fsx_geo_perm_done', '$stringToNewUTF8', 'free'],
+  fsx_geo_request_perm: function (id) {
+    const reply = (s) => {
+      const p = stringToNewUTF8(String(s || 'prompt'));
+      _fsx_geo_perm_done(id, p);
+      _free(p);
+    };
+    if (!navigator.geolocation) {
+      setTimeout(() => reply('unsupported'));
+      return;
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          window.__fsGeoGranted = true;
+          reply('granted');
+        },
+        (e) => {
+          if (e && e.code === 1) {
+            reply('denied');
+            return;
+          }
+          if (navigator.permissions && navigator.permissions.query) {
+            navigator.permissions.query({ name: 'geolocation' }).then(
+              (res) => reply(res && res.state ? res.state : 'prompt'),
+              () => reply('prompt'),
+            );
+          } else {
+            reply('prompt');
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+      );
+    } catch (e) {
+      setTimeout(() => reply('denied'));
+    }
   },
   fsx_has_imu: function () {
     return (typeof window.DeviceMotionEvent !== 'undefined' || typeof window.DeviceOrientationEvent !== 'undefined') ? 1 : 0;

@@ -22,11 +22,14 @@ int fsx_orientation_known();
 int fsx_orientation_asks();
 void fsx_orientation_permission(int id);
 int fsx_screen_orientation();
+int fsx_set_screen_orientation(const char* mode);
 char* fsx_gamepads();
 int fsx_has_geolocation();
 void fsx_geolocate(int id, int high, double timeout, double maximumAge);
 int fsx_geo_watch(int id, int high, double timeout, double maximumAge);
 void fsx_geo_clear_watch(int nativeId);
+void fsx_geo_query_perm(int id);
+void fsx_geo_request_perm(int id);
 int fsx_has_imu();
 int fsx_imu_start(int id, int rateHz);
 void fsx_imu_stop(int id);
@@ -65,6 +68,10 @@ std::unordered_map<int, GeoAsk>& geoAsks() {
 }
 std::unordered_map<int, GeoAsk>& geoWatches() {
   static std::unordered_map<int, GeoAsk> m;
+  return m;
+}
+std::unordered_map<int, std::function<void(const std::string&)>>& geoPermAsks() {
+  static std::unordered_map<int, std::function<void(const std::string&)>> m;
   return m;
 }
 std::unordered_map<int, std::function<void(const ImuSample&)>>& imuSubs() {
@@ -108,6 +115,10 @@ Task<std::string> requestDeviceOrientationPermission() {
 int screenOrientationDeg() {
   const int r = ((fsx_screen_orientation() % 360) + 360) % 360;
   return ((r + 45) / 90 * 90) % 360;
+}
+
+bool setScreenOrientation(const std::string& mode) {
+  return fsx_set_screen_orientation(mode.c_str()) != 0;
 }
 
 std::vector<GamepadState> getGamepads() {
@@ -164,6 +175,19 @@ const Geolocation* geolocation() {
         geoWatches().erase(it);
         fsx_geo_clear_watch(nid);
       },
+      [](std::function<void(const std::string&)> done) {
+        if (!done) return;
+        const int id = nextId++;
+        geoPermAsks()[id] = std::move(done);
+        fsx_geo_query_perm(id);
+      },
+      [](std::function<void(const std::string&)> done) {
+        if (!done) return;
+        const int id = nextId++;
+        geoPermAsks()[id] = std::move(done);
+        fsx_geo_request_perm(id);
+      },
+      {},
   };
   return &g;
 }
@@ -262,6 +286,14 @@ extern "C" EMSCRIPTEN_KEEPALIVE void fsx_geo_watch_cb(int id, int code, double l
     e.code = code;
     if (fail) fail(e);
   }
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void fsx_geo_perm_done(int id, const char* state) {
+  auto it = fs::plat::geoPermAsks().find(id);
+  if (it == fs::plat::geoPermAsks().end()) return;
+  auto fn = std::move(it->second);
+  fs::plat::geoPermAsks().erase(it);
+  if (fn) fn(std::string(state ? state : "unknown"));
 }
 
 extern "C" EMSCRIPTEN_KEEPALIVE void fsx_imu_sample(int id, double tMs,

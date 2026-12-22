@@ -20,6 +20,8 @@ struct Sensors {
   std::string answer = "granted";
   int asked = 0;
   int screenDeg = 0;
+  std::string requestedOrientation;
+  std::function<bool(const std::string&)> orientationProvider;
   std::vector<std::string> lines;
   bool mockImu = false;
   int nextImu = 1;
@@ -62,6 +64,13 @@ Task<std::string> requestDeviceOrientationPermission() {
 
 int screenOrientationDeg() { return sensors().screenDeg; }
 
+bool setScreenOrientation(const std::string& mode) {
+  Sensors& s = sensors();
+  s.requestedOrientation = mode;
+  if (s.orientationProvider) return s.orientationProvider(mode);
+  return false;
+}
+
 std::vector<GamepadState> getGamepads() { return sensors().pads; }
 
 bool hasImu() {
@@ -95,8 +104,10 @@ namespace native {
 void resetSensors() {
   Sensors& s = sensors();
   native::ImuProvider keep = std::move(s.imuProvider);
+  auto keepOri = std::move(s.orientationProvider);
   s = Sensors();
   s.imuProvider = std::move(keep);
+  s.orientationProvider = std::move(keepOri);
 }
 
 void setGamepads(std::vector<GamepadState> pads) { sensors().pads = std::move(pads); }
@@ -122,6 +133,12 @@ void setDeviceOrientation(bool has, bool asks, const std::string& answer) {
 int permissionAsked() { return sensors().asked; }
 
 void setScreenOrientationDeg(int deg) { sensors().screenDeg = normalizeOrientation(deg); }
+
+void setOrientationProvider(std::function<bool(const std::string& mode)> fn) {
+  sensors().orientationProvider = std::move(fn);
+}
+
+std::string lastRequestedOrientation() { return sensors().requestedOrientation; }
 
 const std::vector<std::string>& debugLines() { return sensors().lines; }
 

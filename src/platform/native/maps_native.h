@@ -17,6 +17,10 @@ namespace fs::plat::native {
 void setGeolocation(const GeoCoords& coords);
 /** … or fails with this error (1 denied, 2 unavailable, 3 timeout) */
 void setGeolocationError(int code);
+/** Set mock geolocation permission state ("granted" | "prompt" | "denied" | "unsupported") and result after requestPermission(). */
+void setGeolocationPermission(const std::string& state, const std::string& afterRequest = "granted");
+/** Number of times requestPermission() was invoked on the mock native geolocation provider. */
+int geoPermissionRequests();
 /** install a live native geolocation provider (Android LocationManager, etc.) */
 void setGeolocationProvider(Geolocation provider);
 /** deliver a live position update to all active native watchPosition subscribers (for tests) */

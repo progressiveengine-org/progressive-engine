@@ -12,6 +12,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 
 namespace fs::plat {
 
@@ -55,12 +56,24 @@ struct GeoOptions {
   double minDistanceM = 0;
 };
 
-/** `Geolocation`: one-shot getCurrentPosition plus optional continuous watchPosition / clearWatch. */
+/** `Geolocation`: one-shot getCurrentPosition plus optional continuous watchPosition / clearWatch and permission helpers. */
 struct Geolocation {
   std::function<void(std::function<void(const GeoPosition&)> ok, std::function<void(const GeoError&)> fail, const GeoOptions& options)> getCurrentPosition;
   /** Optional continuous watcher (returns watch id > 0, or 0 if unsupported; callers fall back to polling getCurrentPosition). */
   std::function<int(std::function<void(const GeoPosition&)> ok, std::function<void(const GeoError&)> fail, const GeoOptions& options)> watchPosition;
   std::function<void(int id)> clearWatch;
+  /**
+   * Optional silent permission probe: calls `done` with "granted", "prompt", "denied", or "unsupported"
+   * without displaying a system prompt.
+   */
+  std::function<void(std::function<void(const std::string& state)> done)> queryPermission;
+  /**
+   * Optional interactive permission request: prompts the OS/browser for location access and calls `done`
+   * with the resulting state ("granted", "denied", "prompt", or "unsupported").
+   */
+  std::function<void(std::function<void(const std::string& state)> done)> requestPermission;
+  /** Optional OS app-permission settings opener (Android fallback when the OS blocks repeated prompts). */
+  std::function<bool()> openAppSettings;
 };
 
 /** `navigator.geolocation` – null: the browser has none (`undefined`) */
