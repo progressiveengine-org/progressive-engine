@@ -17,12 +17,19 @@ namespace fs::plat {
 
 namespace {
 
+struct GeoWatch {
+  std::function<void(const GeoPosition&)> ok;
+  std::function<void(const GeoError&)> fail;
+};
+
 struct GeoState {
   bool there = false;
   bool customProvider = false;
   std::optional<GeoCoords> coords;
   int error = 2;
   Geolocation api;
+  int nextWatch = 1;
+  std::map<int, GeoWatch> watches;
 };
 GeoState& geo() {
   static GeoState g;
@@ -81,12 +88,28 @@ const Geolocation* geolocation() {
   if (!g.customProvider && !g.api.getCurrentPosition) {
     g.api.getCurrentPosition = [](std::function<void(const GeoPosition&)> ok, std::function<void(const GeoError&)> fail, const GeoOptions&) {
       // (later, as the browser answers: never inside the call)
-      GeoState now = geo();
-      soon([now, ok, fail] {
-        if (now.coords) ok(GeoPosition{*now.coords});
-        else fail(GeoError{now.error});
+      const bool has = geo().coords.has_value();
+      const GeoCoords c = has ? *geo().coords : GeoCoords{};
+      const int err = geo().error;
+      soon([has, c, err, ok, fail] {
+        if (has) ok(GeoPosition{c});
+        else fail(GeoError{err});
       });
     };
+    g.api.watchPosition = [](std::function<void(const GeoPosition&)> ok, std::function<void(const GeoError&)> fail, const GeoOptions&) -> int {
+      GeoState& st = geo();
+      const int id = st.nextWatch++;
+      st.watches[id] = GeoWatch{ok, fail};
+      if (st.coords) {
+        const GeoCoords c = *st.coords;
+        soon([id, c] {
+          auto it = geo().watches.find(id);
+          if (it != geo().watches.end() && it->second.ok) it->second.ok(GeoPosition{c});
+        });
+      }
+      return id;
+    };
+    g.api.clearWatch = [](int id) { geo().watches.erase(id); };
   }
   return g.api.getCurrentPosition ? &g.api : nullptr;
 }
@@ -163,12 +186,21 @@ void setGeolocationProvider(Geolocation provider) {
   g.coords.reset();
   g.api = std::move(provider);
 }
+void emitWatchPosition(const GeoCoords& coords) {
+  GeoState& g = geo();
+  g.coords = coords;
+  std::vector<std::function<void(const GeoPosition&)>> cbs;
+  for (const auto& [id, w] : g.watches)
+    if (w.ok) cbs.push_back(w.ok);
+  for (auto& cb : cbs) cb(GeoPosition{coords});
+}
 void clearGeolocation() {
   GeoState& g = geo();
   g.there = false;
   g.customProvider = false;
   g.api = Geolocation{};
   g.coords.reset();
+  g.watches.clear();
 }
 
 int runFrames() {

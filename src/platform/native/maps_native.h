@@ -19,6 +19,8 @@ void setGeolocation(const GeoCoords& coords);
 void setGeolocationError(int code);
 /** install a live native geolocation provider (Android LocationManager, etc.) */
 void setGeolocationProvider(Geolocation provider);
+/** deliver a live position update to all active native watchPosition subscribers (for tests) */
+void emitWatchPosition(const GeoCoords& coords);
 /** … or is not there at all (as at the start) */
 void clearGeolocation();
 

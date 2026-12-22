@@ -66,15 +66,103 @@ addToLibrary({
   fsx_geolocate: function (id, high, timeout, maximumAge) {
     const opts = { enableHighAccuracy: !!high, maximumAge: maximumAge };
     if (timeout < 1e15) opts.timeout = timeout;
+    const emit = (p) => {
+      const c = p.coords || {};
+      const hasAlt = typeof c.altitude === 'number' && Number.isFinite(c.altitude) ? 1 : 0;
+      const hasSpd = typeof c.speed === 'number' && Number.isFinite(c.speed) && c.speed >= 0 ? 1 : 0;
+      const hasHdg = typeof c.heading === 'number' && Number.isFinite(c.heading) && c.heading >= 0 ? 1 : 0;
+      _fsx_geo_done(id, 0, c.latitude || 0, c.longitude || 0, c.accuracy || 0,
+        hasAlt ? c.altitude : 0, hasAlt, hasSpd ? c.speed : 0, hasSpd, hasHdg ? c.heading : 0, hasHdg, p.timestamp || Date.now());
+    };
     try {
       navigator.geolocation.getCurrentPosition(
-        (p) => _fsx_geo_done(id, 0, p.coords.latitude, p.coords.longitude, p.coords.accuracy),
-        (e) => _fsx_geo_done(id, (e && e.code) || 2, 0, 0, 0),
+        emit,
+        (e) => _fsx_geo_done(id, (e && e.code) || 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
         opts,
       );
     } catch (e) {
-      setTimeout(() => _fsx_geo_done(id, 2, 0, 0, 0));
+      setTimeout(() => _fsx_geo_done(id, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
     }
+  },
+  fsx_geo_watch__deps: ['fsx_geo_watch_cb'],
+  fsx_geo_watch: function (id, high, timeout, maximumAge) {
+    if (!navigator.geolocation || !navigator.geolocation.watchPosition) return 0;
+    const opts = { enableHighAccuracy: !!high, maximumAge: maximumAge };
+    if (timeout < 1e15) opts.timeout = timeout;
+    const emit = (p) => {
+      const c = p.coords || {};
+      const hasAlt = typeof c.altitude === 'number' && Number.isFinite(c.altitude) ? 1 : 0;
+      const hasSpd = typeof c.speed === 'number' && Number.isFinite(c.speed) && c.speed >= 0 ? 1 : 0;
+      const hasHdg = typeof c.heading === 'number' && Number.isFinite(c.heading) && c.heading >= 0 ? 1 : 0;
+      _fsx_geo_watch_cb(id, 0, c.latitude || 0, c.longitude || 0, c.accuracy || 0,
+        hasAlt ? c.altitude : 0, hasAlt, hasSpd ? c.speed : 0, hasSpd, hasHdg ? c.heading : 0, hasHdg, p.timestamp || Date.now());
+    };
+    try {
+      return navigator.geolocation.watchPosition(
+        emit,
+        (e) => _fsx_geo_watch_cb(id, (e && e.code) || 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        opts,
+      );
+    } catch (e) {
+      return 0;
+    }
+  },
+  fsx_geo_clear_watch: function (nativeId) {
+    try {
+      if (navigator.geolocation && navigator.geolocation.clearWatch && nativeId > 0) navigator.geolocation.clearWatch(nativeId);
+    } catch (e) {}
+  },
+  fsx_has_imu: function () {
+    return (typeof window.DeviceMotionEvent !== 'undefined' || typeof window.DeviceOrientationEvent !== 'undefined') ? 1 : 0;
+  },
+  fsx_imu_start__deps: ['fsx_imu_sample'],
+  fsx_imu_start: function (id, rateHz) {
+    const w = window;
+    if (!w.__fsImu) w.__fsImu = {};
+    const minDt = Math.max(10, Math.round(1000 / Math.max(1, Math.min(100, rateHz || 25))));
+    const st = { last: 0, pitch: 0, roll: 0, yaw: 0, hasOri: 0 };
+    const onOri = (e) => {
+      if (typeof e.beta === 'number' && Number.isFinite(e.beta)) {
+        st.pitch = e.beta;
+        st.roll = (typeof e.gamma === 'number' && Number.isFinite(e.gamma)) ? e.gamma : 0;
+        st.yaw = (typeof e.alpha === 'number' && Number.isFinite(e.alpha)) ? ((360 - e.alpha) % 360 + 360) % 360 : 0;
+        st.hasOri = 1;
+      }
+    };
+    const onMot = (e) => {
+      const now = Date.now();
+      if (now - st.last < minDt) return;
+      st.last = now;
+      const ag = e.accelerationIncludingGravity || {};
+      const la = e.acceleration || {};
+      const rr = e.rotationRate || {};
+      const hasA = typeof ag.x === 'number' && Number.isFinite(ag.x) ? 1 : 0;
+      const hasL = typeof la.x === 'number' && Number.isFinite(la.x) ? 1 : 0;
+      const hasG = typeof rr.alpha === 'number' && Number.isFinite(rr.alpha) ? 1 : 0;
+      const deg2rad = Math.PI / 180;
+      _fsx_imu_sample(id, now,
+        hasA ? ag.x : 0, hasA ? ag.y : 0, hasA ? ag.z : 0, hasA,
+        hasL ? la.x : 0, hasL ? la.y : 0, hasL ? la.z : 0, hasL,
+        hasG ? (rr.beta || 0) * deg2rad : 0, hasG ? (rr.gamma || 0) * deg2rad : 0, hasG ? (rr.alpha || 0) * deg2rad : 0, hasG,
+        st.pitch, st.roll, st.yaw, st.hasOri);
+    };
+    try {
+      window.addEventListener('deviceorientation', onOri);
+      window.addEventListener('devicemotion', onMot);
+      w.__fsImu[id] = { onOri, onMot };
+      return 1;
+    } catch (e) {
+      return 0;
+    }
+  },
+  fsx_imu_stop: function (id) {
+    const w = window;
+    if (!w.__fsImu || !w.__fsImu[id]) return;
+    try {
+      window.removeEventListener('deviceorientation', w.__fsImu[id].onOri);
+      window.removeEventListener('devicemotion', w.__fsImu[id].onMot);
+    } catch (e) {}
+    delete w.__fsImu[id];
   },
   fsx_confirm: function (text) {
     try {

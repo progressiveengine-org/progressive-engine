@@ -678,6 +678,24 @@ int main(int argc, char** argv) {
     assert(sr.height <= 260.5);
     assert(ftr.top + ftr.height <= 260.5 && ftr.top >= bdr.top + bdr.height - 1.0);
     assert(bdr.height < 200.0 && bd.num("scrollHeight") >= 499.0);
+
+    // 3.0.3: nested position: fixed; inset: 0; must anchor at viewport (0,0) regardless of offset parent
+    ui.replaceChildren();
+    pageview::useSheets({R"(
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      #ui { position: fixed; inset: 0; padding-top: 60px; padding-left: 16px; }
+      .outer { position: relative; width: 200px; height: 120px; }
+      .full { position: fixed; inset: 0; width: 100%; height: 100%; }
+    )"});
+    const El outer = el("div", "outer");
+    const El full = el("div", "full");
+    outer.append(full);
+    ui.append(outer);
+    plat::native::setViewport(400, 300, 1);
+    pageview::layoutNow(400, 300);
+    const dom::Rect rf = full.getBoundingClientRect();
+    assert(near(rf.left, 0.0) && near(rf.top, 0.0) && near(rf.width, 400.0) && near(rf.height, 300.0));
     ui.replaceChildren();
   }
   std::printf("pageview_test: ok\n");

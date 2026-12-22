@@ -24,6 +24,9 @@
 #include <cmath>
 #include <cstdio>
 #include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <thread>
@@ -114,8 +117,29 @@ struct Fix {
   double lat = 0;
   double lon = 0;
   double acc = 50;
+  double alt = 0;
+  bool hasAlt = false;
+  double speed = 0;
+  bool hasSpeed = false;
+  double bearing = 0;
+  bool hasBearing = false;
   int64_t timeMs = 0;
 };
+
+plat::GeoPosition toGeoPosition(const Fix& f) {
+  plat::GeoPosition p;
+  p.coords.latitude = f.lat;
+  p.coords.longitude = f.lon;
+  p.coords.accuracy = f.acc;
+  p.coords.altitude = f.alt;
+  p.coords.hasAltitude = f.hasAlt;
+  p.coords.speed = f.speed;
+  p.coords.hasSpeed = f.hasSpeed;
+  p.coords.heading = f.bearing;
+  p.coords.hasHeading = f.hasBearing;
+  p.coords.timestampMs = static_cast<double>(f.timeMs);
+  return p;
+}
 
 std::optional<Fix> queryLocationManager(JNIEnv* env, jobject activity, int sdk) {
   jclass actCls = env->GetObjectClass(activity);
@@ -171,6 +195,12 @@ std::optional<Fix> queryLocationManager(JNIEnv* env, jobject activity, int sdk) 
   jmethodID getLon = env->GetMethodID(locCls, "getLongitude", "()D");
   jmethodID hasAcc = env->GetMethodID(locCls, "hasAccuracy", "()Z");
   jmethodID getAcc = env->GetMethodID(locCls, "getAccuracy", "()F");
+  jmethodID hasAlt = env->GetMethodID(locCls, "hasAltitude", "()Z");
+  jmethodID getAlt = env->GetMethodID(locCls, "getAltitude", "()D");
+  jmethodID hasSpd = env->GetMethodID(locCls, "hasSpeed", "()Z");
+  jmethodID getSpd = env->GetMethodID(locCls, "getSpeed", "()F");
+  jmethodID hasBrg = env->GetMethodID(locCls, "hasBearing", "()Z");
+  jmethodID getBrg = env->GetMethodID(locCls, "getBearing", "()F");
   jmethodID getTime = env->GetMethodID(locCls, "getTime", "()J");
   if (clearExc(env, "Location methods") || !getLat || !getLon || !getTime) return std::nullopt;
 
@@ -186,13 +216,27 @@ std::optional<Fix> queryLocationManager(JNIEnv* env, jobject activity, int sdk) 
     if (hasAcc && getAcc && env->CallBooleanMethod(loc, hasAcc) != JNI_FALSE) {
       acc = static_cast<double>(env->CallFloatMethod(loc, getAcc));
     }
+    bool okAlt = false, okSpd = false, okBrg = false;
+    double alt = 0.0, spd = 0.0, brg = 0.0;
+    if (hasAlt && getAlt && env->CallBooleanMethod(loc, hasAlt) != JNI_FALSE) {
+      alt = env->CallDoubleMethod(loc, getAlt);
+      okAlt = std::isfinite(alt);
+    }
+    if (hasSpd && getSpd && env->CallBooleanMethod(loc, hasSpd) != JNI_FALSE) {
+      spd = static_cast<double>(env->CallFloatMethod(loc, getSpd));
+      okSpd = std::isfinite(spd) && spd >= 0.0;
+    }
+    if (hasBrg && getBrg && env->CallBooleanMethod(loc, hasBrg) != JNI_FALSE) {
+      brg = static_cast<double>(env->CallFloatMethod(loc, getBrg));
+      okBrg = std::isfinite(brg);
+    }
     const int64_t t = static_cast<int64_t>(env->CallLongMethod(loc, getTime));
     env->DeleteLocalRef(loc);
     if (clearExc(env, "Location getters")) continue;
     if (!std::isfinite(lat) || !std::isfinite(lon) || (std::abs(lat) < 1e-7 && std::abs(lon) < 1e-7)) continue;
     if (!std::isfinite(acc) || acc <= 0) acc = 50.0;
 
-    const Fix cand{lat, lon, acc, t};
+    const Fix cand{lat, lon, acc, alt, okAlt, spd, okSpd, brg, okBrg, t};
     if (!best) {
       best = cand;
     } else {
@@ -223,7 +267,7 @@ jobject makeWakePendingIntent(JNIEnv* env, jobject activity, int sdk) {
   return pi;
 }
 
-bool startLocationWake(JNIEnv* env, jobject activity, int sdk, jobject pi) {
+bool startLocationWake(JNIEnv* env, jobject activity, int sdk, jobject pi, int64_t minTimeMs = 1000, float minDistM = 0.0f) {
   if (!pi) return false;
   jclass actCls = env->GetObjectClass(activity);
   if (clearExc(env, "wake actCls") || !actCls) return false;
@@ -239,7 +283,7 @@ bool startLocationWake(JNIEnv* env, jobject activity, int sdk, jobject pi) {
   const char* provs[3] = {sdk >= 31 ? "fused" : "network", "gps", "network"};
   for (const char* p : provs) {
     jstring jp = env->NewStringUTF(p);
-    env->CallVoidMethod(lm, req, jp, static_cast<jlong>(1000), static_cast<jfloat>(0.0f), pi);
+    env->CallVoidMethod(lm, req, jp, static_cast<jlong>(std::max<int64_t>(0, minTimeMs)), static_cast<jfloat>(std::max(0.0f, minDistM)), pi);
     env->DeleteLocalRef(jp);
     if (!clearExc(env, p)) any = true;
   }
@@ -410,7 +454,7 @@ void getAndroidPosition(std::function<void(const plat::GeoPosition&)> ok, std::f
     }
 
     if (fix) {
-      const plat::GeoPosition pos{{fix->lat, fix->lon, fix->acc}};
+      const plat::GeoPosition pos = toGeoPosition(*fix);
       plat::native::post([ok, pos] { ok(pos); });
     } else {
       plat::native::post([fail] { fail(plat::GeoError{2}); });
@@ -418,11 +462,164 @@ void getAndroidPosition(std::function<void(const plat::GeoPosition&)> ok, std::f
   }).detach();
 }
 
+std::mutex gWatchMu;
+int gNextWatchId = 1;
+std::map<int, std::shared_ptr<std::atomic<bool>>> gWatches;
+
+int watchAndroidPosition(std::function<void(const plat::GeoPosition&)> ok, std::function<void(const plat::GeoError&)> fail,
+                         const plat::GeoOptions& options) {
+  bool needPrompt = false;
+  bool promptedHere = false;
+  {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if (!env) {
+      plat::soon([fail] { if (fail) fail(plat::GeoError{2}); });
+      return 0;
+    }
+    JniFrame frame(env);
+    jobject activity = frame.ok ? static_cast<jobject>(SDL_GetAndroidActivity()) : nullptr;
+    if (!activity) {
+      plat::soon([fail] { if (fail) fail(plat::GeoError{2}); });
+      return 0;
+    }
+    const int sdk = androidSdkInt(env);
+    if (!hasLocationPermission(env, activity, sdk)) {
+      needPrompt = true;
+      if (!gPromptActive.exchange(true)) {
+        promptedHere = true;
+        if (!requestLocationPermissions(env, activity, sdk)) {
+          gPromptActive.store(false);
+          plat::soon([fail] { if (fail) fail(plat::GeoError{1}); });
+          return 0;
+        }
+      }
+    }
+  }
+
+  auto stopFlag = std::make_shared<std::atomic<bool>>(false);
+  int id = 0;
+  {
+    std::lock_guard<std::mutex> lk(gWatchMu);
+    id = gNextWatchId++;
+    gWatches[id] = stopFlag;
+  }
+
+  const int64_t reqIntervalMs = options.minTimeMs <= 0 ? 100 : static_cast<int64_t>(std::clamp(options.minTimeMs, 100.0, 30000.0));
+  const float reqDistM = static_cast<float>(std::max(0.0, options.minDistanceM));
+
+  std::thread([ok = std::move(ok), fail = std::move(fail), stopFlag, needPrompt, promptedHere, reqIntervalMs, reqDistM]() {
+    struct PromptReset {
+      bool own;
+      ~PromptReset() { if (own) gPromptActive.store(false); }
+    } reset{promptedHere};
+
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if (!env) {
+      if (fail) plat::native::post([fail] { fail(plat::GeoError{2}); });
+      return;
+    }
+
+    auto started = std::chrono::steady_clock::now();
+    bool granted = !needPrompt;
+    bool sawLostFocus = false;
+    int regainedTicks = 0;
+    while (!granted && !stopFlag->load()) {
+      {
+        JniFrame frame(env);
+        if (frame.ok) {
+          if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+            const int sdk = androidSdkInt(env);
+            if (hasLocationPermission(env, activity, sdk)) {
+              granted = true;
+              break;
+            }
+            const bool focused = activityHasFocus(env, activity);
+            if (!focused) { sawLostFocus = true; regainedTicks = 0; }
+            else if (sawLostFocus && ++regainedTicks >= 5) break;
+          }
+        }
+      }
+      if (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count() >= 30000.0) break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    }
+
+    if (stopFlag->load()) return;
+    if (!granted) {
+      if (fail) plat::native::post([fail] { fail(plat::GeoError{1}); });
+      return;
+    }
+
+    int sdk = 0;
+    jobject wakePi = nullptr;
+    {
+      JniFrame frame(env);
+      if (frame.ok) {
+        if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+          sdk = androidSdkInt(env);
+          if (jobject localPi = makeWakePendingIntent(env, activity, sdk)) {
+            wakePi = env->NewGlobalRef(localPi);
+            if (wakePi) startLocationWake(env, activity, sdk, wakePi, reqIntervalMs, reqDistM);
+          }
+        }
+      }
+    }
+
+    int64_t lastSentTime = -1;
+    double lastLat = 0, lastLon = 0;
+    const int64_t sleepMs = std::clamp<int64_t>(reqIntervalMs, 100, 1000);
+    while (!stopFlag->load()) {
+      std::optional<Fix> fix;
+      {
+        JniFrame frame(env);
+        if (frame.ok) {
+          if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+            fix = queryLocationManager(env, activity, sdk);
+          }
+        }
+      }
+      if (fix && !stopFlag->load()) {
+        const bool isNew = (fix->timeMs != lastSentTime) || (std::abs(fix->lat - lastLat) > 1e-7) || (std::abs(fix->lon - lastLon) > 1e-7) || (reqIntervalMs <= 250);
+        if (isNew) {
+          lastSentTime = fix->timeMs;
+          lastLat = fix->lat;
+          lastLon = fix->lon;
+          const plat::GeoPosition pos = toGeoPosition(*fix);
+          if (ok) plat::native::post([ok, stopFlag, pos] { if (!stopFlag->load()) ok(pos); });
+        }
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(sleepMs));
+    }
+
+    if (wakePi) {
+      JniFrame frame(env);
+      if (frame.ok) {
+        if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+          stopLocationWake(env, activity, wakePi);
+        }
+      }
+      env->DeleteGlobalRef(wakePi);
+    }
+  }).detach();
+
+  return id;
+}
+
+void clearAndroidWatch(int id) {
+  std::lock_guard<std::mutex> lk(gWatchMu);
+  auto it = gWatches.find(id);
+  if (it != gWatches.end()) {
+    it->second->store(true);
+    gWatches.erase(it);
+  }
+}
+
 }  // namespace
 
 void installGeolocation() {
   plat::Geolocation api;
   api.getCurrentPosition = getAndroidPosition;
+  api.watchPosition = watchAndroidPosition;
+  api.clearWatch = clearAndroidWatch;
   plat::native::setGeolocationProvider(std::move(api));
 }
 

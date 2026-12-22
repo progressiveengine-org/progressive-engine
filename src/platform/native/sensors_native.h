@@ -34,4 +34,16 @@ void setScreenOrientationDeg(int deg);
 /** the lines written with plat::debug (they are kept, not printed) */
 const std::vector<std::string>& debugLines();
 
+/** Native/SDL IMU provider hook (installed on Android via NDK ASensorManager). */
+struct ImuProvider {
+  std::function<bool()> has;
+  std::function<int(int rateHz, std::function<void(const ImuSample&)> cb)> start;
+  std::function<void(int handle)> stop;
+};
+void setImuProvider(ImuProvider provider);
+void clearImuProvider();
+/** Mock IMU controls for native unit tests. */
+void setImuAvailable(bool available);
+void emitImu(const ImuSample& sample);
+
 }  // namespace fs::plat::native

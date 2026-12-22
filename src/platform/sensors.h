@@ -11,6 +11,7 @@
  */
 #pragma once
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -78,5 +79,34 @@ struct GamepadState {
 
 /** navigator.getGamepads(): the pads that are there and `connected`, in the order of their slots (empty: none, or the browser has no gamepads) */
 std::vector<GamepadState> getGamepads();
+
+// --- 3D inertial & attitude telemetry (3.0.3 GPS tracker / high-precision mode) ----
+
+/** One inertial + 3D spatial orientation reading from the device's accelerometer, gyroscope, and rotation sensors. */
+struct ImuSample {
+  /** UTC epoch milliseconds */
+  double tMs = 0;
+  /** total acceleration including gravity (m/s^2, device axes) */
+  double ax = 0, ay = 0, az = 0;
+  /** linear acceleration excluding gravity (m/s^2, device axes) */
+  double lax = 0, lay = 0, laz = 0;
+  /** angular velocity (rad/s, device axes) */
+  double gx = 0, gy = 0, gz = 0;
+  /** 3D spatial attitude of the phone in degrees (pitch: -180..180, roll: -90..90, yaw/azimuth: 0..360) */
+  double pitchDeg = 0, rollDeg = 0, yawDeg = 0;
+  /** unit rotation quaternion (if rotation vector sensor is available) */
+  double qx = 0, qy = 0, qz = 0, qw = 1;
+  bool hasAccel = false;
+  bool hasLinearAccel = false;
+  bool hasGyro = false;
+  bool hasOrientation = false;
+};
+
+/** True when the host exposes accelerometer / orientation IMU telemetry. */
+bool hasImu();
+/** Start streaming IMU telemetry at approximately `rateHz` (clamped 1..100 Hz); returns handle > 0 or 0 if unavailable. */
+int startImu(int rateHz, std::function<void(const ImuSample&)> cb);
+/** Stop a previously started IMU stream. */
+void stopImu(int handle);
 
 }  // namespace fs::plat

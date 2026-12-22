@@ -2,7 +2,9 @@
 /** platform/sensors.h on the native host: answers that a test sets (sensors_native.h). */
 #include "platform/native/sensors_native.h"
 
+#include <map>
 #include <stdexcept>
+#include <utility>
 
 #include "platform/plat.h"
 
@@ -19,6 +21,10 @@ struct Sensors {
   int asked = 0;
   int screenDeg = 0;
   std::vector<std::string> lines;
+  bool mockImu = false;
+  int nextImu = 1;
+  std::map<int, std::function<void(const ImuSample&)>> imuSubs;
+  native::ImuProvider imuProvider;
 };
 
 int normalizeOrientation(int deg) {
@@ -58,9 +64,40 @@ int screenOrientationDeg() { return sensors().screenDeg; }
 
 std::vector<GamepadState> getGamepads() { return sensors().pads; }
 
+bool hasImu() {
+  const Sensors& s = sensors();
+  if (s.imuProvider.has) return s.imuProvider.has();
+  return s.mockImu;
+}
+
+int startImu(int rateHz, std::function<void(const ImuSample&)> cb) {
+  Sensors& s = sensors();
+  if (!cb) return 0;
+  if (s.imuProvider.start) return s.imuProvider.start(rateHz, std::move(cb));
+  if (!s.mockImu) return 0;
+  const int id = s.nextImu++;
+  s.imuSubs[id] = std::move(cb);
+  return id;
+}
+
+void stopImu(int handle) {
+  if (handle <= 0) return;
+  Sensors& s = sensors();
+  if (s.imuProvider.stop) {
+    s.imuProvider.stop(handle);
+    return;
+  }
+  s.imuSubs.erase(handle);
+}
+
 namespace native {
 
-void resetSensors() { sensors() = Sensors(); }
+void resetSensors() {
+  Sensors& s = sensors();
+  native::ImuProvider keep = std::move(s.imuProvider);
+  s = Sensors();
+  s.imuProvider = std::move(keep);
+}
 
 void setGamepads(std::vector<GamepadState> pads) { sensors().pads = std::move(pads); }
 
@@ -87,6 +124,16 @@ int permissionAsked() { return sensors().asked; }
 void setScreenOrientationDeg(int deg) { sensors().screenDeg = normalizeOrientation(deg); }
 
 const std::vector<std::string>& debugLines() { return sensors().lines; }
+
+void setImuProvider(ImuProvider provider) { sensors().imuProvider = std::move(provider); }
+void clearImuProvider() { sensors().imuProvider = ImuProvider{}; }
+void setImuAvailable(bool available) { sensors().mockImu = available; }
+void emitImu(const ImuSample& sample) {
+  std::vector<std::function<void(const ImuSample&)>> cbs;
+  for (const auto& [id, cb] : sensors().imuSubs)
+    if (cb) cbs.push_back(cb);
+  for (auto& cb : cbs) cb(sample);
+}
 
 }  // namespace native
 

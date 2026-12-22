@@ -79,6 +79,10 @@ void installFiles();
  * Install the native geolocation provider (Android LocationManager + runtime permission prompt via JNI).
  */
 void installGeolocation();
+/**
+ * Install the native 3D IMU / accelerometer / gyroscope provider (Android NDK ASensorManager).
+ */
+void installImu();
 
 /**
  * Android: a request over the network, through Java's HttpURLConnection (android_net.cpp – for

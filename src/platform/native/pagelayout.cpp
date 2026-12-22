@@ -2413,6 +2413,12 @@ void placeAll(Box& b, double ox, double oy, const Affine& m, std::vector<Box::Cl
         cl.push_back(Box::Clip{cx, cy, cw, chh, lp->m, cr});
       }
     }
+  } else if (b.st && b.st->position == Position::Fixed && b.kind != Box::Text && b.kind != Box::Anonymous) {
+    // fixed boxes are viewport-relative regardless of DOM parent (containingBlock() returns nullptr -> lp == nullptr)
+    x = b.x;
+    y = b.y;
+    mm = Affine();
+    cl.clear();
   } else if (b.parent) {
     // (in the flow of a line or a text box: its parent's)
     x += b.parent->ax;

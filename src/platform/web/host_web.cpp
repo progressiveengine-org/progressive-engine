@@ -25,6 +25,11 @@ int fsx_screen_orientation();
 char* fsx_gamepads();
 int fsx_has_geolocation();
 void fsx_geolocate(int id, int high, double timeout, double maximumAge);
+int fsx_geo_watch(int id, int high, double timeout, double maximumAge);
+void fsx_geo_clear_watch(int nativeId);
+int fsx_has_imu();
+int fsx_imu_start(int id, int rateHz);
+void fsx_imu_stop(int id);
 int fsx_confirm(const char* text);
 double fsx_downloaded();
 }
@@ -52,9 +57,18 @@ std::unordered_map<int, Resolver<std::string>>& texts() {
 struct GeoAsk {
   std::function<void(const GeoPosition&)> ok;
   std::function<void(const GeoError&)> fail;
+  int nativeWatch = 0;
 };
 std::unordered_map<int, GeoAsk>& geoAsks() {
   static std::unordered_map<int, GeoAsk> m;
+  return m;
+}
+std::unordered_map<int, GeoAsk>& geoWatches() {
+  static std::unordered_map<int, GeoAsk> m;
+  return m;
+}
+std::unordered_map<int, std::function<void(const ImuSample&)>>& imuSubs() {
+  static std::unordered_map<int, std::function<void(const ImuSample&)>> m;
   return m;
 }
 
@@ -126,12 +140,50 @@ std::vector<GamepadState> getGamepads() {
 
 const Geolocation* geolocation() {
   if (!fsx_has_geolocation()) return nullptr;
-  static Geolocation g{[](std::function<void(const GeoPosition&)> ok, std::function<void(const GeoError&)> fail, const GeoOptions& o) {
-    const int id = nextId++;
-    geoAsks()[id] = GeoAsk{std::move(ok), std::move(fail)};
-    fsx_geolocate(id, o.enableHighAccuracy ? 1 : 0, o.timeout, o.maximumAge);
-  }};
+  static Geolocation g{
+      [](std::function<void(const GeoPosition&)> ok, std::function<void(const GeoError&)> fail, const GeoOptions& o) {
+        const int id = nextId++;
+        geoAsks()[id] = GeoAsk{std::move(ok), std::move(fail), 0};
+        fsx_geolocate(id, o.enableHighAccuracy ? 1 : 0, o.timeout, o.maximumAge);
+      },
+      [](std::function<void(const GeoPosition&)> ok, std::function<void(const GeoError&)> fail, const GeoOptions& o) -> int {
+        const int id = nextId++;
+        geoWatches()[id] = GeoAsk{std::move(ok), std::move(fail), 0};
+        const int nid = fsx_geo_watch(id, o.enableHighAccuracy ? 1 : 0, o.timeout, o.maximumAge);
+        if (nid <= 0) {
+          geoWatches().erase(id);
+          return 0;
+        }
+        geoWatches()[id].nativeWatch = nid;
+        return id;
+      },
+      [](int id) {
+        auto it = geoWatches().find(id);
+        if (it == geoWatches().end()) return;
+        const int nid = it->second.nativeWatch;
+        geoWatches().erase(it);
+        fsx_geo_clear_watch(nid);
+      },
+  };
   return &g;
+}
+
+bool hasImu() { return fsx_has_imu() != 0; }
+
+int startImu(int rateHz, std::function<void(const ImuSample&)> cb) {
+  if (!cb || !fsx_has_imu()) return 0;
+  const int id = nextId++;
+  imuSubs()[id] = std::move(cb);
+  if (!fsx_imu_start(id, rateHz)) {
+    imuSubs().erase(id);
+    return 0;
+  }
+  return id;
+}
+
+void stopImu(int handle) {
+  if (handle <= 0) return;
+  if (imuSubs().erase(handle) > 0) fsx_imu_stop(handle);
 }
 
 bool confirm(const std::string& text) { return fsx_confirm(text.c_str()) != 0; }
@@ -158,7 +210,9 @@ extern "C" EMSCRIPTEN_KEEPALIVE void fsx_text_done(int id, const char* text) {
   r.resolve(std::string(text ? text : ""));
 }
 
-extern "C" EMSCRIPTEN_KEEPALIVE void fsx_geo_done(int id, int code, double latitude, double longitude, double accuracy) {
+extern "C" EMSCRIPTEN_KEEPALIVE void fsx_geo_done(int id, int code, double latitude, double longitude, double accuracy,
+                                                  double altitude, int hasAltitude, double speed, int hasSpeed,
+                                                  double heading, int hasHeading, double timestampMs) {
   auto it = fs::plat::geoAsks().find(id);
   if (it == fs::plat::geoAsks().end()) return;
   fs::plat::GeoAsk ask = std::move(it->second);
@@ -168,10 +222,74 @@ extern "C" EMSCRIPTEN_KEEPALIVE void fsx_geo_done(int id, int code, double latit
     p.coords.latitude = latitude;
     p.coords.longitude = longitude;
     p.coords.accuracy = accuracy;
+    p.coords.altitude = altitude;
+    p.coords.hasAltitude = hasAltitude != 0;
+    p.coords.speed = speed;
+    p.coords.hasSpeed = hasSpeed != 0;
+    p.coords.heading = heading;
+    p.coords.hasHeading = hasHeading != 0;
+    p.coords.timestampMs = timestampMs;
     if (ask.ok) ask.ok(p);
   } else {
     fs::plat::GeoError e;
     e.code = code;
     if (ask.fail) ask.fail(e);
   }
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void fsx_geo_watch_cb(int id, int code, double latitude, double longitude, double accuracy,
+                                                      double altitude, int hasAltitude, double speed, int hasSpeed,
+                                                      double heading, int hasHeading, double timestampMs) {
+  auto it = fs::plat::geoWatches().find(id);
+  if (it == fs::plat::geoWatches().end()) return;
+  auto ok = it->second.ok;
+  auto fail = it->second.fail;
+  if (code == 0) {
+    fs::plat::GeoPosition p;
+    p.coords.latitude = latitude;
+    p.coords.longitude = longitude;
+    p.coords.accuracy = accuracy;
+    p.coords.altitude = altitude;
+    p.coords.hasAltitude = hasAltitude != 0;
+    p.coords.speed = speed;
+    p.coords.hasSpeed = hasSpeed != 0;
+    p.coords.heading = heading;
+    p.coords.hasHeading = hasHeading != 0;
+    p.coords.timestampMs = timestampMs;
+    if (ok) ok(p);
+  } else {
+    fs::plat::GeoError e;
+    e.code = code;
+    if (fail) fail(e);
+  }
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void fsx_imu_sample(int id, double tMs,
+                                                    double ax, double ay, double az, int hasA,
+                                                    double lax, double lay, double laz, int hasL,
+                                                    double gx, double gy, double gz, int hasG,
+                                                    double pitchDeg, double rollDeg, double yawDeg, int hasOri) {
+  auto it = fs::plat::imuSubs().find(id);
+  if (it == fs::plat::imuSubs().end()) return;
+  auto cb = it->second;
+  if (!cb) return;
+  fs::plat::ImuSample s;
+  s.tMs = tMs;
+  s.ax = ax;
+  s.ay = ay;
+  s.az = az;
+  s.hasAccel = hasA != 0;
+  s.lax = lax;
+  s.lay = lay;
+  s.laz = laz;
+  s.hasLinearAccel = hasL != 0;
+  s.gx = gx;
+  s.gy = gy;
+  s.gz = gz;
+  s.hasGyro = hasG != 0;
+  s.pitchDeg = pitchDeg;
+  s.rollDeg = rollDeg;
+  s.yawDeg = yawDeg;
+  s.hasOrientation = hasOri != 0;
+  cb(s);
 }
