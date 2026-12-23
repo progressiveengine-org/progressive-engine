@@ -214,6 +214,20 @@ void sized(bool tell) {
   }
 #endif
   plat::native::setViewport(std::max(1, w), std::max(1, ht), density);
+  // 3.0.7: keep screenOrientationDeg synchronized with live display rotation (portrait & landscape on Android/mobile)
+  {
+    int deg = (w >= ht) ? 90 : 0;
+    if (const SDL_DisplayID did = SDL_GetDisplayForWindow(h.window)) {
+      switch (SDL_GetCurrentDisplayOrientation(did)) {
+        case SDL_ORIENTATION_PORTRAIT: deg = 0; break;
+        case SDL_ORIENTATION_LANDSCAPE: deg = 90; break;
+        case SDL_ORIENTATION_PORTRAIT_FLIPPED: deg = 180; break;
+        case SDL_ORIENTATION_LANDSCAPE_FLIPPED: deg = 270; break;
+        default: break;
+      }
+    }
+    plat::native::setScreenOrientationDeg(deg);
+  }
   {
     // (2.4, lane n: what the system's bars and the display's cutout cover – env(safe-area-inset-*) of the page)
     SDL_Rect safe{0, 0, 0, 0};
@@ -385,7 +399,8 @@ void event(const SDL_Event& ev) {
     case SDL_EVENT_WINDOW_CLOSE_REQUESTED: h.quit = true; break;
     case SDL_EVENT_WINDOW_RESIZED:
     case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-    case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED: sized(true); break;
+    case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
+    case SDL_EVENT_DISPLAY_ORIENTATION: sized(true); break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
       if (h.relativeMouse) dom::exitPointerLock();
       dom::native::dispatch(dom::window(), "blur");

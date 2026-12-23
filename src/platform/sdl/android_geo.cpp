@@ -760,11 +760,11 @@ bool setAndroidScreenOrientation(const std::string& mode) {
   if (clearExc(env, "ori actCls") || !actCls) return false;
   jmethodID setOri = env->GetMethodID(actCls, "setRequestedOrientation", "(I)V");
   if (clearExc(env, "setRequestedOrientation") || !setOri) return false;
-  // ActivityInfo constants: PORTRAIT = 1, SENSOR_LANDSCAPE = 6, UNSPECIFIED = -1
-  jint orientation = 6;
+  // ActivityInfo constants: PORTRAIT = 1, SENSOR_LANDSCAPE = 6, FULL_USER = 13
+  jint orientation = 13;
   if (mode == "portrait") orientation = 1;
-  else if (mode == "auto") orientation = -1;
-  else orientation = 6;
+  else if (mode == "landscape") orientation = 6;
+  else orientation = 13;
   env->CallVoidMethod(activity, setOri, orientation);
   return !clearExc(env, "call setRequestedOrientation");
 }
