@@ -106,7 +106,7 @@ enum class U : uint8_t {
   SpotPosition, SpotDirection, SpotColor, SpotDistance, SpotDecay, SpotConeCos, SpotPenumbraCos,
   PointPosition, PointColor, PointDistance, PointDecay,
   ShadowMap, ShadowMatrix, ShadowIntensity, ShadowBias, ShadowNormalBias, ShadowRadius, ShadowMapSize,
-  LightMatrix, DebugNear, DebugFar,
+  LightMatrix, DebugNear, DebugFar, PeLightingParams,
 };
 
 enum class OriginShift : uint8_t { None, Cam2, PlayerPos3, AoAt4, DirtFrame4, Glint4v };
@@ -198,6 +198,7 @@ const NameKind PLAIN[] = {
     {"lightMatrix", U::LightMatrix, 2},
     {"fsDebugNear", U::DebugNear, 2},
     {"fsDebugFar", U::DebugFar, 2},
+    {"peLightingParams", U::PeLightingParams, 2},
 };
 
 struct ArrayKind {
@@ -1597,11 +1598,15 @@ struct Renderer::Impl {
     // (three.js: vertexAlphas – vertex colours with an alpha)
     const BufferAttribute* colAttr = m.vertexColors ? g.colorRaw() : nullptr;
     const bool alphas = colAttr && colAttr->itemSize == 4;
+    const LightingTier ltier = (dbg.mode == RenderDebugMode::Off && lit && m.type != MaterialType::Shader)
+                                   ? r.lighting.tier
+                                   : LightingTier::Classic;
     const uint64_t variant = (instanced ? 1ull : 0ull) | (instColor ? 2ull : 0ull) | (fog ? 4ull : 0ull) | (shadows ? 8ull : 0ull) | (tone ? 16ull : 0ull) | (screen ? 32ull : 0ull) | (normals ? 64ull : 0ull) |
                              (alphas ? 128ull : 0ull) |
                              (static_cast<uint64_t>(lights.dir.size()) << 8) | (static_cast<uint64_t>(lights.hemi.size()) << 12) |
                              (static_cast<uint64_t>(lights.spot.size()) << 16) | (static_cast<uint64_t>(lights.point.size()) << 20) |
-                             (static_cast<uint64_t>(lights.dirShadows) << 24) | (static_cast<uint64_t>(dbg.variantBits()) << 32);
+                             (static_cast<uint64_t>(lights.dirShadows) << 24) | (static_cast<uint64_t>(dbg.variantBits()) << 32) |
+                             (static_cast<uint64_t>(static_cast<uint8_t>(ltier)) << 40);
     current(m);
     if (m.gpuVersion != m.version) {
       // the material changed in a way that needs other programs: forget the ones it had
@@ -1643,6 +1648,7 @@ struct Renderer::Impl {
     p.patch = m.patch.get();
     p.custom = m.type == MaterialType::Shader ? &m : nullptr;
     p.debug = dbg;
+    p.lightingTier = ltier;
     std::string key = shaderKey(p);
     Program* prog;
     auto it = programs.find(key);
@@ -2043,6 +2049,12 @@ struct Renderer::Impl {
           break;
         case U::DebugNear: setUniform1f(s, static_cast<GLfloat>(debugNear)); break;
         case U::DebugFar: setUniform1f(s, static_cast<GLfloat>(debugFar)); break;
+        case U::PeLightingParams:
+          setUniform4f(s, static_cast<GLfloat>(r.lighting.giStrength),
+                       static_cast<GLfloat>(r.lighting.tier == LightingTier::Ultra ? 1.15f : 0.85f),
+                       static_cast<GLfloat>(r.lighting.shadowSoftness),
+                       static_cast<GLfloat>(static_cast<int>(r.lighting.tier)));
+          break;
         default: break;
       }
     }
@@ -2491,13 +2503,14 @@ struct Renderer::Impl {
 
     // --- 2.6 lane perf / 3.0.0: mirrors and skipped shadowMap.every frames reuse the previous map
     //     and frozen lastWorldShadowMatrix even while moving (except jump > 12 m / scene change / needsUpdate) ---
+    const bool isPrimary = !r.getRenderTarget() || r.primaryPassTarget;
     if (!sh.needsUpdate && hasValidCache) {
       ShadowCache& last = cacheIt->second;
-      if (r.getRenderTarget() && r.shadowMap.targetsReuse) {
+      if (!isPrimary && r.shadowMap.targetsReuse) {
         sh.matrix.copy(shiftOriginMatrix(last.lastWorldShadowMatrix));
         return;
       }
-      if (!r.getRenderTarget() && r.shadowMap.every > 1 && last.skipped + 1 < r.shadowMap.every) {
+      if (isPrimary && r.shadowMap.every > 1 && last.skipped + 1 < r.shadowMap.every) {
         const bool jumped = (tp.distanceTo(last.lastTarget) > 12.0) ||
                             (cameraPosition.distanceTo(last.lastCamPos) > 12.0) ||
                             (lightDir.dot(last.lastLightDir) < 0.999) ||
@@ -2522,7 +2535,7 @@ struct Renderer::Impl {
     Matrix4 worldShadowMatrix;
     worldShadowMatrix.multiplyMatrices(bias, psWorld);
     sh.matrix.multiplyMatrices(bias, psRel);
-    if (!r.getRenderTarget()) {
+    if (isPrimary) {
       shadowDrawnOnce[&light] = ShadowCache{worldShadowMatrix, tp, cameraPosition, lightDir, orthoSpan, scene, 0, ctxGen};
       r.info.shadowDrawn = true;
     }
@@ -2751,7 +2764,8 @@ void Renderer::render(Scene& scene, Camera& camera) {
   d.freeReleased();
   // Reset renderer-side GL state cache cleanly at pass start so external GL calls never desync.
   d.resetState();
-  if (info.autoReset && !target_) {
+  const bool isPrimary = !target_ || primaryPassTarget;
+  if (info.autoReset && isPrimary) {
     info.reset();
     // (2.6 lane perf: what the mirrors and other targets took for this picture)
     info.offscreen = d.offscreen;
@@ -2760,7 +2774,7 @@ void Renderer::render(Scene& scene, Camera& camera) {
   d.scene = &scene;
   d.frameStamp++;
   d.itemSeq = 0;
-  if (!target_) {
+  if (isPrimary) {
     d.texUploadsThisFrame = 0;
     d.texUploadBytesThisFrame = 0;
   }
@@ -2769,7 +2783,7 @@ void Renderer::render(Scene& scene, Camera& camera) {
   const double tWalk = clock();
   if (!skipMatrixUpdate && scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
   if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
-  if (!target_) info.matricesMs = clock() - tWalk;   // (2.6 lane perf)
+  if (isPrimary) info.matricesMs = clock() - tWalk;   // (2.6 lane perf)
   d.viewMatrix = camera.matrixWorldInverse;
   d.projectionMatrix = camera.projectionMatrix;
   d.cameraPosition.setFromMatrixPosition(camera.matrixWorld);
@@ -2797,9 +2811,9 @@ void Renderer::render(Scene& scene, Camera& camera) {
   d.casters.clear();
   d.lights.clear();
   const double tProject = clock();
-  const bool needCasters = shadowMap.enabled && !debug.disableShadows && (!target_ || !shadowMap.targetsReuse);
+  const bool needCasters = shadowMap.enabled && !debug.disableShadows && (isPrimary || !shadowMap.targetsReuse);
   d.project(scene, camera, needCasters);
-  if (!target_) info.projectMs = clock() - tProject;   // (2.6 lane perf)
+  if (isPrimary) info.projectMs = clock() - tProject;   // (2.6 lane perf)
   // (the lights that cast a shadow come first, as three.js sorts them)
   std::stable_sort(d.lights.dir.begin(), d.lights.dir.end(), [](const Light* a, const Light* b) { return a->castShadow && !b->castShadow; });
   d.lights.dirShadows = 0;
@@ -2810,12 +2824,12 @@ void Renderer::render(Scene& scene, Camera& camera) {
   if (d.lights.dirShadows > 1) d.lights.dirShadows = 1;
 
   // (shadowMap.autoUpdate false: the map of the last picture is used again – a second view of the same frame)
-  d.pass = target_ ? &d.offscreen : &info.shadow;
+  d.pass = isPrimary ? &info.shadow : &d.offscreen;
   if (d.lights.dirShadows > 0) {
     if (shadowMap.autoUpdate || !d.lights.dir[0]->shadow.map) d.renderShadow(*d.lights.dir[0], camera);
     else d.syncCachedShadowMatrix(*d.lights.dir[0]);
   }
-  d.pass = target_ ? &d.offscreen : &info.main;
+  d.pass = isPrimary ? &info.main : &d.offscreen;
 
   int w = 0, h = 0;
   d.bindTarget(w, h);

@@ -9,7 +9,7 @@
 #     add_subdirectory(external/progressive-engine)
 #
 cmake_minimum_required(VERSION 3.20)
-project(progressive-engine VERSION 0.1.1 LANGUAGES CXX C)
+project(progressive-engine VERSION 0.2.0 LANGUAGES CXX C)
 
 if(ANDROID)
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -314,7 +314,8 @@ if(PE_TESTS)
     pageview_test
     pagereset_test
     websocket_test
-    renderer_perf_test)
+    renderer_perf_test
+    lighting_gi_test)
   foreach(t ${PE_TEST_TARGETS})
     add_executable(${t} "${CMAKE_CURRENT_SOURCE_DIR}/tests/${t}.cpp")
     target_compile_definitions(${t} PRIVATE "FS_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")

@@ -436,6 +436,11 @@ std::string shaderKey(const ShaderParams& p) {
     std::snprintf(dbuf, sizeof dbuf, "|d:%x", p.debug.variantBits());
     key += dbuf;
   }
+  if (p.lightingTier != LightingTier::Classic) {
+    char lbuf[16];
+    std::snprintf(lbuf, sizeof lbuf, "|l:%u", static_cast<unsigned>(p.lightingTier));
+    key += lbuf;
+  }
   if (p.patch) key += "|p:" + p.patch->key;
   if (p.custom) {
     // (a ShaderMaterial: its own text is the key – two with the same text share a program)
@@ -495,6 +500,8 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
   }
 
   const bool lit = p.type == MaterialType::Lambert || p.type == MaterialType::Phong || (p.custom != nullptr);
+  const bool peLight = p.lightingTier != LightingTier::Classic && p.debug.mode == RenderDebugMode::Off &&
+                       (p.type == MaterialType::Lambert || p.type == MaterialType::Phong);
   const bool shadow = p.shadowMap && !p.debug.disableShadows && p.numDirLightShadows > 0 && lit;
   const bool effFog = p.fog && !p.debug.disableFog && p.debug.mode == RenderDebugMode::Off;
   const bool effTone = p.toneMapping && p.debug.mode == RenderDebugMode::Off;
@@ -579,6 +586,9 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
   pf += "uniform mat4 viewMatrix;\n"
         "uniform vec3 cameraPosition;\n"
         "uniform bool isOrthographic;\n";
+  if (peLight) {
+    pf += "uniform vec4 peLightingParams;\n";
+  }
   if (effTone) {
     pf += "#define TONE_MAPPING\n";
     pf += chunkSource("tonemapping_pars_fragment");
@@ -592,6 +602,114 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
 
   vs = shaderText::unrollLoops(replaceLightNums(shaderText::resolveIncludes(vs), p));
   fs = shaderText::unrollLoops(replaceLightNums(shaderText::resolveIncludes(fs), p));
+
+  if (peLight) {
+    // Progressive Engine 0.2.0 Level-1 shader lighting:
+    // 1. Soft shadow frustum edge fade (+ 9-tap rotated Vogel-disk PCF on Ultra).
+    if (shadow) {
+      const std::string stockShadow =
+          "vec2 radius = shadowRadius * texelSize;\n\n"
+          "\t\t\t\t// Use IGN to rotate sampling pattern per pixel\n"
+          "\t\t\t\tfloat phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;\n\n"
+          "\t\t\t\tshadow = (\n"
+          "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 5, phi ) * radius, shadowCoord.z ) ) +\n"
+          "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 1, 5, phi ) * radius, shadowCoord.z ) ) +\n"
+          "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 2, 5, phi ) * radius, shadowCoord.z ) ) +\n"
+          "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 3, 5, phi ) * radius, shadowCoord.z ) ) +\n"
+          "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 4, 5, phi ) * radius, shadowCoord.z ) )\n"
+          "\t\t\t\t) * 0.2;";
+      const size_t shPos = fs.find(stockShadow);
+      if (shPos != std::string::npos) {
+        std::string peShadow;
+        if (p.lightingTier == LightingTier::Ultra) {
+          peShadow =
+              "vec2 radius = shadowRadius * ( 1.0 + 0.22 * clamp( peLightingParams.z, 0.0, 1.5 ) ) * texelSize;\n"
+              "\t\t\t\tfloat phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;\n"
+              "\t\t\t\tshadow = (\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 9, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 1, 9, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 2, 9, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 3, 9, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 4, 9, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 5, 9, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 6, 9, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 7, 9, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 8, 9, phi ) * radius, shadowCoord.z ) )\n"
+              "\t\t\t\t) * ( 1.0 / 9.0 );\n"
+              "\t\t\t\tvec2 peEdge = min( shadowCoord.xy, 1.0 - shadowCoord.xy );\n"
+              "\t\t\t\tshadow = mix( 1.0, shadow, smoothstep( 0.0, 0.08, min( peEdge.x, peEdge.y ) ) );";
+        } else {
+          peShadow =
+              "vec2 radius = shadowRadius * ( 1.0 + 0.10 * clamp( peLightingParams.z, 0.0, 1.5 ) ) * texelSize;\n"
+              "\t\t\t\tfloat phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;\n"
+              "\t\t\t\tshadow = (\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 5, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 1, 5, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 2, 5, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 3, 5, phi ) * radius, shadowCoord.z ) ) +\n"
+              "\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 4, 5, phi ) * radius, shadowCoord.z ) )\n"
+              "\t\t\t\t) * 0.2;\n"
+              "\t\t\t\tvec2 peEdge = min( shadowCoord.xy, 1.0 - shadowCoord.xy );\n"
+              "\t\t\t\tshadow = mix( 1.0, shadow, smoothstep( 0.0, 0.08, min( peEdge.x, peEdge.y ) ) );";
+        }
+        fs.replace(shPos, stockShadow.size(), peShadow);
+      }
+    }
+
+    // 2. QuasiRay-inspired multi-bounce sun/ground/facade GI + Mie sky-dome ambient + dielectric Fresnel sky sheen.
+    const std::string indAnchor =
+        "RE_IndirectDiffuse( irradiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );";
+    const size_t indPos = fs.find(indAnchor);
+    if (indPos != std::string::npos && fs.find("material.diffuseColor") != std::string::npos &&
+        fs.find("BRDF_Lambert") != std::string::npos) {
+      const bool hasSkinPbr = fs.find("fsSkinRough") != std::string::npos;
+      std::string giBlock = "\n{\n"
+                            "\tvec3 peN = normalize( geometryNormal );\n"
+                            "\tvec3 peV = normalize( geometryViewDir );\n";
+      if (p.numHemiLights > 0) {
+        giBlock += "\tvec3 peUp = normalize( hemisphereLights[ 0 ].direction );\n"
+                   "\tvec3 peSky = hemisphereLights[ 0 ].skyColor;\n"
+                   "\tvec3 peGnd = hemisphereLights[ 0 ].groundColor;\n";
+      } else {
+        giBlock += "\tvec3 peUp = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );\n"
+                   "\tvec3 peSky = vec3( 0.22, 0.32, 0.48 );\n"
+                   "\tvec3 peGnd = vec3( 0.14, 0.13, 0.11 );\n";
+      }
+      if (p.numDirLights > 0) {
+        giBlock +=
+            "\tvec3 peSunDir = normalize( directionalLights[ 0 ].direction );\n"
+            "\tvec3 peSunCol = directionalLights[ 0 ].color;\n"
+            "\tfloat peSunElev = clamp( dot( peSunDir, peUp ), 0.0, 1.0 );\n"
+            "\tfloat peDown = clamp( -dot( peN, peUp ) * 0.55 + 0.45, 0.0, 1.0 );\n"
+            "\tvec3 peGndTint = mix( vec3( 0.46, 0.43, 0.37 ), peGnd * 2.1, 0.5 );\n"
+            "\tvec3 peGroundBounce = peSunCol * peGndTint * ( peSunElev * 0.17 * pow( peDown, 1.35 ) );\n"
+            "\tfloat peBack = clamp( dot( peN, -peSunDir ) * 0.65 + 0.35, 0.0, 1.0 );\n"
+            "\tfloat peVertWall = 1.0 - abs( dot( peN, peUp ) ) * 0.52;\n"
+            "\tvec3 peFacadeBounce = peSunCol * mix( peSky, vec3( 1.0, 0.94, 0.85 ), 0.55 ) * ( 0.06 * peSunElev * peBack * peVertWall );\n"
+            "\tfloat peSunSide = pow( clamp( dot( peN, peSunDir ) * 0.5 + 0.5, 0.0, 1.0 ), 2.2 );\n"
+            "\tfloat peUpness = clamp( dot( peN, peUp ) * 0.5 + 0.5, 0.0, 1.0 );\n"
+            "\tvec3 peSkyMie = peSunCol * ( 0.048 * peSunSide * ( 0.35 + 0.65 * peUpness ) ) + peSky * ( 0.065 * ( 1.0 - peSunSide ) * peUpness );\n"
+            "\treflectedLight.indirectDiffuse += ( peGroundBounce + peFacadeBounce + peSkyMie ) * peLightingParams.x * BRDF_Lambert( material.diffuseColor );\n";
+        if (!hasSkinPbr) {
+          giBlock +=
+              "\tfloat peNV = clamp( dot( peN, peV ), 0.0, 1.0 );\n"
+              "\tfloat peFres = pow( 1.0 - peNV, 4.5 );\n"
+              "\tvec3 peR = reflect( -peV, peN );\n"
+              "\tfloat peRUp = clamp( dot( peR, peUp ) * 0.5 + 0.5, 0.0, 1.0 );\n"
+              "\tvec3 peEnvR = mix( peGnd, peSky, smoothstep( 0.25, 0.75, peRUp ) );\n"
+              "\tfloat peRSun = pow( clamp( dot( peR, peSunDir ), 0.0, 1.0 ), 18.0 );\n"
+              "\tvec3 peSheen = ( peEnvR * 0.22 + peSunCol * ( peRSun * 0.095 * smoothstep( 0.0, 0.15, peSunElev ) ) ) * peFres * peLightingParams.y;\n"
+              "\treflectedLight.indirectDiffuse += min( peSheen, vec3( 0.42 ) );\n";
+        }
+      } else {
+        giBlock +=
+            "\tfloat peUpness = clamp( dot( peN, peUp ) * 0.5 + 0.5, 0.0, 1.0 );\n"
+            "\treflectedLight.indirectDiffuse += mix( peGnd, peSky, peUpness ) * ( 0.06 * peLightingParams.x ) * BRDF_Lambert( material.diffuseColor );\n";
+      }
+      giBlock += "}\n";
+      fs.insert(indPos + indAnchor.size(), giBlock);
+    }
+  }
 
   if (p.debug.anyActive()) {
     const RenderDebugMode dm = p.debug.mode;

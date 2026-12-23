@@ -191,6 +191,13 @@ class Renderer {
    * bit-for-bit identical to stock rendering.
    */
   RenderDebugFlags debug{};
+  /**
+   * Progressive Engine 0.2.0 real-time Global Illumination & lighting settings (Classic = off by default).
+   * When tier == LightingTier::Classic, generated GLSL, program keys, and rendering remain bit-for-bit identical to 0.1.x.
+   */
+  LightingConfig lighting{};
+  /** True while an engine post-processing pipeline redirects the primary screen pass into an offscreen HDR target. */
+  bool primaryPassTarget = false;
   // --- lane perf: end ---
 
   /** `renderer.capabilities.getMaxAnisotropy()` */

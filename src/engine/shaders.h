@@ -59,6 +59,31 @@
 
 namespace fs {
 
+/** Progressive Engine 0.2.0 real-time Global Illumination lighting tier (Classic = stock 0.1.x bit-identical). */
+enum class LightingTier : uint8_t {
+  Classic = 0,
+  High = 1,
+  Ultra = 2,
+};
+
+/** Progressive Engine 0.2.0 real-time GI, GTAO, screen-space contact shadows, and physical HDR bloom settings. */
+struct LightingConfig {
+  LightingTier tier = LightingTier::Classic;
+  /** Shader multi-bounce sun/sky/facade irradiance + screen-space GI color bleeding strength (0..2). */
+  float giStrength = 1.0f;
+  /** Screen-space Ground-Truth Ambient Occlusion (GTAO) strength (0..2). */
+  float aoStrength = 1.0f;
+  /** Screen-space sun contact shadow strength (0..1). */
+  float contactShadows = 1.0f;
+  /** Physical HDR highlight & headlight bloom strength (0..1). */
+  float bloomStrength = 0.26f;
+  /** Soft shadow penumbra & frustum edge fade multiplier (0..2). */
+  float shadowSoftness = 1.0f;
+
+  bool enabled() const { return tier != LightingTier::Classic; }
+  uint32_t variantBits() const { return static_cast<uint32_t>(tier) & 3u; }
+};
+
 /** Engine developer debug visualization modes (GLES3 / WebGL2 compatible; Off = normal rendering). */
 enum class RenderDebugMode : uint8_t {
   Off = 0,
@@ -162,6 +187,8 @@ struct ShaderParams {
   const Material* custom = nullptr;
   /** Debug visualization mode & shader override flags (all off by default). */
   RenderDebugFlags debug{};
+  /** Progressive Engine 0.2.0 real-time lighting tier (Classic = stock 0.1.x GLSL). */
+  LightingTier lightingTier = LightingTier::Classic;
 };
 
 /**
