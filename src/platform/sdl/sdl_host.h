@@ -25,6 +25,7 @@
 #include <memory>
 #include <string>
 
+#include "core/config.h"
 #include "platform/dom.h"
 #include "platform/native/netstream.h"
 #include "platform/plat.h"
@@ -33,7 +34,7 @@ namespace fs::sdl {
 
 struct Options {
   /** the window's name until the game says its own in the player's language (setTitle) */
-  std::string title = "DriveSim: Your Streets";
+  std::string title = std::string(PE_GAME_NAME) == "DriveSim" ? "DriveSim: Your Streets" : std::string(PE_GAME_NAME);
   /** the window's size (points) */
   int width = 1280, height = 720;
   /** wait for the screen's refresh before each picture */
@@ -59,6 +60,10 @@ bool frame();
 void touch(const std::string& type, double x, double y);
 /** The window's name (the game's, in the player's language). */
 void setTitle(const std::string& title);
+/** Current application title (from Options::title / setTitle, used for SDL hints and dialogs). */
+const std::string& appTitle();
+/** Native in-window modal confirmation dialog (fallback when SDL_ShowMessageBox is unavailable, e.g. Android NativeActivity). */
+bool showConfirmDialog(const std::string& text);
 /** how many requestAnimationFrame callbacks ran so far, and in how many turns of frame() some ran */
 long callbacksRun();
 long picturesShown();

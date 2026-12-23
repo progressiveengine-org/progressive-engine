@@ -803,6 +803,21 @@ int main(int argc, char** argv) {
     const ImageData upscaled = ug.getImageData(32, 32, 1, 1);
     assert(upscaled.data.size() == 4 && upscaled.data[0] == 0x12 && upscaled.data[1] == 0xaa && upscaled.data[2] == 0x34 && upscaled.data[3] == 0xff);
 
+    // 3.0.9/PE: plat::native::bytesDownloaded accumulates on successful network fetches.
+    const double dlBefore = downloaded();
+    plat::native::useNetwork(true);
+    plat::native::setNetwork([](const plat::Request&) {
+      plat::Response r;
+      r.status = 200;
+      r.body.assign(1024, 0x42);
+      return r;
+    });
+    const plat::Response dlRes = plat::native::wait(plat::fetch("https://example.invalid/chunk.bin"));
+    assert(dlRes.ok() && dlRes.body.size() == 1024);
+    assert(downloaded() >= dlBefore + 1024.0);
+    plat::native::setNetwork(nullptr);
+    plat::native::useNetwork(false);
+
     ui.replaceChildren();
   }
   std::printf("pageview_test: ok\n");

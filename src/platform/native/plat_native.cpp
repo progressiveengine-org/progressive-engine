@@ -379,6 +379,7 @@ Task<Response> fetch(Request request) {
         Resolver<Response> r2 = r;
         auto progress = request.progress;
         askNetwork(std::move(there), [r2, progress](Response got) mutable {
+          if (got.ok() && !got.body.empty()) native::bytesDownloaded += static_cast<double>(got.body.size());
           if (progress && got.ok()) progress(static_cast<double>(got.body.size()), static_cast<double>(got.body.size()));
           r2.resolve(std::move(got));
         });
@@ -397,6 +398,7 @@ Task<Response> fetch(Request request) {
   } else if (!best && h.network && (request.url.compare(0, 8, "https://") == 0 || request.url.compare(0, 7, "http://") == 0)) {
     auto progress = request.progress;
     askNetwork(std::move(request), [r, progress](Response got) mutable {
+      if (got.ok() && !got.body.empty()) native::bytesDownloaded += static_cast<double>(got.body.size());
       if (progress && got.ok()) progress(static_cast<double>(got.body.size()), static_cast<double>(got.body.size()));
       r.resolve(std::move(got));
     });

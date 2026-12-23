@@ -19,6 +19,7 @@
 #include <random>
 #include <thread>
 
+#include "core/config.h"
 #include "platform/native/native.h"
 #include "platform/native/netstream.h"
 #include "platform/websocket.h"
@@ -468,7 +469,7 @@ void run(std::shared_ptr<WebSocketNative> ws, std::string url) {
   const std::string hostHeader = (u.host.find(':') != std::string::npos ? "[" + u.host + "]" : u.host) + (defaultPort ? "" : ":" + u.port);
   const std::string req = "GET " + u.path + " HTTP/1.1\r\nHost: " + hostHeader +
                           "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " + key +
-                          "\r\nSec-WebSocket-Version: 13\r\nUser-Agent: DriveSim\r\n\r\n";
+                          "\r\nSec-WebSocket-Version: 13\r\nUser-Agent: " + std::string(PE_GAME_NAME) + "\r\n\r\n";
   if (!c.writeAll(req.data(), req.size())) {
     closed(ws, 1006, "", true);
     return;

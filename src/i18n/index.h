@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "core/js.h"
+#include "core/config.h"
 #include "core/task.h"
 #include "i18n/types.h"
 
@@ -116,9 +117,9 @@ class TrParams {
 std::string tr(std::string_view key, std::string_view lang, const TrParams& params = {});
 
 /** The game's name, the same in every language. */
-inline const char* const GAME_NAME = "DriveSim";
+inline const char* const GAME_NAME = PE_GAME_NAME;
 /** The game's site. */
-inline const char* const GAME_SITE = "https://drivesim.org";
+inline const char* const GAME_SITE = PE_GAME_SITE;
 /** The game's full name in a language: "DriveSim: " and what follows it there (name.sub – "Your Streets", "Deine Straßen" …). */
 std::string gameName(std::string_view lang);
 /** The same for a heading: the part after the colon in a <span> (the pages colour it). */

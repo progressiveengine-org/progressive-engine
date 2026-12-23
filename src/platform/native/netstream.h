@@ -19,6 +19,8 @@
 #include <memory>
 #include <string>
 
+#include "core/config.h"
+
 #include "platform/plat.h"
 
 namespace fs::plat::native {
@@ -59,6 +61,6 @@ Response winhttpFetch(const Request& request);
  * (pump()) for at most about two minutes: call it before the game starts.  The network must be on
  * (useNetwork).
  */
-bool networkCheck(const std::string& server = "https://drivesim.org");
+bool networkCheck(const std::string& server = PE_GAME_SITE);
 
 }  // namespace fs::plat::native

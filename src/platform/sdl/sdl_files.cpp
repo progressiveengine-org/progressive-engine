@@ -30,6 +30,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "core/config.h"
 #include "core/task.h"
 #include "platform/native/native.h"
 #include "platform/plat.h"
@@ -160,7 +161,8 @@ std::string intoDownloads(const plat::native::SavedFile& f) {
   const jmethodID put = env->GetMethodID(cvClass, "put", "(Ljava/lang/String;Ljava/lang/String;)V");
   env->CallVoidMethod(values, put, env->NewStringUTF("_display_name"), env->NewStringUTF(plainName(f.name).c_str()));
   env->CallVoidMethod(values, put, env->NewStringUTF("mime_type"), env->NewStringUTF(f.mime.empty() ? "application/octet-stream" : f.mime.c_str()));
-  env->CallVoidMethod(values, put, env->NewStringUTF("relative_path"), env->NewStringUTF("Download/DriveSim"));
+  const std::string dlSubdir = std::string("Download/") + PE_GAME_NAME;
+  env->CallVoidMethod(values, put, env->NewStringUTF("relative_path"), env->NewStringUTF(dlSubdir.c_str()));
   if (thrown(env, "ContentValues")) return "";
   jclass downloads = env->FindClass("android/provider/MediaStore$Downloads");
   if (thrown(env, "MediaStore.Downloads") || !downloads) return "";
@@ -327,28 +329,28 @@ void installFiles() {
     SDL_OpenURL(url.c_str());
 #endif
   };
-#if !defined(SDL_PLATFORM_ANDROID)
   plat::native::confirmHook = [](const std::string& text) -> bool {
     static const SDL_MessageBoxButtonData buttons[] = {
         {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Cancel"},
         {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "OK"},
     };
+    const std::string title = sdl::appTitle().empty() ? std::string(PE_GAME_NAME) : sdl::appTitle();
     SDL_MessageBoxData data{};
     data.flags = SDL_MESSAGEBOX_WARNING;
-    data.title = "DriveSim: Your Streets";
+    data.title = title.c_str();
     data.message = text.c_str();
     data.numbuttons = 2;
     data.buttons = buttons;
     int pressed = 1;
-    if (!SDL_ShowMessageBox(&data, &pressed)) return plat::native::confirmAnswer;
-    return pressed == 1;
+    if (SDL_ShowMessageBox(&data, &pressed)) return pressed == 1;
+    // Fallback when SDL_ShowMessageBox is unsupported (e.g. Android NativeActivity fork or headless desktop portal).
+    return sdl::showConfirmDialog(text);
   };
-#endif
   plat::native::saveHook = [](const plat::native::SavedFile& f) {
 #if defined(SDL_PLATFORM_ANDROID)
     const std::string at = intoDownloads(f);
     if (!at.empty()) {
-      std::printf("fahrsim-sdl: saved %s (Downloads/DriveSim: %s)\n", f.name.c_str(), at.c_str());
+      std::printf("fahrsim-sdl: saved %s (Downloads/%s: %s)\n", f.name.c_str(), PE_GAME_NAME, at.c_str());
       return true;
     }
 #endif

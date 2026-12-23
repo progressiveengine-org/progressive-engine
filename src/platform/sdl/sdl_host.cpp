@@ -65,6 +65,10 @@ struct Host {
   bool relativeMouse = false;
   /** the app is in the background (Android): no pictures until it comes back */
   bool background = false;
+  /** application title used for SDL hints and confirmation dialogs */
+  std::string appTitle = std::string(PE_GAME_NAME) == "DriveSim" ? "DriveSim: Your Streets" : std::string(PE_GAME_NAME);
+  /** guards against nested modal confirm loops */
+  bool inConfirm = false;
 };
 
 Host& host() {
@@ -698,7 +702,8 @@ bool open(const Options& options, std::string* why) {
   if (h.window) return true;
   // (OpenGL ES through EGL wherever SDL can: the same driver path as the off-screen host and as Android)
   SDL_SetHint(SDL_HINT_VIDEO_FORCE_EGL, "1");
-  SDL_SetHint(SDL_HINT_APP_NAME, "DriveSim: Your Streets");
+  h.appTitle = options.title.empty() ? std::string(PE_GAME_NAME) : options.title;
+  SDL_SetHint(SDL_HINT_APP_NAME, h.appTitle.c_str());
 #if defined(SDL_PLATFORM_ANDROID)
   // (the phone's back button: trap it so it comes as SDL_SCANCODE_AC_BACK, which the input layer
   //  maps to BrowserBack/GoBack and the game handles as "back" – plat::backGuard then guards it)
@@ -856,7 +861,169 @@ std::string videoDriver() {
 }
 
 void setTitle(const std::string& title) {
-  if (Host& h = host(); h.window) SDL_SetWindowTitle(h.window, title.c_str());
+  Host& h = host();
+  if (!title.empty()) h.appTitle = title;
+  if (h.window) SDL_SetWindowTitle(h.window, title.c_str());
+}
+
+const std::string& appTitle() { return host().appTitle; }
+
+bool showConfirmDialog(const std::string& text) {
+  Host& h = host();
+  if (!h.window || h.inConfirm || !sdlOverlayPointerHook) return plat::native::confirmAnswer;
+  h.inConfirm = true;
+  const bool wasRelative = h.relativeMouse;
+  if (wasRelative) SDL_SetWindowRelativeMouseMode(h.window, false);
+
+  bool done = false;
+  bool answer = false;
+  dom::El backdrop = dom::el("div", "pe-confirm-backdrop");
+  backdrop.style("position", "fixed");
+  backdrop.style("inset", "0");
+  backdrop.style("z-index", "2147483000");
+  backdrop.style("background", "rgba(6, 12, 20, 0.74)");
+  backdrop.style("display", "flex");
+  backdrop.style("align-items", "center");
+  backdrop.style("justify-content", "center");
+  backdrop.style("padding", "20px");
+  backdrop.style("pointer-events", "auto");
+
+  dom::El card = dom::el("div", "pe-confirm-card");
+  card.style("background", "#141e2b");
+  card.style("color", "#f2f6fb");
+  card.style("border", "1px solid rgba(255, 255, 255, 0.18)");
+  card.style("border-radius", "14px");
+  card.style("padding", "18px 20px");
+  card.style("max-width", "440px");
+  card.style("width", "100%");
+  card.style("display", "flex");
+  card.style("flex-direction", "column");
+  card.style("gap", "14px");
+  card.style("font-family", "sans-serif");
+
+  dom::El titleEl = dom::el("div", "pe-confirm-title", h.appTitle.empty() ? std::string(PE_GAME_NAME) : h.appTitle);
+  titleEl.style("font-weight", "700");
+  titleEl.style("font-size", "17px");
+  titleEl.style("color", "#ffffff");
+
+  dom::El msgEl = dom::el("div", "pe-confirm-msg", text);
+  msgEl.style("font-size", "14px");
+  msgEl.style("line-height", "1.45");
+  msgEl.style("color", "#d6e2f0");
+  msgEl.style("white-space", "pre-wrap");
+
+  dom::El row = dom::el("div", "pe-confirm-actions");
+  row.style("display", "flex");
+  row.style("justify-content", "flex-end");
+  row.style("gap", "10px");
+  row.style("margin-top", "4px");
+
+  dom::El cancelBtn = dom::el("button", "pe-confirm-cancel", "Cancel");
+  cancelBtn.type("button");
+  cancelBtn.style("min-width", "96px");
+  cancelBtn.style("min-height", "44px");
+  cancelBtn.style("padding", "10px 16px");
+  cancelBtn.style("border-radius", "10px");
+  cancelBtn.style("border", "1px solid rgba(255, 255, 255, 0.22)");
+  cancelBtn.style("background", "#223042");
+  cancelBtn.style("color", "#f2f6fb");
+  cancelBtn.style("font-size", "14px");
+  cancelBtn.style("font-weight", "600");
+  cancelBtn.onclick([&] {
+    answer = false;
+    done = true;
+  });
+
+  dom::El okBtn = dom::el("button", "pe-confirm-ok", "OK");
+  okBtn.type("button");
+  okBtn.style("min-width", "96px");
+  okBtn.style("min-height", "44px");
+  okBtn.style("padding", "10px 16px");
+  okBtn.style("border-radius", "10px");
+  okBtn.style("border", "none");
+  okBtn.style("background", "#2c7be5");
+  okBtn.style("color", "#ffffff");
+  okBtn.style("font-size", "14px");
+  okBtn.style("font-weight", "700");
+  okBtn.onclick([&] {
+    answer = true;
+    done = true;
+  });
+
+  row.append(cancelBtn, okBtn);
+  card.append(titleEl, msgEl, row);
+  backdrop.append(card);
+  dom::body().append(backdrop);
+
+  auto handleModalEvent = [&](const SDL_Event& ev) {
+    switch (ev.type) {
+      case SDL_EVENT_QUIT:
+      case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+        h.quit = true;
+        answer = false;
+        done = true;
+        break;
+      case SDL_EVENT_WINDOW_RESIZED:
+      case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+      case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
+      case SDL_EVENT_DISPLAY_ORIENTATION:
+        sized(true);
+        break;
+      case SDL_EVENT_KEY_DOWN:
+        if (ev.key.scancode == SDL_SCANCODE_ESCAPE || ev.key.scancode == SDL_SCANCODE_AC_BACK) {
+          answer = false;
+          done = true;
+        } else if (ev.key.scancode == SDL_SCANCODE_RETURN || ev.key.scancode == SDL_SCANCODE_KP_ENTER) {
+          answer = true;
+          done = true;
+        }
+        break;
+      case SDL_EVENT_MOUSE_BUTTON_DOWN:
+      case SDL_EVENT_MOUSE_BUTTON_UP:
+        if (ev.button.which != SDL_TOUCH_MOUSEID) {
+          const int b = buttonOf(ev.button.button);
+          if (b == 0) {
+            toOverlay(ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? "down" : "up", -1, ev.button.x / h.cssScale, ev.button.y / h.cssScale, b);
+          }
+        }
+        break;
+      case SDL_EVENT_MOUSE_MOTION:
+        if (ev.motion.which != SDL_TOUCH_MOUSEID) {
+          toOverlay("move", -1, ev.motion.x / h.cssScale, ev.motion.y / h.cssScale, 0);
+        }
+        break;
+      case SDL_EVENT_FINGER_DOWN:
+      case SDL_EVENT_FINGER_MOTION:
+      case SDL_EVENT_FINGER_UP:
+      case SDL_EVENT_FINGER_CANCELED: {
+        const char* otype = ev.type == SDL_EVENT_FINGER_DOWN     ? "down"
+                            : ev.type == SDL_EVENT_FINGER_MOTION ? "move"
+                            : ev.type == SDL_EVENT_FINGER_UP     ? "up"
+                                                                 : "cancel";
+        const double fx = ev.tfinger.x * plat::innerWidth();
+        const double fy = ev.tfinger.y * plat::innerHeight();
+        toOverlay(otype, static_cast<int64_t>(ev.tfinger.fingerID), fx, fy, 0);
+        break;
+      }
+      default:
+        break;
+    }
+  };
+
+  while (!done && !h.quit) {
+    present();
+    SDL_Event ev;
+    if (SDL_WaitEventTimeout(&ev, 33)) {
+      handleModalEvent(ev);
+      while (!done && !h.quit && SDL_PollEvent(&ev)) handleModalEvent(ev);
+    }
+  }
+
+  backdrop.remove();
+  if (wasRelative && !h.quit) SDL_SetWindowRelativeMouseMode(h.window, true);
+  h.inConfirm = false;
+  if (!h.quit) present();
+  return answer;
 }
 
 void close() {

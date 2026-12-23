@@ -223,6 +223,10 @@ namespace fs {
 double downloaded() { return fsx_downloaded(); }
 }  // namespace fs
 
+// Weak default so standalone Progressive Engine WASM builds link without a host-defined fsx_back().
+// Host games (e.g. DriveSim's src/app/main_web.cpp) override this with a strong extern "C" definition.
+extern "C" __attribute__((weak)) EMSCRIPTEN_KEEPALIVE int fsx_back() { return 0; }
+
 extern "C" EMSCRIPTEN_KEEPALIVE void fsx_frame(int id, double now) {
   auto it = fs::plat::frames().find(id);
   if (it == fs::plat::frames().end()) return;

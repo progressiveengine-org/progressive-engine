@@ -32,6 +32,7 @@
 #include <vector>
 
 #include "platform/native/native.h"
+#include "core/config.h"
 #include "platform/native/netstream.h"
 #include "platform/websocket.h"
 
@@ -76,9 +77,10 @@ struct Handle {
 /** the program's one WinHTTP session (thread-safe; the system's proxy settings) */
 HINTERNET session() {
   static HINTERNET s = [] {
-    HINTERNET h = WinHttpOpen(L"DriveSim", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    const std::wstring agent = widen(PE_GAME_NAME);
+    HINTERNET h = WinHttpOpen(agent.c_str(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     // (before Windows 8.1: the proxy of the registry's settings)
-    if (!h) h = WinHttpOpen(L"DriveSim", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    if (!h) h = WinHttpOpen(agent.c_str(), WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (h) WinHttpSetTimeouts(h, 20000, 20000, 30000, 120000);
     return h;
   }();
