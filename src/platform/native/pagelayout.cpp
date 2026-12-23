@@ -1268,8 +1268,12 @@ double layoutInline(Box& b, double width) {
   double x = 0;
   const bool nowrapAll = bs.whiteSpace == WhiteSpace::NoWrap || bs.whiteSpace == WhiteSpace::Pre;
   auto spaceW = [&](const Item& it) { return it.st ? measure(*it.st, " ") : 0.0; };
-  for (size_t i = 0; i < items.size(); i++) {
-    Item& it = items[i];
+  // Snapshot original count: breakAnywhere appends split pieces to `items` and must never re-process them
+  // (nor keep a reference into `items` across `push_back` reallocation).
+  const size_t nOrig = items.size();
+  for (size_t i = 0; i < nOrig; i++) {
+    const Item orig = items[i];
+    const Item& it = orig;
     if (it.k == Item::Break) {
       lines.back().push_back(i);
       lines.emplace_back();
@@ -1304,23 +1308,32 @@ double layoutInline(Box& b, double width) {
       std::string rest = it.text;
       bool first = true;
       while (!rest.empty()) {
+        // If current line already has content and not even one codepoint fits, move to a fresh line first.
+        if (x > 0) {
+          size_t cpEnd = 1;
+          while (cpEnd < rest.size() && (static_cast<unsigned char>(rest[cpEnd]) & 0xc0) == 0x80) cpEnd++;
+          if (measure(*orig.st, rest.substr(0, cpEnd)) > width - x) {
+            lines.emplace_back();
+            x = 0;
+          }
+        }
         // as many letters as fit
         size_t cut = 0, best = 0;
         while (cut < rest.size()) {
           size_t next = cut + 1;
           while (next < rest.size() && (static_cast<unsigned char>(rest[next]) & 0xc0) == 0x80) next++;
-          if (measure(*it.st, rest.substr(0, next)) > width - x && best > 0) break;
+          if (measure(*orig.st, rest.substr(0, next)) > width - x && best > 0) break;
           best = next;
           cut = next;
         }
         if (best == 0) best = rest.size();
-        Item piece = it;
+        Item piece = orig;
         piece.text = rest.substr(0, best);
-        piece.w = measure(*it.st, piece.text);
-        piece.spaceBefore = first && it.spaceBefore;
-        items.push_back(piece);
+        piece.w = measure(*orig.st, piece.text);
+        piece.spaceBefore = first && orig.spaceBefore;
+        items.push_back(std::move(piece));
         lines.back().push_back(items.size() - 1);
-        x += piece.w;
+        x += items.back().w;
         rest = rest.substr(best);
         if (!rest.empty()) {
           lines.emplace_back();

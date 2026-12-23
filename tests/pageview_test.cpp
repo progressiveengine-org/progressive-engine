@@ -696,6 +696,26 @@ int main(int argc, char** argv) {
     pageview::layoutNow(400, 300);
     const dom::Rect rf = full.getBoundingClientRect();
     assert(near(rf.left, 0.0) && near(rf.top, 0.0) && near(rf.width, 400.0) && near(rf.height, 300.0));
+
+    // 3.0.7: overflow-wrap: anywhere inside a 0-width / narrow flex item (e.g. portrait editor bar) must not loop or OOM
+    ui.replaceChildren();
+    pageview::useSheets({R"(
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      #ui { position: fixed; inset: 0; }
+      .bar { display: flex; flex-wrap: wrap; width: 396px; gap: 4px; padding: 6px; }
+      .btn { flex: 0 0 auto; width: 92px; height: 40px; }
+      .cnt { flex: 1 1 0; white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.15; max-height: 45px; }
+      .zero { width: 0px; overflow-wrap: anywhere; font-size: 14px; }
+    )"});
+    const El bar = el("div", "bar");
+    bar.append(el("button", "btn", "Leave"), el("button", "btn", "Undo"), el("button", "btn", "Redo"),
+               el("span", "cnt", "World editor"), el("button", "btn", "Done"));
+    const El z = el("div", "zero", "Änderungen: 3");
+    ui.append(bar, z);
+    plat::native::setViewport(412, 915, 1);
+    pageview::layoutNow(412, 915);
+    assert(bar.getBoundingClientRect().height > 0.0 && z.getBoundingClientRect().height > 0.0);
     ui.replaceChildren();
   }
   std::printf("pageview_test: ok\n");
