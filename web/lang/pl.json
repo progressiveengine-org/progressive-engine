@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Dynamiczne tablice LED 3D tramwajów: modele DUEWAG NGT6C i N8C wyświetlają teraz prawdziwy numer linii i kierunek zamiast wbudowanych numerów 8 lub 7.",
 "news.3_0_9.imu":"Akcelerometr i orientacja 3D na żywo: próbkowanie IMU Android NDK działa ciągle, uruchamia się od razu po otwarciu zakładki GPS Nav lub trasy testowej i aktualizuje wartości w miejscu.",
 "news.3_0_9.perf":"Duży wzrost wydajności: puste zapisy DOM i dotknięcia mapy nie przebudowują już całego układu CSS, a parsowanie JSON NVV przeniesiono do wątku roboczego.",
-"news.3_0_9.map":"Płynna mapa i satelita: buforowany zrzut mapy zapewnia płynne przesuwanie i zoomowanie przed pełnym odrysowaniem, eliminuje zbędne nadrysowywanie kafelków i przyspiesza canvas 2D."
+"news.3_0_9.map":"Płynna mapa i satelita: buforowany zrzut mapy zapewnia płynne przesuwanie i zoomowanie przed pełnym odrysowaniem, eliminuje zbędne nadrysowywanie kafelków i przyspiesza canvas 2D.",
+"peLighting":"Oświetlenie GI Progressive Engine 0.2.0",
+"peLightingNote":"Opcjonalne dla ustawień Wysokie, Ultra i Bez litości (oraz Własne z cieniami). Dodaje wielokrotne odbicia GI, miękkie granice cieni, GTAO i SSGI, cienie kontaktowe, bloom HDR i FXAA na Ultra.",
+"news.3_1_0.intro":"Globalne oświetlenie (GI) w czasie rzeczywistym z Progressive Engine 0.2.0 — opcjonalne dla profili Wysokie, Ultra i Bez litości.",
+"news.3_1_0.lighting":"Oświetlenie GI PE 0.2.0 w czasie rzeczywistym: wielokrotne odbicia słońca, podłoża i fasad, miękkie zanikanie krawędzi cieni (9-tap Vogel PCF na Ultra), GTAO i odbicia barw SSGI, cienie kontaktowe oraz fizyczny bloom HDR z ACES Filmic.",
+"news.3_1_0.engine":"Oparte na Progressive Engine v0.2.0: integruje bazę WebGPU QuasiRay++ GI / symulacji płynów 3D (opcjonalne PE_WEBGPU), dźwięk przestrzenny 3D, binarne WebSockety i potok HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Opcjonalny przełącznik: domyślnie włączone na Wysokich i Ultra / Bez litości, z możliwością wyłączenia w ustawieniach grafiki; wyłączone na Średnich i niższych dla płynności."
 }

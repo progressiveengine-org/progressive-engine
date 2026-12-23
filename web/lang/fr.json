@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Girouettes LED 3D dynamiques : les modèles DUEWAG NGT6C et N8C affichent désormais la vraie ligne et destination au lieu des numéros figés 8 ou 7 sur l'avant, l'arrière et les côtés.",
 "news.3_0_9.imu":"Accéléromètre et attitude 3D en direct : l'IMU Android NDK se met à jour en continu, démarre dès l'ouverture de l'onglet GPS Nav ou d'un trajet test et actualise les valeurs sur place.",
 "news.3_0_9.perf":"Performances nettement améliorées : les écritures DOM identiques et les gestes carte ne recalculent plus toute la mise en page CSS, le JSON NVV en direct est analysé hors thread principal.",
-"news.3_0_9.map":"Navigation carte et satellite fluide : un instantané en cache permet un déplacement et un pincement fluides avant le rendu net, supprime le surdessin des tuiles et accélère fortement le canvas 2D."
+"news.3_0_9.map":"Navigation carte et satellite fluide : un instantané en cache permet un déplacement et un pincement fluides avant le rendu net, supprime le surdessin des tuiles et accélère fortement le canvas 2D.",
+"peLighting":"Éclairage GI Progressive Engine 0.2.0",
+"peLightingNote":"Optionnel en Élevé, Ultra et Sans pitié (et Personnalisé avec ombres). Ajoute l’IG multi-rebonds, un fondu doux des ombres, GTAO et SSGI, les ombres de contact, le bloom HDR et le FXAA en Ultra.",
+"news.3_1_0.intro":"Éclairage global (GI) temps réel de Progressive Engine 0.2.0 — optionnel pour les préréglages Élevé, Ultra et Sans pitié.",
+"news.3_1_0.lighting":"Éclairage GI PE 0.2.0 temps réel : rebonds multiples soleil/sol/façades, fondu doux aux bords des ombres (PCF Vogel 9 points en Ultra), GTAO et diffusion de couleurs SSGI, ombres de contact et bloom HDR ACES Filmic.",
+"news.3_1_0.engine":"Propulsé par Progressive Engine v0.2.0 : intègre la base WebGPU QuasiRay++ GI / fluides 3D (PE_WEBGPU optionnel), l’audio spatial 3D, les WebSockets binaires et le pipeline HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Contrôle optionnel par préréglage : actif par défaut en Élevé et Ultra / Sans pitié, désactivable dans les paramètres graphiques, et inactif en Moyen ou inférieur pour préserver les performances."
 }

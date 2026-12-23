@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Dynamické 3D LED tabule tramvají: modely DUEWAG NGT6C a N8C nyní zobrazují skutečné číslo linky a cíl místo napevno zapečených čísel 8 nebo 7.",
 "news.3_0_9.imu":"Živý akcelerometr a 3D náklon: IMU přes Android NDK se aktualizuje nepřetržitě, spouští se ihned po otevření karty GPS Nav nebo testovací trasy a mění hodnoty na místě.",
 "news.3_0_9.perf":"Výrazné zrychlení rozhraní a pozadí: beze změny se již nepřepočítává celé CSS rozvržení stránky a zpracování živého NVV JSON běží na pracovním vlákně.",
-"news.3_0_9.map":"Hladká mapa a satelit: mezipaměť snímku mapy umožňuje plynulý posun i pinch-zoom před ostrým překreslením, omezuje překreslování dlaždic a výrazně urychluje 2D canvas."
+"news.3_0_9.map":"Hladká mapa a satelit: mezipaměť snímku mapy umožňuje plynulý posun i pinch-zoom před ostrým překreslením, omezuje překreslování dlaždic a výrazně urychluje 2D canvas.",
+"peLighting":"Osvětlení GI Progressive Engine 0.2.0",
+"peLightingNote":"Volitelné pro Vysoké, Ultra a Bez slitování (a Vlastní se stíny). Přidává víceodrazové GI, jemný okraj stínů, GTAO a SSGI, kontaktní stíny, HDR bloom a FXAA na Ultra.",
+"news.3_1_0.intro":"Globální osvětlení (GI) v reálném čase z Progressive Engine 0.2.0 — volitelné pro předvolby Vysoké, Ultra a Bez slitování.",
+"news.3_1_0.lighting":"Osvětlení PE 0.2.0 GI v reálném čase: víceodrazové sluneční a fasádní světlo, plynulé mizení okrajů stínů (9-tap Vogel PCF na Ultra), GTAO a barevné odrazy SSGI, kontaktní stíny a fyzikální HDR bloom s ACES Filmic.",
+"news.3_1_0.engine":"Poháněno Progressive Engine v0.2.0: sjednocuje základ WebGPU QuasiRay++ GI / 3D tekutin (volitelné PE_WEBGPU), 3D prostorový zvuk, binární WebSockety a OpenGL ES 3 / WebGL 2 HDR pipeline.",
+"news.3_1_0.settings":"Volitelné přepínání: výchozí zapnutí na Vysoké a Ultra / Bez slitování s možností vypnutí v nastavení grafiky; na Střední a nižší vypnuto pro maximální plynulost."
 }

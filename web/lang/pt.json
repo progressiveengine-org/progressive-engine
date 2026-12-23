@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Letreiros LED 3D dinâmicos nos bondes: os modelos DUEWAG NGT6C e N8C agora exibem o número de linha e destino reais em vez de números fixos como 8 ou 7.",
 "news.3_0_9.imu":"Acelerômetro e atitude 3D ao vivo: a IMU Android NDK atualiza continuamente, inicia automaticamente ao abrir a aba GPS Nav ou Rota de teste e atualiza as células no local.",
 "news.3_0_9.perf":"Grande ganho de desempenho: gravações DOM sem alteração e toques no mapa não refazem todo o layout CSS, e o JSON ao vivo da NVV é processado fora da thread principal.",
-"news.3_0_9.map":"Mapa e satélite fluidos: snapshots em cache garantem arrasto e zoom por pinça suaves antes da renderização nítida, eliminando redesenho redundante de tiles e acelerando o canvas 2D."
+"news.3_0_9.map":"Mapa e satélite fluidos: snapshots em cache garantem arrasto e zoom por pinça suaves antes da renderização nítida, eliminando redesenho redundante de tiles e acelerando o canvas 2D.",
+"peLighting":"Iluminação GI Progressive Engine 0.2.0",
+"peLightingNote":"Opcional em Alto, Ultra e Sem piedade (e Personalizado com sombras). Adiciona GI multirrebote, bordas de sombra suaves, GTAO e SSGI, sombras de contato, bloom HDR e FXAA no Ultra.",
+"news.3_1_0.intro":"Iluminação global (GI) em tempo real do Progressive Engine 0.2.0 — opcional nos perfis Alto, Ultra e Sem piedade.",
+"news.3_1_0.lighting":"Iluminação GI PE 0.2.0 em tempo real: rebotes de sol, solo e fachadas, bordas suaves nas sombras (PCF Vogel de 9 amostras no Ultra), GTAO e rebote de cor SSGI, sombras de contato e bloom HDR com ACES Filmic.",
+"news.3_1_0.engine":"Baseado no Progressive Engine v0.2.0: integra a base WebGPU QuasiRay++ GI / fluidos 3D (PE_WEBGPU opcional), áudio espacial 3D, WebSockets binários e pipeline HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Controle opcional por perfil: ativado por padrão em Alto e Ultra / Sem piedade, alternável nas configurações gráficas e desativado em Médio ou inferior para máxima velocidade."
 }

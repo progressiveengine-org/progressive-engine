@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Dinamički 3D LED zasloni tramvaja: modeli DUEWAG NGT6C i N8C sada prikazuju stvarni broj linije i odredište umjesto fiksnih brojeva 8 ili 7.",
 "news.3_0_9.imu":"Akcelerometar i 3D orijentacija uživo: Android NDK IMU osvježava se kontinuirano, pokreće čim otvorite karticu GPS Nav ili probnu rutu i ažurira polja na mjestu.",
 "news.3_0_9.perf":"Veliko ubrzanje sučelja i pozadine: nepromijenjeni DOM upisi i dodiri karte više ne pokreću potpuni CSS raspored, a NVV JSON se obrađuje u pozadinskoj niti.",
-"news.3_0_9.map":"Glatka karta i satelit: predmemorirani snimak karte omogućuje glatko pomicanje i zumiranje prije oštrog iscrtavanja, uklanja suvišno precrtavanje pločica i ubrzava 2D platno."
+"news.3_0_9.map":"Glatka karta i satelit: predmemorirani snimak karte omogućuje glatko pomicanje i zumiranje prije oštrog iscrtavanja, uklanja suvišno precrtavanje pločica i ubrzava 2D platno.",
+"peLighting":"Progressive Engine 0.2.0 GI osvjetljenje",
+"peLightingNote":"Opcionalno za Visoko, Ultra i Bez milosti (te Prilagođeno sa sjenama). Dodaje višestruki GI odsjaj, mekane rubove sjena, GTAO i SSGI, kontaktne sjene, HDR bloom i FXAA na Ultra.",
+"news.3_1_0.intro":"Globalno osvjetljenje (GI) u stvarnom vremenu iz Progressive Engine 0.2.0 — opcionalno za profile Visoko, Ultra i Bez milosti.",
+"news.3_1_0.lighting":"PE 0.2.0 GI u stvarnom vremenu: višestruki odsjaj sunca, tla i fasada, blago stapanje rubova sjena (9-tap Vogel PCF na Ultra), GTAO i SSGI prijenos boja, kontaktne sjene i fizički HDR bloom uz ACES Filmic.",
+"news.3_1_0.engine":"Pokreće Progressive Engine v0.2.0: objedinjuje WebGPU QuasiRay++ GI / 3D fluide (opcionalni PE_WEBGPU), 3D prostorni zvuk, binarne WebSockete i OpenGL ES 3 / WebGL 2 HDR cjevovod.",
+"news.3_1_0.settings":"Opcionalna kontrola po profilu: uključeno zadano na Visoko i Ultra / Bez milosti uz mogućnost isključivanja u grafičkim postavkama; isključeno na Srednje i niže radi brzine."
 }

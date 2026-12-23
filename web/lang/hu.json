@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Dinamikus 3D villamos LED-táblák: a DUEWAG NGT6C és N8C modellek mostantól a valódi járatszámot és célállomást jelenítik meg a fix 8 vagy 7 helyett.",
 "news.3_0_9.imu":"Élő gyorsulásmérő és 3D dőlés: az Android NDK IMU folyamatosan frissül, automatikusan elindul a GPS Nav fül vagy tesztútvonal megnyitásakor, és helyben frissíti az értékeket.",
 "news.3_0_9.perf":"Jelentős teljesítményjavulás: a változatlan DOM-írások és térképérintések már nem építik újra a teljes CSS elrendezést, az élő NVV JSON pedig háttérszálon fut.",
-"news.3_0_9.map":"Folyamatos térkép- és műholdkezelés: a gyorsítótárazott térképkép sima mozgatást és nagyítást ad a teljes élesítés előtt, elkerüli a felesleges csempe-újrarajzolást és gyorsítja a 2D vásznat."
+"news.3_0_9.map":"Folyamatos térkép- és műholdkezelés: a gyorsítótárazott térképkép sima mozgatást és nagyítást ad a teljes élesítés előtt, elkerüli a felesleges csempe-újrarajzolást és gyorsítja a 2D vásznat.",
+"peLighting":"Progressive Engine 0.2.0 GI világítás",
+"peLightingNote":"Opcionális Magas, Ultra és Könyörtelen (valamint árnyékos Egyéni) beállításon. Valós idejű többszörös GI-t, lágy árnyékszélt, GTAO-t, SSGI-t, kontaktárnyékokat, HDR bloomot és Ultra módban FXAA-t ad.",
+"news.3_1_0.intro":"Valós idejű Progressive Engine 0.2.0 Global Illumination világítás — opcionálisan a Magas, Ultra és Könyörtelen grafikai profilokhoz.",
+"news.3_1_0.lighting":"Valós idejű PE 0.2.0 GI: többszörös nap-, talaj- és homlokzat-visszaverődés, lágy árnyékhatár (9 mintás Vogel PCF Ultrán), félfelbontású GTAO és SSGI színátvitel, kontaktárnyékok és fizikai HDR bloom ACES Filmic tónusleképezéssel.",
+"news.3_1_0.engine":"Progressive Engine v0.2.0 alapokon: egyesíti a WebGPU QuasiRay++ GI / 3D folyadék alapot (opcionális PE_WEBGPU), a 3D térhangzást, a bináris WebSocketet és az OpenGL ES 3 / WebGL 2 HDR világítási csővezetéket.",
+"news.3_1_0.settings":"Profilonként kapcsolható: alapértelmezett Magas és Ultra / Könyörtelen szinten, a Grafikai beállításokban kikapcsolható, Közepes és alacsonyabb szinten pedig kikapcsolva marad a sebességért."
 }

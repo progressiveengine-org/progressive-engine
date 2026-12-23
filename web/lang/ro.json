@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Afișaje LED 3D dinamice pentru tramvaie: modelele DUEWAG NGT6C și N8C afișează acum numărul real al liniei și destinația în locul numerelor fixe 8 sau 7.",
 "news.3_0_9.imu":"Accelerometru și orientare 3D live: senzorul IMU Android NDK se actualizează continuu, pornește automat la deschiderea filei GPS Nav sau a rutei de test și actualizează celulele pe loc.",
 "news.3_0_9.perf":"Creștere majoră de performanță: scrierile DOM neschimbate și atingerile hărții nu mai reconstruiesc întregul layout CSS, iar parsarea JSON NVV rulează pe un fir de fundal.",
-"news.3_0_9.map":"Hartă și satelit fluide: instantaneele cache permit deplasare și zoom line înainte de randarea clară, elimină supradesenarea dalelor și accelerează mult canvasul 2D."
+"news.3_0_9.map":"Hartă și satelit fluide: instantaneele cache permit deplasare și zoom line înainte de randarea clară, elimină supradesenarea dalelor și accelerează mult canvasul 2D.",
+"peLighting":"Iluminare GI Progressive Engine 0.2.0",
+"peLightingNote":"Opțional pe Ridicat, Ultra și Fără milă (și Personalizat cu umbre). Adaugă GI cu reflexii multiple, margini moi ale umbrelor, GTAO și SSGI, umbre de contact, bloom HDR și FXAA pe Ultra.",
+"news.3_1_0.intro":"Iluminare globală (GI) în timp real din Progressive Engine 0.2.0 — opțională pentru profilurile Ridicat, Ultra și Fără milă.",
+"news.3_1_0.lighting":"Iluminare GI PE 0.2.0 în timp real: reflexii multiple ale soarelui, solului și fațadelor, estompare lină a umbrelor (Vogel PCF în 9 puncte pe Ultra), GTAO și reflexii de culoare SSGI, umbre de contact și bloom HDR cu ACES Filmic.",
+"news.3_1_0.engine":"Bazat pe Progressive Engine v0.2.0: integrează baza WebGPU QuasiRay++ GI / fluide 3D (PE_WEBGPU opțional), sunet spațial 3D, WebSocket binar și pipeline-ul HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Control opțional per profil: activ implicit pe Ridicat și Ultra / Fără milă, comutabil din Setările grafice și dezactivat pe Mediu sau mai jos pentru performanță maximă."
 }

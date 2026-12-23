@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Tabela LED 3D dinamike: modelet DUEWAG NGT6C dhe N8C tani shfaqin numrin e vërtetë të linjës dhe destinacionin në vend të numrave fiks 8 ose 7.",
 "news.3_0_9.imu":"Akselerometër dhe orientim 3D live: IMU i Android NDK përditësohet vazhdimisht, nis automatikisht sapo hapet skeda GPS Nav ose rruga provë dhe përditëson vlerat në vend.",
 "news.3_0_9.perf":"Rritje e madhe e performancës: shkrimet e pandryshuara DOM dhe prekjet e hartës nuk rindërtojnë më gjithë paraqitjen CSS, dhe NVV JSON përpunohet në sfond.",
-"news.3_0_9.map":"Hartë dhe satelit i rrjedhshëm: kopja e ruajtur e hartës lejon lëvizje dhe zmadhim të butë para vizatimit të mprehtë, duke shmangur mbivizatimin e pllakave dhe duke shpejtuar canvas 2D."
+"news.3_0_9.map":"Hartë dhe satelit i rrjedhshëm: kopja e ruajtur e hartës lejon lëvizje dhe zmadhim të butë para vizatimit të mprehtë, duke shmangur mbivizatimin e pllakave dhe duke shpejtuar canvas 2D.",
+"peLighting":"Ndriçimi GI Progressive Engine 0.2.0",
+"peLightingNote":"Opsional në Lartë, Ultra dhe Pa mëshirë (dhe Personalizuar me hije). Shton GI me reflektim të shumëfishtë, hije të buta në skaje, GTAO & SSGI, hije kontakti, HDR bloom dhe FXAA në Ultra.",
+"news.3_1_0.intro":"Ndriçim global (GI) në kohë reale nga Progressive Engine 0.2.0 — opsional për profilet Lartë, Ultra dhe Pa mëshirë.",
+"news.3_1_0.lighting":"Ndriçim PE 0.2.0 GI në kohë reale: reflektime dielli, toke e fasadash, zbehje e butë e skajeve të hijeve (9-tap Vogel PCF në Ultra), GTAO & ngjyrim SSGI, hije kontakti dhe HDR bloom me ACES Filmic.",
+"news.3_1_0.engine":"Mundësuar nga Progressive Engine v0.2.0: bashkon bazën WebGPU QuasiRay++ GI / lëngje 3D (opsional PE_WEBGPU), audio hapësinore 3D, WebSockets binare dhe pipeline HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Kontroll opsional sipas profilit: aktiv si parazgjedhje në Lartë dhe Ultra / Pa mëshirë, i çaktivizueshëm te cilësimet grafike dhe i fikur në Mesatare e më poshtë."
 }

@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Bảng LED 3D động của tàu điện: mô hình DUEWAG NGT6C và N8C giờ hiển thị đúng số tuyến và điểm đến thực tế thay cho số cố định 8 hoặc 7.",
 "news.3_0_9.imu":"Gia tốc kế và hướng 3D trực tiếp: Android NDK IMU cập nhật liên tục, tự động bật khi mở tab GPS Nav hoặc tuyến thử nghiệm và cập nhật trực tiếp tại chỗ.",
 "news.3_0_9.perf":"Tăng mạnh hiệu năng giao diện và nền: ghi DOM không đổi và chạm bản đồ không còn tính lại toàn bộ bố cục CSS, phân tích NVV JSON chạy trên luồng nền.",
-"news.3_0_9.map":"Bản đồ và vệ tinh mượt mà: ảnh chụp bản đồ lưu đệm giúp kéo và thu phóng mượt trước khi vẽ sắc nét, bỏ qua vẽ đè ô thừa và tăng tốc mạnh canvas 2D."
+"news.3_0_9.map":"Bản đồ và vệ tinh mượt mà: ảnh chụp bản đồ lưu đệm giúp kéo và thu phóng mượt trước khi vẽ sắc nét, bỏ qua vẽ đè ô thừa và tăng tốc mạnh canvas 2D.",
+"peLighting":"Chiếu sáng GI Progressive Engine 0.2.0",
+"peLightingNote":"Tùy chọn ở mức Cao, Cực đại và Không khoan nhượng (và Tùy chỉnh có bóng). Thêm GI đa phản xạ, làm mềm rìa bóng, GTAO & SSGI, bóng tiếp xúc, HDR bloom và FXAA ở Cực đại.",
+"news.3_1_0.intro":"Chiếu sáng toàn cục (GI) thời gian thực từ Progressive Engine 0.2.0 — tùy chọn cho các mức đồ họa Cao, Cực đại và Không khoan nhượng.",
+"news.3_1_0.lighting":"Chiếu sáng PE 0.2.0 GI thời gian thực: phản xạ ánh nắng từ mặt đất và mặt tiền, làm mềm rìa bóng (9-tap Vogel PCF ở Cực đại), GTAO & phản xạ màu SSGI, bóng tiếp xúc và HDR bloom vật lý với ACES Filmic.",
+"news.3_1_0.engine":"Vận hành trên Progressive Engine v0.2.0: tích hợp nền tảng WebGPU QuasiRay++ GI / chất lỏng 3D (tùy chọn PE_WEBGPU), âm thanh không gian 3D, WebSocket nhị phân và pipeline HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Tùy chọn theo cấu hình: mặc định bật ở mức Cao và Cực đại / Không khoan nhượng, có thể tắt trong Cài đặt đồ họa và tắt ở mức Trung bình trở xuống để tối ưu tốc độ."
 }

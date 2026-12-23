@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Carteles LED 3D dinámicos en tranvías: los modelos DUEWAG NGT6C y N8C muestran ahora el número de línea y destino reales en lugar de números fijos como 8 o 7.",
 "news.3_0_9.imu":"Acelerómetro y orientación 3D en vivo: la IMU NDK de Android se actualiza continuamente, se activa al abrir la pestaña GPS Nav o una ruta de prueba y actualiza las celdas sin reconstruir el diseño.",
 "news.3_0_9.perf":"Gran mejora de rendimiento: las escrituras DOM sin cambios y los toques en el mapa ya no rehacen el diseño CSS completo, el JSON en vivo de NVV se analiza en segundo plano y los menús en pausa omiten tareas 3D.",
-"news.3_0_9.map":"Mapa y satélite fluidos: las capturas en caché permiten desplazar y hacer zoom con suavidad antes de renderizar en máxima nitidez, evitando sobredibujado de teselas y acelerando el lienzo 2D."
+"news.3_0_9.map":"Mapa y satélite fluidos: las capturas en caché permiten desplazar y hacer zoom con suavidad antes de renderizar en máxima nitidez, evitando sobredibujado de teselas y acelerando el lienzo 2D.",
+"peLighting":"Iluminación GI Progressive Engine 0.2.0",
+"peLightingNote":"Opcional en Alto, Ultra y Sin piedad (y Personalizado con sombras). Añade GI multirrebote, bordes de sombra suaves, GTAO y SSGI, sombras de contacto, bloom HDR y FXAA en Ultra.",
+"news.3_1_0.intro":"Iluminación global (GI) en tiempo real de Progressive Engine 0.2.0 — opcional en los perfiles Alto, Ultra y Sin piedad.",
+"news.3_1_0.lighting":"Iluminación GI PE 0.2.0 en tiempo real: rebotes de sol, suelo y fachadas, desvanecimiento suave de sombras (PCF Vogel de 9 muestras en Ultra), GTAO y rebote de color SSGI, sombras de contacto y bloom HDR con ACES Filmic.",
+"news.3_1_0.engine":"Impulsado por Progressive Engine v0.2.0: integra la base WebGPU QuasiRay++ GI / fluidos 3D (PE_WEBGPU opcional), audio espacial 3D, WebSockets binarios y el pipeline HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Control opcional por perfil: activado por defecto en Alto y Ultra / Sin piedad, desactivable en Ajustes gráficos y desactivado en Medio o inferior para máximo rendimiento."
 }

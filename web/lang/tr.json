@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Dinamik 3D tramvay LED tabelaları: DUEWAG NGT6C ve N8C modelleri artık sabit 8 veya 7 yerine ön, arka ve yan tabelalarda gerçek hat numarası ve hedefi gösterir.",
 "news.3_0_9.imu":"Canlı ivmeölçer ve 3D yönelim: Android NDK IMU sürekli güncellenir, GPS Nav sekmesi veya test rotası açıldığında otomatik başlar ve değerleri yerinde günceller.",
 "news.3_0_9.perf":"Büyük arayüz ve arka plan hızlanması: değişmeyen DOM yazımları ve harita dokunuşları artık tüm CSS düzenini yeniden oluşturmaz, canlı NVV JSON arka plan iş parçacığında ayrıştırılır.",
-"news.3_0_9.map":"Akıcı harita ve uydu: önbellekli harita görüntüsü sürükleme ve sıkıştırma hareketlerini akıcı yapar, hazır uydu karolarında fazladan çizimi atlar ve 2D tuval çizimini hızlandırır."
+"news.3_0_9.map":"Akıcı harita ve uydu: önbellekli harita görüntüsü sürükleme ve sıkıştırma hareketlerini akıcı yapar, hazır uydu karolarında fazladan çizimi atlar ve 2D tuval çizimini hızlandırır.",
+"peLighting":"Progressive Engine 0.2.0 GI aydınlatma",
+"peLightingNote":"Yüksek, Ultra ve Acımasız profillerde (ve gölgeli Özel ayarda) isteğe bağlıdır. Çoklu yansımalı GI, yumuşak gölge kenarı, GTAO ve SSGI renk yansıması, temas gölgeleri, HDR bloom ve Ultra’da FXAA ekler.",
+"news.3_1_0.intro":"Progressive Engine 0.2.0 gerçek zamanlı Küresel Aydınlatma (GI) — Yüksek, Ultra ve Acımasız grafik profilleri için isteğe bağlı.",
+"news.3_1_0.lighting":"Gerçek zamanlı PE 0.2.0 GI: çoklu yansımalı güneş, zemin ve cephe ışığı, yumuşak gölge sınırı geçişi (Ultra’da 9 noktalı Vogel PCF), yarı çözünürlüklü GTAO ve SSGI renk yansıması, ekran uzayı temas gölgeleri ve ACES Filmic HDR bloom.",
+"news.3_1_0.engine":"Progressive Engine v0.2.0 tabanlı: isteğe bağlı WebGPU QuasiRay++ GI / 3B akışkan temelini (PE_WEBGPU), çok platformlu 3B uzamsal sesi, ikili WebSocket desteğini ve OpenGL ES 3 / WebGL 2 HDR hattını birleştirir.",
+"news.3_1_0.settings":"İsteğe bağlı profil kontrolü: Yüksek ve Ultra / Acımasız profillerde varsayılan olarak açık, Grafik Ayarları’ndan kapatılabilir; Orta ve alt profillerde performans için kapalıdır."
 }

@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Papan LED trem 3D dinamis: model DUEWAG NGT6C dan N8C kini menampilkan nomor jalur dan tujuan sebenarnya alih-alih angka tetap seperti 8 atau 7.",
 "news.3_0_9.imu":"Akselerometer dan orientasi 3D langsung: IMU Android NDK diperbarui terus-menerus, aktif otomatis saat membuka tab GPS Nav atau Rute Uji, dan memperbarui nilai di tempat.",
 "news.3_0_9.perf":"Peningkatan performa besar: penulisan DOM yang tidak berubah dan sentuhan peta tidak lagi membangun ulang tata letak CSS penuh, serta parsing JSON NVV berjalan di worker thread.",
-"news.3_0_9.map":"Peta dan satelit mulus: snapshot peta yang di-cache membuat geser dan cubit-zoom lancar sebelum render tajam, menghindari gambar ulang ubin tersembunyi, dan mempercepat canvas 2D."
+"news.3_0_9.map":"Peta dan satelit mulus: snapshot peta yang di-cache membuat geser dan cubit-zoom lancar sebelum render tajam, menghindari gambar ulang ubin tersembunyi, dan mempercepat canvas 2D.",
+"peLighting":"Pencahayaan GI Progressive Engine 0.2.0",
+"peLightingNote":"Opsional pada Tinggi, Ultra, dan Tanpa ampun (serta Kustom dengan bayangan). Menambahkan GI pantulan ganda, tepi bayangan halus, GTAO & SSGI, bayangan kontak, HDR bloom, dan FXAA di Ultra.",
+"news.3_1_0.intro":"Pencahayaan Global Illumination (GI) real-time dari Progressive Engine 0.2.0 — opsional untuk preset Tinggi, Ultra, dan Tanpa ampun.",
+"news.3_1_0.lighting":"Pencahayaan GI PE 0.2.0 real-time: pantulan cahaya matahari, tanah, dan fasad, tepi bayangan halus (9-tap Vogel PCF di Ultra), GTAO & pantulan warna SSGI, bayangan kontak, dan HDR bloom fisik dengan ACES Filmic.",
+"news.3_1_0.engine":"Didukung Progressive Engine v0.2.0: menyatukan fondasi WebGPU QuasiRay++ GI / fluida 3D (opsional PE_WEBGPU), audio spasial 3D, WebSocket biner, dan pipeline HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Kontrol opsional per preset: aktif secara bawaan pada Tinggi dan Ultra / Tanpa ampun, dapat dimatikan di Pengaturan Grafis, dan nonaktif pada Sedang ke bawah agar tetap kencang."
 }

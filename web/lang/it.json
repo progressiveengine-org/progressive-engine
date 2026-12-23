@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Display LED 3D dinamici sui tram: i modelli DUEWAG NGT6C e N8C mostrano ora il numero di linea e la destinazione reali al posto dei numeri fissi 8 o 7 su fronte, retro e lati.",
 "news.3_0_9.imu":"Accelerometro e assetto 3D dal vivo: l'IMU Android NDK si aggiorna continuamente, si avvia subito aprendo la scheda GPS Nav o il percorso di prova e aggiorna i valori sul posto.",
 "news.3_0_9.perf":"Grande incremento delle prestazioni: scritture DOM invariate e tocchi sulla mappa non ricostruiscono più il layout CSS completo, il JSON NVV viene analizzato in un worker thread.",
-"news.3_0_9.map":"Mappa e satellite fluidi: gli snapshot in cache rendono scorrevoli trascinamento e pinch-zoom prima del disegno nitido finale, eliminando il sovradisegno delle tessere e accelerando il canvas 2D."
+"news.3_0_9.map":"Mappa e satellite fluidi: gli snapshot in cache rendono scorrevoli trascinamento e pinch-zoom prima del disegno nitido finale, eliminando il sovradisegno delle tessere e accelerando il canvas 2D.",
+"peLighting":"Illuminazione GI Progressive Engine 0.2.0",
+"peLightingNote":"Opzionale su Alto, Ultra e Senza pietà (e Personalizzato con ombre). Aggiunge GI multi-rimbalzo, dissolvenza morbida delle ombre, GTAO e SSGI, ombre di contatto, bloom HDR e FXAA su Ultra.",
+"news.3_1_0.intro":"Illuminazione globale (GI) in tempo reale di Progressive Engine 0.2.0 — opzionale per i profili Alto, Ultra e Senza pietà.",
+"news.3_1_0.lighting":"Illuminazione GI PE 0.2.0 in tempo reale: rimbalzi multipli di sole, terreno e facciate, sfumatura dei bordi d’ombra (PCF Vogel a 9 campioni su Ultra), GTAO e rimbalzo colore SSGI, ombre di contatto e bloom HDR ACES Filmic.",
+"news.3_1_0.engine":"Basato su Progressive Engine v0.2.0: integra la base WebGPU QuasiRay++ GI / fluidi 3D (PE_WEBGPU opzionale), audio spaziale 3D, WebSocket binari e pipeline HDR OpenGL ES 3 / WebGL 2.",
+"news.3_1_0.settings":"Controllo opzionale per profilo: attivo di default su Alto e Ultra / Senza pietà, disattivabile nelle impostazioni grafiche e spento su Medio o inferiore per mantenere alte prestazioni."
 }

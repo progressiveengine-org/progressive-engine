@@ -3775,5 +3775,11 @@
 "news.3_0_9.tram":"Dynamische 3D-tramdisplays: de 3D-modellen DUEWAG NGT6C en N8C tonen nu het echte lijnnummer en de bestemming in plaats van vaste nummers zoals 8 of 7.",
 "news.3_0_9.imu":"Live versnellingsmeter en 3D-oriëntatie: Android NDK IMU werkt continu bij, start direct bij het openen van het tabblad GPS Nav of een testroute en ververst cellen ter plaatse.",
 "news.3_0_9.perf":"Grote prestatiewinst: ongewijzigde DOM-schrijfacties en kaartaanrakingen herberekenen niet langer de hele CSS-layout, en live NVV-JSON wordt in een achtergrondthread verwerkt.",
-"news.3_0_9.map":"Vloeiende kaart en satelliet: gecachte kaartsnapshots zorgen voor soepel schuiven en knijp-zoomen vóór de scherpe hertekening, vermijden dubbel getekende tegels en versnellen het 2D-canvas."
+"news.3_0_9.map":"Vloeiende kaart en satelliet: gecachte kaartsnapshots zorgen voor soepel schuiven en knijp-zoomen vóór de scherpe hertekening, vermijden dubbel getekende tegels en versnellen het 2D-canvas.",
+"peLighting":"Progressive Engine 0.2.0 GI-verlichting",
+"peLightingNote":"Optioneel op Hoog, Ultra en Zonder genade (en Aangepast met schaduwen). Voegt multi-bounce GI, zachte schaduwranden, GTAO & SSGI-kleurreflectie, contactschaduwen, HDR-bloom en FXAA op Ultra toe.",
+"news.3_1_0.intro":"Realtime Global Illumination uit Progressive Engine 0.2.0 — optioneel voor de profielen Hoog, Ultra en Zonder genade.",
+"news.3_1_0.lighting":"Realtime PE 0.2.0 GI-verlichting: multi-bounce zon-, grond- en gevelreflectie, zachte schaduwrandvervaging (9-tap Vogel PCF op Ultra), GTAO & SSGI-kleurweerkaatsing, contactschaduwen en fysieke HDR-bloom met ACES Filmic.",
+"news.3_1_0.engine":"Aangedreven door Progressive Engine v0.2.0: bevat de WebGPU QuasiRay++ GI / 3D-vloeistoffenbasis (opt-in PE_WEBGPU), 3D ruimtelijke audio, binaire WebSockets en de OpenGL ES 3 / WebGL 2 HDR-verlichtingspijplijn.",
+"news.3_1_0.settings":"Optionele regeling per profiel: standaard aan op Hoog en Ultra / Zonder genade, uitschakelbaar in grafische instellingen en uit op Gemiddeld of lager voor maximale snelheid."
 }
