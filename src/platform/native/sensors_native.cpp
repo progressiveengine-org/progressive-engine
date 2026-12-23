@@ -22,6 +22,8 @@ struct Sensors {
   int screenDeg = 0;
   std::string requestedOrientation;
   std::function<bool(const std::string&)> orientationProvider;
+  bool keepScreenOn = false;
+  std::function<bool(bool)> keepScreenOnProvider;
   std::vector<std::string> lines;
   bool mockImu = false;
   int nextImu = 1;
@@ -71,6 +73,13 @@ bool setScreenOrientation(const std::string& mode) {
   return false;
 }
 
+bool setKeepScreenOn(bool on) {
+  Sensors& s = sensors();
+  s.keepScreenOn = on;
+  if (s.keepScreenOnProvider) return s.keepScreenOnProvider(on);
+  return true;
+}
+
 std::vector<GamepadState> getGamepads() { return sensors().pads; }
 
 bool hasImu() {
@@ -105,9 +114,11 @@ void resetSensors() {
   Sensors& s = sensors();
   native::ImuProvider keep = std::move(s.imuProvider);
   auto keepOri = std::move(s.orientationProvider);
+  auto keepWake = std::move(s.keepScreenOnProvider);
   s = Sensors();
   s.imuProvider = std::move(keep);
   s.orientationProvider = std::move(keepOri);
+  s.keepScreenOnProvider = std::move(keepWake);
 }
 
 void setGamepads(std::vector<GamepadState> pads) { sensors().pads = std::move(pads); }
@@ -139,6 +150,12 @@ void setOrientationProvider(std::function<bool(const std::string& mode)> fn) {
 }
 
 std::string lastRequestedOrientation() { return sensors().requestedOrientation; }
+
+void setKeepScreenOnProvider(std::function<bool(bool on)> fn) {
+  sensors().keepScreenOnProvider = std::move(fn);
+}
+
+bool isKeepScreenOn() { return sensors().keepScreenOn; }
 
 const std::vector<std::string>& debugLines() { return sensors().lines; }
 

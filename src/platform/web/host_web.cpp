@@ -23,6 +23,7 @@ int fsx_orientation_asks();
 void fsx_orientation_permission(int id);
 int fsx_screen_orientation();
 int fsx_set_screen_orientation(const char* mode);
+int fsx_set_keep_screen_on(int on);
 char* fsx_gamepads();
 int fsx_has_geolocation();
 void fsx_geolocate(int id, int high, double timeout, double maximumAge);
@@ -119,6 +120,10 @@ int screenOrientationDeg() {
 
 bool setScreenOrientation(const std::string& mode) {
   return fsx_set_screen_orientation(mode.c_str()) != 0;
+}
+
+bool setKeepScreenOn(bool on) {
+  return fsx_set_keep_screen_on(on ? 1 : 0) != 0;
 }
 
 std::vector<GamepadState> getGamepads() {

@@ -60,6 +60,12 @@ int screenOrientationDeg();
  * Returns true if the host accepted the request.
  */
 bool setScreenOrientation(const std::string& mode);
+/**
+ * Keep the display awake (prevent screen sleep) during live GPS navigation.
+ * On Android/Desktop this calls SDL_DisableScreenSaver/SDL_EnableScreenSaver (FLAG_KEEP_SCREEN_ON);
+ * on Web it acquires/releases the Screen Wake Lock API (`navigator.wakeLock`).
+ */
+bool setKeepScreenOn(bool on);
 
 // --- gamepads ----------------------------------------------------------------
 

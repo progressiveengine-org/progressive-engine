@@ -82,6 +82,43 @@ addToLibrary({
     } catch (e) {}
     return 0;
   },
+  fsx_set_keep_screen_on: function (on) {
+    try {
+      const want = on !== 0;
+      globalThis.__fsxWantWake = want;
+      if (!navigator || !navigator.wakeLock || !navigator.wakeLock.request) return 0;
+      const acquire = () => {
+        if (!globalThis.__fsxWantWake || globalThis.__fsxWakeSentinel) return;
+        Promise.resolve(navigator.wakeLock.request('screen'))
+          .then((sentinel) => {
+            if (!globalThis.__fsxWantWake) {
+              try { sentinel.release(); } catch (e) {}
+              return;
+            }
+            globalThis.__fsxWakeSentinel = sentinel;
+            sentinel.addEventListener('release', () => {
+              if (globalThis.__fsxWakeSentinel === sentinel) globalThis.__fsxWakeSentinel = null;
+            });
+          })
+          .catch(() => {});
+      };
+      if (!globalThis.__fsxWakeVisBound && typeof document !== 'undefined') {
+        globalThis.__fsxWakeVisBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && globalThis.__fsxWantWake) acquire();
+        });
+      }
+      if (want) {
+        acquire();
+      } else if (globalThis.__fsxWakeSentinel) {
+        const s = globalThis.__fsxWakeSentinel;
+        globalThis.__fsxWakeSentinel = null;
+        Promise.resolve(s.release()).catch(() => {});
+      }
+      return 1;
+    } catch (e) {}
+    return 0;
+  },
   fsx_geolocate__deps: ['fsx_geo_done'],
   fsx_geolocate: function (id, high, timeout, maximumAge) {
     const opts = { enableHighAccuracy: !!high, maximumAge: maximumAge };

@@ -35,6 +35,10 @@ void setScreenOrientationDeg(int deg);
 void setOrientationProvider(std::function<bool(const std::string& mode)> fn);
 /** Last mode requested via plat::setScreenOrientation() ("portrait", "landscape", "auto", or ""). */
 std::string lastRequestedOrientation();
+/** Native/SDL screen wake-lock hook (installed on SDL/Android via SDL_DisableScreenSaver). */
+void setKeepScreenOnProvider(std::function<bool(bool on)> fn);
+/** Current keep-screen-on state requested via plat::setKeepScreenOn(). */
+bool isKeepScreenOn();
 /** the lines written with plat::debug (they are kept, not printed) */
 const std::vector<std::string>& debugLines();
 

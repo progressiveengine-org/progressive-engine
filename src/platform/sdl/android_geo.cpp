@@ -769,6 +769,10 @@ bool setAndroidScreenOrientation(const std::string& mode) {
   return !clearExc(env, "call setRequestedOrientation");
 }
 
+bool setAndroidKeepScreenOn(bool on) {
+  return on ? SDL_DisableScreenSaver() : SDL_EnableScreenSaver();
+}
+
 }  // namespace
 
 void installGeolocation() {
@@ -781,15 +785,24 @@ void installGeolocation() {
   api.openAppSettings = openAndroidAppSettings;
   plat::native::setGeolocationProvider(std::move(api));
   plat::native::setOrientationProvider(setAndroidScreenOrientation);
+  plat::native::setKeepScreenOnProvider(setAndroidKeepScreenOn);
 }
 
 }  // namespace fs::sdl
 
 #else
 
+#include <SDL3/SDL.h>
+
+#include "platform/native/sensors_native.h"
+
 namespace fs::sdl {
 
-void installGeolocation() {}
+void installGeolocation() {
+  plat::native::setKeepScreenOnProvider([](bool on) {
+    return on ? SDL_DisableScreenSaver() : SDL_EnableScreenSaver();
+  });
+}
 
 }  // namespace fs::sdl
 
