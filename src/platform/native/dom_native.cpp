@@ -488,10 +488,11 @@ void before(int h, int other) {
 }
 void remove(int h) { detach(h); }
 void clear(int h) {
-  // (what is not in the page does not change what it shows)
-  if (connected(h)) tree::touch();
   Node* n = node(h);
   if (!n) return;
+  if (n->kids.empty() && n->props.find("innerHTML") == n->props.end()) return;
+  // (what is not in the page does not change what it shows)
+  if (connected(h)) tree::touch();
   std::vector<int> kids = n->kids;
   for (int k : kids) detach(k);
   n->props.erase("innerHTML");
@@ -516,18 +517,47 @@ void setStr(int h, const char* prop, const char* value) {
     if (connected(h)) tree::touchScroll();
     return;
   }
-  // (what is not in the page does not change what it shows)
-  if (connected(h)) tree::touch();
-  if (p == "className") n->classes = splitWords(value);
-  else if (p == "textContent" || p == "innerText") {
+  const bool isCanvasSize = (p == "width" || p == "height") && n->tag == "canvas";
+  if (p == "className") {
+    std::vector<std::string> next = splitWords(value);
+    if (next == n->classes) return;
+    if (connected(h)) tree::touch();
+    n->classes = std::move(next);
+    return;
+  }
+  if (p == "textContent" || p == "innerText") {
+    const bool noHtml = n->props.find("innerHTML") == n->props.end();
+    if (noHtml) {
+      if (!*value && n->kids.empty()) return;
+      if (*value && n->kids.size() == 1) {
+        if (Node* k = node(n->kids[0]); k && k->tag == "#text" && k->data == value) return;
+      }
+    }
+    if (connected(h)) tree::touch();
     clear(h);
     if (*value) appendText(h, value);
-  } else if (p == "innerHTML") {
+    return;
+  }
+  if (p == "innerHTML") {
+    if (n->kids.empty()) {
+      auto it = n->props.find(p);
+      if (!*value && it == n->props.end()) return;
+      if (*value && it != n->props.end() && it->second == value) return;
+    }
+    if (connected(h)) tree::touch();
     clear(h);
     if (*value) n->props[p] = value;
-  } else n->props[p] = value;
+    return;
+  }
+  if (!isCanvasSize) {
+    auto it = n->props.find(p);
+    if (it != n->props.end() && it->second == value) return;
+  }
+  // (what is not in the page does not change what it shows)
+  if (connected(h)) tree::touch();
+  n->props[p] = value;
   // (a canvas given a size is blank again, its context as new)
-  if ((p == "width" || p == "height") && n->tag == "canvas") canvasNative::resized(h);
+  if (isCanvasSize) canvasNative::resized(h);
 }
 void setNum(int h, const char* prop, double value) {
   char buf[40];
@@ -536,10 +566,13 @@ void setNum(int h, const char* prop, double value) {
   setStr(h, prop, buf);
 }
 void setBool(int h, const char* prop, bool value) {
-  // (what is not in the page does not change what it shows)
-  if (connected(h)) tree::touch();
   Node* n = node(h);
   if (!n) return;
+  auto it = n->props.find(prop);
+  const bool cur = (it != n->props.end() && it->second == "1");
+  if (cur == value) return;
+  // (what is not in the page does not change what it shows)
+  if (connected(h)) tree::touch();
   if (value) n->props[prop] = "1";
   else n->props.erase(prop);
 }
@@ -588,9 +621,13 @@ bool getBool(int h, const char* prop) {
 }
 
 void setAttr(int h, const char* name, const char* value) {
+  Node* n = node(h);
+  if (!n) return;
+  auto it = n->attrs.find(name);
+  if (it != n->attrs.end() && it->second == value) return;
   // (what is not in the page does not change what it shows)
   if (connected(h)) tree::touch();
-  if (Node* n = node(h)) n->attrs[name] = value;
+  n->attrs[name] = value;
 }
 bool hasAttr(int h, const char* name) {
   Node* n = node(h);
@@ -603,18 +640,28 @@ std::string getAttr(int h, const char* name) {
   return it == n->attrs.end() ? "" : it->second;
 }
 void removeAttr(int h, const char* name) {
+  Node* n = node(h);
+  if (!n) return;
+  auto it = n->attrs.find(name);
+  if (it == n->attrs.end()) return;
   // (what is not in the page does not change what it shows)
   if (connected(h)) tree::touch();
-  if (Node* n = node(h)) n->attrs.erase(name);
+  n->attrs.erase(it);
 }
 void setStyle(int h, const char* prop, const char* value) {
-  // (what is not in the page does not change what it shows)
-  if (connected(h)) tree::touch();
   Node* n = node(h);
   if (!n) return;
   std::string k = cssName(prop);
-  if (*value) n->styles[k] = value;
-  else n->styles.erase(k);
+  auto it = n->styles.find(k);
+  if (*value) {
+    if (it != n->styles.end() && it->second == value) return;
+    n->styles[k] = value;
+  } else {
+    if (it == n->styles.end()) return;
+    n->styles.erase(it);
+  }
+  // (what is not in the page does not change what it shows)
+  if (connected(h)) tree::touch();
 }
 std::string getStyle(int h, const char* prop) {
   Node* n = node(h);

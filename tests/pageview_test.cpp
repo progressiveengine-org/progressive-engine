@@ -23,6 +23,7 @@
 #include "platform/native/canvas_fonts.h"
 #include "platform/native/canvas_native.h"
 #include "platform/native/dom_native.h"
+#include "platform/native/dom_tree.h"
 #include "platform/native/maps_native.h"
 #include "platform/native/native.h"
 #include "platform/native/pagecss.h"
@@ -769,6 +770,38 @@ int main(int argc, char** argv) {
     assert(picAfter.version > verBefore && picAfter.rgba);
     const size_t midOff = (static_cast<size_t>(30) * 80 + 30) * 4;
     assert(picAfter.rgba[midOff + 2] > 200 && picAfter.rgba[midOff + 0] < 40);
+
+    // 3.0.9 perf: No-op DOM style/attr/bool/textContent writes must NOT bump dom::tree::version(),
+    // while genuine mutations must still invalidate layout.
+    const El noopEl = el("div", "late", "steady");
+    noopEl.style("width", "40px");
+    noopEl.setAttribute("data-k", "1");
+    noopEl.hidden(false);
+    ui.append(noopEl);
+    const uint64_t v0 = dom::tree::version();
+    noopEl.style("width", "40px");
+    noopEl.setAttribute("data-k", "1");
+    noopEl.hidden(false);
+    noopEl.textContent("steady");
+    assert(dom::tree::version() == v0);
+    noopEl.style("width", "42px");
+    assert(dom::tree::version() > v0);
+
+    // 3.0.9 perf: 1:1 memcpy fast-path onto cleared canvas and integer bilinear upscaler must preserve exact pixels.
+    Canvas copySrc(16, 16), copyDst(16, 16);
+    Ctx2D csg = copySrc.getContext2D(), cdg = copyDst.getContext2D();
+    csg.fillStyle("#12aa34");
+    csg.fillRect(0, 0, 16, 16);
+    cdg.clearRect(0, 0, 16, 16);
+    cdg.drawImage(copySrc, 0, 0);
+    const ImageData copied = cdg.getImageData(4, 4, 1, 1);
+    assert(copied.data.size() == 4 && copied.data[0] == 0x12 && copied.data[1] == 0xaa && copied.data[2] == 0x34 && copied.data[3] == 0xff);
+    Canvas upDst(64, 64);
+    Ctx2D ug = upDst.getContext2D();
+    ug.imageSmoothingEnabled(true);
+    ug.drawImage(copySrc, 0, 0, 64, 64);
+    const ImageData upscaled = ug.getImageData(32, 32, 1, 1);
+    assert(upscaled.data.size() == 4 && upscaled.data[0] == 0x12 && upscaled.data[1] == 0xaa && upscaled.data[2] == 0x34 && upscaled.data[3] == 0xff);
 
     ui.replaceChildren();
   }

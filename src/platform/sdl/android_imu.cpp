@@ -32,6 +32,8 @@ namespace fs::sdl {
 namespace {
 
 constexpr double RAD_TO_DEG = 57.2957795130823208768;
+// Android Hardware Sensor HAL constant TYPE_ACCELEROMETER_UNCALIBRATED (API 26+; not exposed as NDK enum before API 30).
+constexpr int kSensorTypeAccelUncalibrated = 35;
 
 int64_t nowEpochMs() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
@@ -55,10 +57,17 @@ void quatToEulerDeg(double qx, double qy, double qz, double qw, double& pitchDeg
 
 ASensorManager* acquireSensorManager() {
 #if __ANDROID_API__ >= 26
-  return ASensorManager_getInstanceForPackage("org.drivesim.app");
-#else
-  return ASensorManager_getInstance();
+  if (ASensorManager* mgr = ASensorManager_getInstanceForPackage("org.drivesim.app")) return mgr;
 #endif
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#endif
+  ASensorManager* fallback = ASensorManager_getInstance();
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
+  return fallback;
 }
 
 std::mutex gImuMu;
@@ -69,7 +78,10 @@ bool androidHasImu() {
   ASensorManager* mgr = acquireSensorManager();
   if (!mgr) return false;
   return ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_ACCELEROMETER) != nullptr ||
-         ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_ROTATION_VECTOR) != nullptr;
+         ASensorManager_getDefaultSensor(mgr, kSensorTypeAccelUncalibrated) != nullptr ||
+         ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_LINEAR_ACCELERATION) != nullptr ||
+         ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_ROTATION_VECTOR) != nullptr ||
+         ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_GAME_ROTATION_VECTOR) != nullptr;
 }
 
 int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) {
@@ -84,9 +96,16 @@ int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) 
 
   const int clampedHz = std::clamp(rateHz, 1, 100);
   const int32_t periodUs = 1000000 / clampedHz;
-  const int64_t emitGapMs = std::max<int64_t>(10, 1000 / clampedHz);
+  const int64_t emitGapMs = std::max<int64_t>(16, 1000 / clampedHz);
 
-  std::thread([cb = std::move(cb), stopFlag, periodUs, emitGapMs]() {
+  struct CoalescedDelivery {
+    std::mutex mu;
+    plat::ImuSample latest;
+    std::atomic<bool> pending{false};
+  };
+  auto delivery = std::make_shared<CoalescedDelivery>();
+
+  std::thread([cb = std::move(cb), stopFlag, delivery, periodUs, emitGapMs]() {
     ASensorManager* mgr = acquireSensorManager();
     if (!mgr) return;
     ALooper* looper = ALooper_prepare(ALOOPER_PREPARE_ALLOW_NON_CALLBACKS);
@@ -95,6 +114,7 @@ int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) 
     if (!queue) return;
 
     const ASensor* accel = ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_ACCELEROMETER);
+    if (!accel) accel = ASensorManager_getDefaultSensor(mgr, kSensorTypeAccelUncalibrated);
     const ASensor* linAccel = ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_LINEAR_ACCELERATION);
     const ASensor* gyro = ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_GYROSCOPE);
     const ASensor* rot = ASensorManager_getDefaultSensor(mgr, ASENSOR_TYPE_ROTATION_VECTOR);
@@ -105,7 +125,10 @@ int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) 
       if (ASensorEventQueue_enableSensor(queue, s) == 0) {
         const int32_t minDelay = ASensor_getMinDelay(s);
         const int32_t useUs = minDelay > 0 ? std::max(periodUs, minDelay) : periodUs;
-        ASensorEventQueue_setEventRate(queue, s, useUs);
+        if (ASensorEventQueue_setEventRate(queue, s, useUs) < 0) {
+          const int32_t safeUs = minDelay > 0 ? std::max<int32_t>(20000, minDelay) : 20000;
+          ASensorEventQueue_setEventRate(queue, s, safeUs);
+        }
       }
     };
     enable(accel);
@@ -114,6 +137,9 @@ int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) 
     enable(rot);
 
     plat::ImuSample cur;
+    // Track hardware rotation-vector presence separately so gravity-based pitch/roll
+    // continues updating on every accelerometer sample instead of freezing after sample #1.
+    bool hasRotSensor = false;
     int64_t lastEmit = 0;
     ASensorEvent events[32];
 
@@ -124,13 +150,13 @@ int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) 
       while ((n = ASensorEventQueue_getEvents(queue, events, 32)) > 0) {
         for (ssize_t i = 0; i < n; i++) {
           const ASensorEvent& ev = events[i];
-          if (ev.type == ASENSOR_TYPE_ACCELEROMETER) {
-            cur.ax = ev.acceleration.x;
-            cur.ay = ev.acceleration.y;
-            cur.az = ev.acceleration.z;
+          if (ev.type == ASENSOR_TYPE_ACCELEROMETER || ev.type == kSensorTypeAccelUncalibrated) {
+            cur.ax = ev.type == ASENSOR_TYPE_ACCELEROMETER ? ev.acceleration.x : ev.data[0];
+            cur.ay = ev.type == ASENSOR_TYPE_ACCELEROMETER ? ev.acceleration.y : ev.data[1];
+            cur.az = ev.type == ASENSOR_TYPE_ACCELEROMETER ? ev.acceleration.z : ev.data[2];
             cur.hasAccel = true;
-            if (!cur.hasOrientation) {
-              // Fallback pitch/roll estimate from gravity vector when no rotation sensor is present.
+            if (!hasRotSensor) {
+              // Continuous fallback pitch/roll estimate from gravity vector when no rotation sensor fires.
               cur.pitchDeg = std::atan2(cur.ay, cur.az) * RAD_TO_DEG;
               cur.rollDeg = std::atan2(-cur.ax, std::hypot(cur.ay, cur.az)) * RAD_TO_DEG;
               cur.hasOrientation = true;
@@ -140,6 +166,12 @@ int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) 
             cur.lay = ev.acceleration.y;
             cur.laz = ev.acceleration.z;
             cur.hasLinearAccel = true;
+            if (!cur.hasAccel) {
+              cur.ax = cur.lax;
+              cur.ay = cur.lay;
+              cur.az = cur.laz;
+              cur.hasAccel = true;
+            }
           } else if (ev.type == ASENSOR_TYPE_GYROSCOPE) {
             cur.gx = ev.vector.x;
             cur.gy = ev.vector.y;
@@ -159,6 +191,7 @@ int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) 
             cur.qz = qz;
             cur.qw = qw;
             quatToEulerDeg(qx, qy, qz, qw, cur.pitchDeg, cur.rollDeg, cur.yawDeg);
+            hasRotSensor = true;
             cur.hasOrientation = true;
           }
         }
@@ -168,10 +201,23 @@ int androidStartImu(int rateHz, std::function<void(const plat::ImuSample&)> cb) 
       if ((cur.hasAccel || cur.hasGyro || cur.hasOrientation) && (now - lastEmit >= emitGapMs) && !stopFlag->load()) {
         lastEmit = now;
         cur.tMs = static_cast<double>(now);
-        const plat::ImuSample snap = cur;
-        plat::native::post([cb, stopFlag, snap] {
-          if (!stopFlag->load()) cb(snap);
-        });
+        {
+          std::lock_guard<std::mutex> lk(delivery->mu);
+          delivery->latest = cur;
+        }
+        // Coalesce pending main-thread deliveries to at most 1 queued task (prevents main-loop backlog).
+        if (!delivery->pending.exchange(true)) {
+          plat::native::post([cb, stopFlag, delivery] {
+            delivery->pending.store(false);
+            if (stopFlag->load()) return;
+            plat::ImuSample snap;
+            {
+              std::lock_guard<std::mutex> lk(delivery->mu);
+              snap = delivery->latest;
+            }
+            cb(snap);
+          });
+        }
       }
     }
 

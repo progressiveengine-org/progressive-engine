@@ -1574,7 +1574,8 @@ bool pointer(const OverlayPointer& p, bool mouse) {
     const dom::tree::Node* tn = dom::tree::get(target);
     if (tn && lower(tn->tag) == "input" && lower(propOf(*tn, "type")) == "range" && propOf(*tn, "disabled") != "1") hd.range = target;
     v.held[p.id] = hd;
-    v.dirty++;   // (:active)
+    // Skip full-page CSS :active rebuild when touching a <canvas> (e.g. BigMap pan/pinch).
+    if (!tn || lower(tn->tag) != "canvas") v.dirty++;   // (:active)
     dom::Event e = pointerEvent("pointerdown", hd, p.x, p.y);
     dom::native::dispatch(dom::El::of(target), e);
     if (!mouse) {
@@ -1665,9 +1666,14 @@ bool pointer(const OverlayPointer& p, bool mouse) {
   // up or cancel
   const Held done = hd;
   v.held.erase(it);
-  v.dirty++;
-  if (done.scrolling) return true;
+  const dom::tree::Node* doneNode = dom::tree::get(done.target);
+  const bool wasCanvas = doneNode && lower(doneNode->tag) == "canvas";
+  if (done.scrolling) {
+    if (!wasCanvas) v.dirty++;
+    return true;
+  }
   if (p.type == "cancel") {
+    if (!wasCanvas) v.dirty++;
     dom::Event e = pointerEvent("pointercancel", done, p.x, p.y);
     dom::native::dispatch(dom::El::of(done.target), e);
     return true;
@@ -1685,18 +1691,24 @@ bool pointer(const OverlayPointer& p, bool mouse) {
     dom::native::dispatch(dom::El::of(done.target), m);
   }
   // the click: where it came down and where it went up, if that is still the page's (and the finger did not wander off)
-  if (done.cancelled) return true;
+  if (done.cancelled) {
+    if (!wasCanvas) v.dirty++;
+    return true;
+  }
   // (2.5, lane d: another button of the mouse – no click; the right one asks for the context menu)
   if (done.button != 0) {
+    if (!wasCanvas) v.dirty++;
     if (done.button == 2) {
       dom::Event c = pointerEvent("contextmenu", done, p.x, p.y);
       dom::native::dispatch(dom::El::of(done.target), c);
     }
     return true;
   }
+  // Hit-test BEFORE marking :active dirty so finger lift does not force a wasted ratio=1 full-page repaint before sdlOverlay().
   ensure();
   if (v.hits.empty()) paint(v.builtW, v.builtH, 1);
   const int upAt = hitElement(p.x, p.y);
+  if (!wasCanvas) v.dirty++;
   const int target = upAt ? commonAncestor(done.target, upAt) : 0;
   if (!target || target == dom::tree::html() || target == dom::tree::body()) return true;
   if (!dom::El::of(target).isConnected()) return true;
