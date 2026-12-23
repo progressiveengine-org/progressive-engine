@@ -3780,6 +3780,6 @@
 "peLightingNote":"Optional ab Hoch, Ultra und Keine Gnade (sowie Benutzerdefiniert mit Schatten). Fügt Echtzeit-Multi-Bounce-GI, weiche Schattenkanten, GTAO & SSGI-Farbreflexion, Kontakt-Schatten, HDR-Bloom und FXAA auf Ultra hinzu.",
 "news.3_1_0.intro":"Echtzeit-Global-Illumination aus Progressive Engine 0.2.0 – optional für die Grafikvoreinstellungen Hoch, Ultra und Keine Gnade.",
 "news.3_1_0.lighting":"Echtzeit-PE-0.2.0-Beleuchtung: Multi-Bounce-Sonnen-, Boden- und Fassadenlicht, weicher Schattenrandverlauf (9-Tap-Vogel-PCF auf Ultra), GTAO & Screen-Space-GI-Farbübertragung, Sonnen-Kontaktschatten sowie physischer HDR-Bloom mit ACES-Filmic-Tonemapping.",
-"news.3_1_0.engine":"Angetrieben von Progressive Engine v0.2.0: integriert die WebGPU-QuasiRay++-GI-/3D-Fluids-Basis (opt-in PE_WEBGPU), plattformübergreifendes 3D-Spatial-Audio & binäre WebSockets sowie die OpenGL-ES-3-/WebGL-2-HDR-Beleuchtungspipeline.",
+"news.3_1_0.engine":"Angetrieben von Progressive Engine v0.2.0: integriert die WebGPU-QuasiRay++-GI-/3D-Fluids-Basis (opt-in PE_WEBGPU), plattformübergreifendes 3D-Spatial-Audio & binäre WebSockets sowie die HDR-Beleuchtungspipeline für OpenGL ES 3 / WebGL 2.",
 "news.3_1_0.settings":"Optional je Grafikstufe: standardmäßig aktiv auf Hoch (ausgewogen) und Ultra / Keine Gnade (voll + FXAA), in den Grafikeinstellungen abschaltbar und ab Mittel abwärts deaktiviert für maximale Leistung auf schwächeren Geräten."
 }
