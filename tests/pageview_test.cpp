@@ -716,6 +716,60 @@ int main(int argc, char** argv) {
     plat::native::setViewport(412, 915, 1);
     pageview::layoutNow(412, 915);
     assert(bar.getBoundingClientRect().height > 0.0 && z.getBoundingClientRect().height > 0.0);
+
+    // 3.0.8: CSS object-fit: cover preserves image aspect ratio on portrait boxes (no vertical squishing)
+    // and canvas paint cache tracks canvases whose width/height starts at 0 and gets populated later.
+    ui.replaceChildren();
+    pageview::useSheets({R"(
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      #ui { position: fixed; inset: 0; }
+      .hero { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .late { position: absolute; left: 10px; top: 10px; width: 40px; height: 40px; }
+    )"});
+    // Build a 160x40 (4:1 landscape) image with red outer wings (x < 60 or x >= 100) and solid green center (60 <= x < 100).
+    // When rendered with object-fit: cover inside a 40x80 portrait box (1:2 aspect), the crop takes only the central 20px of width
+    // (x in [70..90]), so EVERY rendered pixel must be green (not red)! Under stretched fill, the red wings would cover 75% of the box.
+    Canvas srcImg(160, 40);
+    Ctx2D sg = srcImg.getContext2D();
+    sg.fillStyle("#ff0000");
+    sg.fillRect(0, 0, 160, 40);
+    sg.fillStyle("#00cc00");
+    sg.fillRect(60, 0, 40, 40);
+    const std::string dataUrl = srcImg.toDataURL("image/png");
+    const El hero = el("img", "hero");
+    hero.setAttribute("src", dataUrl);
+    ui.append(hero);
+    plat::native::setViewport(40, 80, 1);
+    pageview::paint(40, 80, 1.0);
+    plat::native::pump();
+    const pageview::Picture picCover = pageview::paint(40, 80, 1.0);
+    assert(picCover.rgba && picCover.width == 40 && picCover.height == 80);
+    // Check left edge, center, and right edge at mid-height: all must be green (G > 180, R < 40) because red wings are cropped out.
+    for (int px : {2, 20, 37}) {
+      const size_t off = (static_cast<size_t>(40) * 40 + static_cast<size_t>(px)) * 4;
+      assert(picCover.rgba[off + 1] > 180 && picCover.rgba[off + 0] < 40);
+    }
+
+    // Late-sized <canvas>: first paint happens while canvas is 0x0; once resized & drawn later without DOM mutation,
+    // pageview::paint must invalidate its cache and display the newly painted blue pixels automatically.
+    ui.replaceChildren();
+    const El lateEl = el("canvas", "late");
+    ui.append(lateEl);
+    plat::native::setViewport(80, 80, 1);
+    const pageview::Picture picBefore = pageview::paint(80, 80, 1.0);
+    const uint64_t verBefore = picBefore.version;
+    Canvas lateC(lateEl);
+    lateC.width(40);
+    lateC.height(40);
+    Ctx2D lg = lateC.getContext2D();
+    lg.fillStyle("#0066ff");
+    lg.fillRect(0, 0, 40, 40);
+    const pageview::Picture picAfter = pageview::paint(80, 80, 1.0);
+    assert(picAfter.version > verBefore && picAfter.rgba);
+    const size_t midOff = (static_cast<size_t>(30) * 80 + 30) * 4;
+    assert(picAfter.rgba[midOff + 2] > 200 && picAfter.rgba[midOff + 0] < 40);
+
     ui.replaceChildren();
   }
   std::printf("pageview_test: ok\n");

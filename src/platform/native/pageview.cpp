@@ -865,17 +865,46 @@ struct Painter {
       if (im) g.drawImage(im, cx, cy, cw, ch);
     } else if (n.tag == "canvas" && n.h) {
       const dom::El el = dom::El::of(n.h);
+      view().paintedCanvases.push_back(n.h);
       if (el.width() > 0 && el.height() > 0) {
         const Canvas c(el);
         g.drawImage(c, cx, cy, cw, ch);
-        view().paintedCanvases.push_back(n.h);
       }
     } else if (n.tag == "img") {
       auto it = view().images.find(n.attr("src"));
       if (it != view().images.end() && it->second.done && it->second.image) {
         const Image& im = it->second.image;
-        // object-fit: contain where the sheet says so, else fill
-        g.drawImage(im, cx, cy, cw, ch);
+        const double iw = im.width, ih = im.height;
+        if (iw > 0 && ih > 0 && st.objectFit != ObjectFit::Fill) {
+          if (st.objectFit == ObjectFit::Cover) {
+            const double imgAspect = iw / ih;
+            const double boxAspect = cw / ch;
+            double sx = 0, sy = 0, sw = iw, sh = ih;
+            if (imgAspect > boxAspect) {
+              sw = ih * boxAspect;
+              sx = (iw - sw) * 0.5;
+            } else {
+              sh = iw / boxAspect;
+              sy = (ih - sh) * 0.5;
+            }
+            g.drawImage(im, sx, sy, sw, sh, cx, cy, cw, ch);
+          } else if (st.objectFit == ObjectFit::Contain || st.objectFit == ObjectFit::ScaleDown) {
+            double sc = std::min(cw / iw, ch / ih);
+            if (st.objectFit == ObjectFit::ScaleDown) sc = std::min(1.0, sc);
+            const double dw = iw * sc, dh = ih * sc;
+            g.drawImage(im, 0, 0, iw, ih, cx + (cw - dw) * 0.5, cy + (ch - dh) * 0.5, dw, dh);
+          } else {
+            // ObjectFit::None: draw centered at natural size clipped to the content box.
+            g.save();
+            g.beginPath();
+            g.rect(cx, cy, cw, ch);
+            g.clip();
+            g.drawImage(im, cx + (cw - iw) * 0.5, cy + (ch - ih) * 0.5, iw, ih);
+            g.restore();
+          }
+        } else {
+          g.drawImage(im, cx, cy, cw, ch);
+        }
       }
     } else control(b);
   }
@@ -1363,7 +1392,8 @@ Picture paint(int width, int height, double ratio) {
   for (int c : v.paintedCanvases) {
     const dom::El el = dom::El::of(c);
     if (!el) continue;
-    key += "," + std::to_string(canvasNative::version(Canvas(el).getContext2D()));
+    key += "," + std::to_string(el.width()) + "x" + std::to_string(el.height()) + ":" +
+           std::to_string(canvasNative::version(Canvas(el).getContext2D()));
   }
   if (key == v.paintedKey && !v.pixels.empty()) return Picture{v.pixels.data(), pw, ph, v.picVersion};
   v.paintedCanvases.clear();
@@ -1391,7 +1421,12 @@ Picture paint(int width, int height, double ratio) {
   // (the key once more: the canvases painted are known now)
   key = std::to_string(v.builtVersion) + "/" + std::to_string(v.builtScrollVersion) + "/" + std::to_string(v.builtDirty) + "/" + std::to_string(pw) + "x" +
         std::to_string(ph) + "/" + std::to_string(v.picker) + "/" + std::to_string(static_cast<long>(v.pickerScroll));
-  for (int c : v.paintedCanvases) key += "," + std::to_string(canvasNative::version(Canvas(dom::El::of(c)).getContext2D()));
+  for (int c : v.paintedCanvases) {
+    const dom::El el = dom::El::of(c);
+    if (!el) continue;
+    key += "," + std::to_string(el.width()) + "x" + std::to_string(el.height()) + ":" +
+           std::to_string(canvasNative::version(Canvas(el).getContext2D()));
+  }
   v.paintedKey = key;
   v.picVersion++;
   v.paintMs += plat::nowMs() - started;

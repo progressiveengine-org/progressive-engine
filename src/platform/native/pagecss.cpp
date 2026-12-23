@@ -1999,6 +1999,10 @@ void Sheets::compute(const RNode& n, const Style* parent, const std::unordered_m
     if (l.find("gradient(") != std::string::npos) st.gradient = parseGradient(*bi, st.color);
     else if (startsWith(l, "url(")) st.backgroundImage = *bi;
   }
+  if (const std::string* of = get("object-fit")) {
+    const std::string l = lower(*of);
+    st.objectFit = l == "cover" ? ObjectFit::Cover : l == "contain" ? ObjectFit::Contain : l == "none" ? ObjectFit::None : l == "scale-down" ? ObjectFit::ScaleDown : ObjectFit::Fill;
+  }
   if (const std::string* o = get("opacity")) {
     double x;
     std::string unit;

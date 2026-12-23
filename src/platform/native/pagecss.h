@@ -97,6 +97,7 @@ enum class Position : uint8_t { Static, Relative, Absolute, Fixed, Sticky };
 enum class Overflow : uint8_t { Visible, Hidden, Auto, Scroll, Clip };
 enum class Align : uint8_t { Auto, Normal, Start, End, Center, Stretch, Baseline, SpaceBetween, SpaceAround, SpaceEvenly };
 enum class WhiteSpace : uint8_t { Normal, NoWrap, Pre, PreWrap, PreLine };
+enum class ObjectFit : uint8_t { Fill, Contain, Cover, None, ScaleDown };
 
 /** what an element shows (computed: lengths in pixels where they can be) */
 struct Style {
@@ -114,6 +115,7 @@ struct Style {
   Color background;
   std::shared_ptr<Gradient> gradient;
   std::string backgroundImage;   // url(…)
+  ObjectFit objectFit = ObjectFit::Fill;
   Color color{0, 0, 0, 1};
   double opacity = 1;
   bool visible = true;
