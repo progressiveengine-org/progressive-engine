@@ -149,6 +149,8 @@ struct ShaderParams {
   bool instancing = false;
   /** Emits `#define USE_INSTANCING_COLOR` in vertex and `#define USE_COLOR` in fragment (`attribute vec3 instanceColor`, slot 8). */
   bool instancingColor = false;
+  /** Emits `#define USE_SKINNING` and declares `skinIndex` / `skinWeight` vertex attributes (slots 9..10). */
+  bool skinning = false;
   /** Emits `#define USE_FOG` when the active `Scene` has a `Fog` and `Material::fog` is enabled. */
   bool fog = false;
   /** Emits `#define USE_SHADOWMAP` and `#define SHADOWMAP_TYPE_PCF` (further gated inside `buildShader()` by `lit && numDirLightShadows > 0`). */
@@ -235,7 +237,7 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
  * @param vertex         Output buffer receiving the vertex shader source.
  * @param fragment       Output buffer receiving the fragment shader source.
  */
-void buildDepthShader(bool instancing, bool alphaTestedMap, std::string& vertex, std::string& fragment);
+void buildDepthShader(bool instancing, bool alphaTestedMap, std::string& vertex, std::string& fragment, bool skinning = false);
 
 /**
  * @brief Returns the fixed OpenGL attribute location for a built-in attribute name.

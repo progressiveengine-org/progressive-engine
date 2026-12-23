@@ -547,6 +547,14 @@ struct Reader {
               std::vector<float> uv;
               if (floats(static_cast<int>(at.at("TEXCOORD_0").number), uv, c) && c == 2 && uv.size() / 2 == p.pos.size() / 3) p.uv = std::move(uv);
             }
+            if (at.at("JOINTS_0").isNumber()) {
+              std::vector<float> ji;
+              if (floats(static_cast<int>(at.at("JOINTS_0").number), ji, c) && c == 4 && ji.size() / 4 == p.pos.size() / 3) p.skinIndex = std::move(ji);
+            }
+            if (at.at("WEIGHTS_0").isNumber()) {
+              std::vector<float> wt;
+              if (floats(static_cast<int>(at.at("WEIGHTS_0").number), wt, c) && c == 4 && wt.size() / 4 == p.pos.size() / 3) p.skinWeight = std::move(wt);
+            }
             const size_t nv = p.pos.size() / 3;
             if (pj.at("indices").isNumber()) {
               std::vector<float> idx;
@@ -571,6 +579,38 @@ struct Reader {
     }
     const Json& nodes = doc.at("nodes");
     if (!nodes.isArray()) return fail(why, "the model has no nodes");
+    const Json& skins = doc.at("skins");
+    if (skins.isArray()) {
+      m.skins.reserve(skins.array.size());
+      for (const Json& sj : skins.array) {
+        SkinData sd;
+        sd.name = sj.at("name").asStr();
+        if (sj.at("joints").isArray()) {
+          sd.joints.reserve(sj.at("joints").array.size());
+          for (const Json& j : sj.at("joints").array) {
+            const int ni = static_cast<int>(num(j, -1));
+            if (ni >= 0 && static_cast<size_t>(ni) < nodes.array.size()) sd.joints.push_back(ni);
+          }
+        }
+        if (sj.at("inverseBindMatrices").isNumber()) {
+          std::vector<float> ibm;
+          int c = 0;
+          if (floats(static_cast<int>(sj.at("inverseBindMatrices").number), ibm, c) && c == 16) {
+            const size_t count = ibm.size() / 16;
+            sd.inverseBindMatrices.resize(count);
+            for (size_t i = 0; i < count; i++) {
+              for (int k = 0; k < 16; k++) {
+                sd.inverseBindMatrices[i].elements[k] = static_cast<double>(ibm[i * 16u + static_cast<size_t>(k)]);
+              }
+            }
+          }
+        }
+        if (sd.inverseBindMatrices.size() < sd.joints.size()) {
+          sd.inverseBindMatrices.resize(sd.joints.size());
+        }
+        m.skins.push_back(std::move(sd));
+      }
+    }
     m.nodes.reserve(nodes.array.size());
     for (const Json& n : nodes.array) {
       Node nd;
@@ -591,6 +631,10 @@ struct Reader {
         if (mi < 0 || static_cast<size_t>(mi) >= m.meshes.size()) return fail(why, "a mesh that is not there");
         nd.mesh = mi;
       }
+      if (n.at("skin").isNumber()) {
+        const int si = static_cast<int>(n.at("skin").number);
+        if (si >= 0 && static_cast<size_t>(si) < m.skins.size()) nd.skin = si;
+      }
       if (n.at("children").isArray()) {
         for (const Json& ch : n.at("children").array) {
           const int ci = static_cast<int>(num(ch, -1));
@@ -599,6 +643,53 @@ struct Reader {
         }
       }
       m.nodes.push_back(std::move(nd));
+    }
+    const Json& anims = doc.at("animations");
+    if (anims.isArray()) {
+      m.animations.reserve(anims.array.size());
+      for (const Json& aj : anims.array) {
+        AnimationClip clip;
+        clip.name = aj.at("name").asStr();
+        const Json& samplers = aj.at("samplers");
+        if (aj.at("channels").isArray() && samplers.isArray()) {
+          for (const Json& ch : aj.at("channels").array) {
+            const Json& tgt = ch.at("target");
+            if (!tgt.isObject()) continue;
+            const std::string pathStr = tgt.at("path").asStr();
+            AnimationTrack tr;
+            if (pathStr == "translation") tr.path = AnimPath::Translation;
+            else if (pathStr == "rotation") tr.path = AnimPath::Rotation;
+            else if (pathStr == "scale") tr.path = AnimPath::Scale;
+            else continue;
+            if (tgt.at("node").isNumber()) tr.targetNodeIndex = static_cast<int>(tgt.at("node").number);
+            if (tr.targetNodeIndex >= 0 && static_cast<size_t>(tr.targetNodeIndex) < m.nodes.size()) {
+              tr.targetNodeName = m.nodes[static_cast<size_t>(tr.targetNodeIndex)].name;
+            }
+            const int si = ch.at("sampler").isNumber() ? static_cast<int>(ch.at("sampler").number) : -1;
+            if (si < 0 || static_cast<size_t>(si) >= samplers.array.size()) continue;
+            const Json& sm = samplers.array[static_cast<size_t>(si)];
+            const std::string interp = sm.at("interpolation").asStr();
+            if (interp == "STEP") tr.interpolation = AnimInterpolation::Step;
+            else if (interp == "CUBICSPLINE") tr.interpolation = AnimInterpolation::CubicSpline;
+            else tr.interpolation = AnimInterpolation::Linear;
+            std::vector<float> times;
+            int c = 0;
+            if (sm.at("input").isNumber()) {
+              if (!floats(static_cast<int>(sm.at("input").number), times, c) || c != 1) continue;
+            }
+            std::vector<float> values;
+            if (sm.at("output").isNumber()) {
+              if (!floats(static_cast<int>(sm.at("output").number), values, c)) continue;
+            }
+            if (times.empty() || values.empty()) continue;
+            tr.times = std::move(times);
+            tr.values = std::move(values);
+            clip.duration = std::max(clip.duration, static_cast<double>(tr.times.back()));
+            clip.tracks.push_back(std::move(tr));
+          }
+        }
+        if (!clip.tracks.empty()) m.animations.push_back(std::move(clip));
+      }
     }
     m.roots = sceneRoots();
     bool first = true;
@@ -1688,6 +1779,8 @@ BuiltHierarchy buildHierarchy(const HierarchyModel& model, const MaterialMaker& 
       auto geo = make<BufferGeometry>();
       geo->setAttribute("position", attr(pr.pos, 3));
       if (!pr.uv.empty()) geo->setAttribute("uv", attr(pr.uv, 2));
+      if (!pr.skinIndex.empty()) geo->setAttribute("skinIndex", attr(pr.skinIndex, 4));
+      if (!pr.skinWeight.empty()) geo->setAttribute("skinWeight", attr(pr.skinWeight, 4));
       geo->setIndex(pr.index);
       if (!pr.normal.empty()) geo->setAttribute("normal", attr(pr.normal, 3));
       else geo->computeVertexNormals();
@@ -1695,6 +1788,15 @@ BuiltHierarchy buildHierarchy(const HierarchyModel& model, const MaterialMaker& 
       dst.emplace_back(std::move(geo), material(pr.material));
     }
   }
+
+  out.skeletons.resize(model.skins.size());
+  out.animations = model.animations;
+  std::vector<std::shared_ptr<Group>> builtNodes(model.nodes.size());
+  struct PendingSkin {
+    SkinnedMeshPtr mesh;
+    int skinIndex = -1;
+  };
+  std::vector<PendingSkin> pendingSkins;
 
   std::function<std::shared_ptr<Group>(int)> buildNode = [&](int ni) -> std::shared_ptr<Group> {
     if (ni < 0 || static_cast<size_t>(ni) >= model.nodes.size()) return nullptr;
@@ -1710,13 +1812,26 @@ BuiltHierarchy buildHierarchy(const HierarchyModel& model, const MaterialMaker& 
       g->quaternion.set(nd.rotation[0], nd.rotation[1], nd.rotation[2], nd.rotation[3]);
       g->scale.set(nd.scale[0], nd.scale[1], nd.scale[2]);
     }
+    builtNodes[static_cast<size_t>(ni)] = g;
     if (nd.mesh >= 0 && static_cast<size_t>(nd.mesh) < builtMeshes.size()) {
       for (const auto& [geo, mat] : builtMeshes[static_cast<size_t>(nd.mesh)]) {
-        auto mesh = make<Mesh>(geo, mat);
-        mesh->castShadow = !mat->transparent;
-        // Double-sided GLB meshes do not receive shadows to avoid self-shadowing artifacts on curved panels and interiors.
-        mesh->receiveShadow = !mat->transparent && mat->side != Side::Double;
-        g->add(mesh);
+        const bool canSkin = nd.skin >= 0 && static_cast<size_t>(nd.skin) < model.skins.size() &&
+                             geo->getAttribute("skinIndex") != nullptr && geo->getAttribute("skinWeight") != nullptr;
+        if (canSkin) {
+          auto sm = make<SkinnedMesh>(geo, mat);
+          sm->castShadow = !mat->transparent;
+          sm->receiveShadow = !mat->transparent && mat->side != Side::Double;
+          sm->normalizeSkinWeights();
+          g->add(sm);
+          out.skinnedMeshes.push_back(sm);
+          pendingSkins.push_back(PendingSkin{sm, nd.skin});
+        } else {
+          auto mesh = make<Mesh>(geo, mat);
+          mesh->castShadow = !mat->transparent;
+          // Double-sided GLB meshes do not receive shadows to avoid self-shadowing artifacts on curved panels and interiors.
+          mesh->receiveShadow = !mat->transparent && mat->side != Side::Double;
+          g->add(mesh);
+        }
       }
     }
     if (!nd.name.empty() && out.nodes.find(nd.name) == out.nodes.end()) out.nodes[nd.name] = g;
@@ -1728,6 +1843,36 @@ BuiltHierarchy buildHierarchy(const HierarchyModel& model, const MaterialMaker& 
 
   for (int r : model.roots) {
     if (auto rg = buildNode(r)) out.root->add(rg);
+  }
+
+  // Build skeletons pointing at the already-instantiated joint nodes.
+  for (size_t si = 0; si < model.skins.size(); si++) {
+    const SkinData& sd = model.skins[si];
+    std::vector<ObjectPtr> bones;
+    bones.reserve(sd.joints.size());
+    for (int ji : sd.joints) {
+      if (ji >= 0 && static_cast<size_t>(ji) < builtNodes.size() && builtNodes[static_cast<size_t>(ji)]) {
+        bones.push_back(builtNodes[static_cast<size_t>(ji)]);
+      } else {
+        bones.push_back(nullptr);
+      }
+    }
+    std::vector<Matrix4> inverses;
+    if (sd.inverseBindMatrices.size() == bones.size()) inverses = sd.inverseBindMatrices;
+    out.skeletons[si] = std::make_shared<Skeleton>(std::move(bones), std::move(inverses));
+  }
+
+  // Bind skinned meshes after world matrices are resolvable so bindMatrix matches the mesh world transform.
+  if (!pendingSkins.empty()) {
+    out.root->updateMatrixWorld(true);
+    for (const PendingSkin& ps : pendingSkins) {
+      if (ps.skinIndex >= 0 && static_cast<size_t>(ps.skinIndex) < out.skeletons.size()) {
+        ps.mesh->bind(out.skeletons[static_cast<size_t>(ps.skinIndex)]);
+      }
+    }
+    for (const SkeletonPtr& skel : out.skeletons) {
+      if (skel) skel->update();
+    }
   }
   return out;
 }
@@ -1765,6 +1910,22 @@ BuiltHierarchy cloneHierarchy(const BuiltHierarchy& src, const std::function<boo
   };
 
   std::function<ObjectPtr(const Object3D&)> cloneObj = [&](const Object3D& o) -> ObjectPtr {
+    if (o.type == ObjectType::SkinnedMesh) {
+      const auto& sm = static_cast<const SkinnedMesh&>(o);
+      auto nm = make<SkinnedMesh>(sm.geometry, mapMat(sm.material));
+      nm->bindMatrix.copy(sm.bindMatrix);
+      nm->bindMatrixInverse.copy(sm.bindMatrixInverse);
+      nm->skeleton = sm.skeleton;
+      nm->name = sm.name;
+      nm->position.copy(sm.position);
+      nm->quaternion.copy(sm.quaternion);
+      nm->scale.copy(sm.scale);
+      nm->visible = sm.visible;
+      nm->castShadow = sm.castShadow;
+      nm->receiveShadow = sm.receiveShadow;
+      nm->renderOrder = sm.renderOrder;
+      return nm;
+    }
     if (o.type == ObjectType::Mesh) {
       const auto& sm = static_cast<const Mesh&>(o);
       auto nm = make<Mesh>(sm.geometry, mapMat(sm.material));
@@ -1794,6 +1955,8 @@ BuiltHierarchy cloneHierarchy(const BuiltHierarchy& src, const std::function<boo
   dst.root = std::static_pointer_cast<Group>(cloneObj(*src.root));
   dst.materials.reserve(src.materials.size());
   for (const MaterialPtr& m : src.materials) dst.materials.push_back(mapMat(m));
+  dst.skeletons = src.skeletons;
+  dst.animations = src.animations;
   return dst;
 }
 

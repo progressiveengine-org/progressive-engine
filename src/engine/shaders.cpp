@@ -441,6 +441,7 @@ std::string shaderKey(const ShaderParams& p) {
     std::snprintf(lbuf, sizeof lbuf, "|l:%u", static_cast<unsigned>(p.lightingTier));
     key += lbuf;
   }
+  if (p.skinning) key += "|s:1";
   if (p.patch) key += "|p:" + p.patch->key;
   if (p.custom) {
     // (a ShaderMaterial: its own text is the key – two with the same text share a program)
@@ -514,6 +515,7 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
   pv += defines;
   line(pv, p.instancing, "#define USE_INSTANCING");
   line(pv, p.instancingColor, "#define USE_INSTANCING_COLOR");
+  line(pv, p.skinning, "#define USE_SKINNING");
   line(pv, effFog, "#define USE_FOG");
   line(pv, p.map, "#define USE_MAP");
   line(pv, p.map, "#define MAP_UV uv");
@@ -552,6 +554,10 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
         "\tattribute vec3 color;\n"
         "#endif\n"
         "\n";
+  if (p.skinning) {
+    pv += "in vec4 skinIndex;\n"
+          "in vec4 skinWeight;\n";
+  }
 
   // --- the fragment shader's head (WebGLProgram.js prefixFragment) ---
   std::string pf = "#version 300 es\n"
@@ -831,18 +837,45 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
  *   (`glDrawBuffers` is set to `GL_NONE`, so `pc_fragColor = vec4(1.0)` is a no-op
  *   output required only to keep the fragment stage well-formed on strict GLES 3 drivers).
  */
-void buildDepthShader(bool instancing, bool alphaTestedMap, std::string& vertex, std::string& fragment) {
+void buildDepthShader(bool instancing, bool alphaTestedMap, std::string& vertex, std::string& fragment, bool skinning) {
   vertex = "#version 300 es\nprecision highp float;\n";
   if (instancing) vertex += "#define USE_INSTANCING\n";
   if (alphaTestedMap) vertex += "#define USE_MAP\n";
+  if (skinning) vertex += "#define USE_SKINNING\n";
   vertex += "in vec3 position;\n"
-            "#ifdef USE_INSTANCING\nin mat4 instanceMatrix;\n#endif\n"
-            "#ifdef USE_MAP\nin vec2 uv;\nout vec2 vUv;\n#endif\n"
+            "#ifdef USE_INSTANCING\nin mat4 instanceMatrix;\n#endif\n";
+  if (skinning) vertex += "in vec4 skinIndex;\nin vec4 skinWeight;\n";
+  vertex += "#ifdef USE_MAP\nin vec2 uv;\nout vec2 vUv;\n#endif\n"
             "uniform mat4 modelMatrix;\n"
-            "uniform mat4 lightMatrix;\n"
-            "void main() {\n"
-            "  vec4 p = vec4( position, 1.0 );\n"
-            "#ifdef USE_INSTANCING\n  p = instanceMatrix * p;\n#endif\n"
+            "uniform mat4 lightMatrix;\n";
+  if (skinning) {
+    vertex += "uniform mat4 bindMatrix;\n"
+              "uniform mat4 bindMatrixInverse;\n"
+              "uniform highp sampler2D boneTexture;\n"
+              "mat4 getBoneMatrix( const in float i ) {\n"
+              "  int size = textureSize( boneTexture, 0 ).x;\n"
+              "  int j = int( i ) * 4;\n"
+              "  int x = j % size;\n"
+              "  int y = j / size;\n"
+              "  vec4 v1 = texelFetch( boneTexture, ivec2( x, y ), 0 );\n"
+              "  vec4 v2 = texelFetch( boneTexture, ivec2( x + 1, y ), 0 );\n"
+              "  vec4 v3 = texelFetch( boneTexture, ivec2( x + 2, y ), 0 );\n"
+              "  vec4 v4 = texelFetch( boneTexture, ivec2( x + 3, y ), 0 );\n"
+              "  return mat4( v1, v2, v3, v4 );\n"
+              "}\n";
+  }
+  vertex += "void main() {\n"
+            "  vec4 p = vec4( position, 1.0 );\n";
+  if (skinning) {
+    vertex += "  vec4 skinVertex = bindMatrix * p;\n"
+              "  vec4 skinned = vec4( 0.0 );\n"
+              "  skinned += getBoneMatrix( skinIndex.x ) * skinVertex * skinWeight.x;\n"
+              "  skinned += getBoneMatrix( skinIndex.y ) * skinVertex * skinWeight.y;\n"
+              "  skinned += getBoneMatrix( skinIndex.z ) * skinVertex * skinWeight.z;\n"
+              "  skinned += getBoneMatrix( skinIndex.w ) * skinVertex * skinWeight.w;\n"
+              "  p = vec4( ( bindMatrixInverse * skinned ).xyz, 1.0 );\n";
+  }
+  vertex += "#ifdef USE_INSTANCING\n  p = instanceMatrix * p;\n#endif\n"
             "#ifdef USE_MAP\n  vUv = uv;\n#endif\n"
             "  gl_Position = lightMatrix * ( modelMatrix * p );\n"
             "}\n";

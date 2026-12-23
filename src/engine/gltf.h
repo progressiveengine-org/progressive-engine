@@ -52,6 +52,7 @@
 
 #include "core/task.h"
 #include "engine/engine.h"
+#include "engine/skinning.h"
 #include "platform/plat.h"
 
 namespace fs::gltf {
@@ -122,6 +123,10 @@ struct Primitive {
   std::vector<float> normal;
   /** Tightly packed `TEXCOORD_0` UV coordinates (`2 * numVertices` floats, top-left origin, or empty). */
   std::vector<float> uv;
+  /** Tightly packed `JOINTS_0` skin joint indices (`4 * numVertices` floats, or empty if absent). */
+  std::vector<float> skinIndex;
+  /** Tightly packed `WEIGHTS_0` skin weights (`4 * numVertices` floats, or empty if absent). */
+  std::vector<float> skinWeight;
   /** Triangle vertex indices (`3 * numTriangles` entries, truncated to a multiple of 3). */
   std::vector<uint32_t> index;
   /** Index into `materials` (`-1` selects the default light-gray Lambert material). */
@@ -338,8 +343,21 @@ struct Node {
   std::array<double, 16> matrix{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
   /** Index into `HierarchyModel::meshes`, or `-1` for transform-only pivot/group nodes. */
   int mesh = -1;
+  /** Index into `HierarchyModel::skins`, or `-1` for non-skinned nodes. */
+  int skin = -1;
   /** Indices of direct child nodes in `HierarchyModel::nodes`. */
   std::vector<int> children;
+};
+
+/**
+ * @brief Parsed glTF 2.0 skin definition (`skins[]` entry).
+ */
+struct SkinData {
+  std::string name;
+  /** Indices into `HierarchyModel::nodes` for each joint. */
+  std::vector<int> joints;
+  /** Per-joint inverse bind matrices (column-major, identity-filled if omitted in source). */
+  std::vector<Matrix4> inverseBindMatrices;
 };
 
 /**
@@ -364,6 +382,10 @@ struct HierarchyModel {
   std::vector<int> roots;
   std::vector<Material> materials;
   std::vector<Image> images;
+  /** Parsed glTF `skins[]` entries. */
+  std::vector<SkinData> skins;
+  /** Parsed glTF `animations[]` clips. */
+  std::vector<AnimationClip> animations;
   /** World-space bounding box `[minX, minY, minZ, maxX, maxY, maxZ]` evaluated across the rest-pose tree. */
   std::array<double, 6> box{0, 0, 0, 0, 0, 0};
   size_t triangles = 0;
@@ -383,6 +405,12 @@ struct BuiltHierarchy {
   std::unordered_map<std::string, std::shared_ptr<Group>> nodes;
   /** Built engine materials indexed by glTF material index (`material->name` holds the glTF material name). */
   std::vector<MaterialPtr> materials;
+  /** Built skinned meshes created from glTF skinned nodes. */
+  std::vector<SkinnedMeshPtr> skinnedMeshes;
+  /** Built skeletons corresponding to glTF `skins[]`. */
+  std::vector<SkeletonPtr> skeletons;
+  /** Parsed animation clips copied from the glTF `animations[]`. */
+  std::vector<AnimationClip> animations;
 };
 
 /**

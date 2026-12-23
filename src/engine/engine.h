@@ -595,7 +595,7 @@ MaterialPtr shaderMaterial(const std::string& vertexShader, const std::string& f
 // Object3D and what is made of it
 // ---------------------------------------------------------------------------
 
-enum class ObjectType { Object3D, Group, Scene, Mesh, InstancedMesh, Sprite, Points, Line, LineSegments, LOD, Camera, Light };
+enum class ObjectType { Object3D, Group, Scene, Mesh, InstancedMesh, Sprite, Points, Line, LineSegments, LOD, Camera, Light, SkinnedMesh };
 
 class Object3D;
 using ObjectPtr = std::shared_ptr<Object3D>;
@@ -687,6 +687,11 @@ class Object3D : public std::enable_shared_from_this<Object3D> {
   Object3D(const Object3D&) = delete;
   Object3D& operator=(const Object3D&) = delete;
 
+  /** true for drawable mesh objects (Mesh and SkinnedMesh) */
+  bool isMesh() const { return type == ObjectType::Mesh || type == ObjectType::SkinnedMesh; }
+  /** true for skinned mesh objects using GPU boneTexture deformation */
+  bool isSkinnedMesh() const { return type == ObjectType::SkinnedMesh; }
+
   /** add(child): it leaves the parent it had */
   Object3D& add(const ObjectPtr& child);
   template <class A, class B, class... Rest>
@@ -762,6 +767,7 @@ class Mesh : public Object3D {
 
  protected:
   Mesh(ObjectType t, GeometryPtr g, MaterialPtr m) : Object3D(t), geometry(std::move(g)), material(std::move(m)) {}
+  Mesh(ObjectType t, GeometryPtr g, std::vector<MaterialPtr> ms) : Object3D(t), geometry(std::move(g)), materials(std::move(ms)) {}
 };
 
 /** `new THREE.InstancedMesh(geometry, material, count)` */

@@ -72,6 +72,7 @@
 
 #include "engine/gpu.h"
 #include "engine/shaders.h"
+#include "engine/skinning.h"
 #include "platform/glhost.h"
 
 #if defined(__EMSCRIPTEN__) || defined(FS_NATIVE_GL)
@@ -97,9 +98,9 @@ namespace {
 enum class U : uint8_t {
   Custom,
   // once per object
-  ModelMatrix, ModelViewMatrix, NormalMatrix, ReceiveShadow, Center,
+  ModelMatrix, ModelViewMatrix, NormalMatrix, ReceiveShadow, Center, BindMatrix, BindMatrixInverse,
   // once per material
-  Diffuse, Opacity, Emissive, Map, MapTransform, AlphaMap, AlphaMapTransform, EmissiveMap, EmissiveMapTransform, UvTransform, AlphaTest, Specular, Shininess, Size, Scale, Rotation,
+  Diffuse, Opacity, Emissive, Map, MapTransform, AlphaMap, AlphaMapTransform, EmissiveMap, EmissiveMapTransform, UvTransform, AlphaTest, Specular, Shininess, Size, Scale, Rotation, BoneTexture,
   // once per frame
   ProjectionMatrix, ViewMatrix, CameraPosition, Origin, IsOrthographic, FogColor, FogNear, FogFar, ToneMappingExposure, AmbientLightColor, LightProbe,
   DirDirection, DirColor, HemiDirection, HemiSky, HemiGround,
@@ -145,6 +146,8 @@ struct Program {
   int alphaMapUnit = -1;
   /** the unit of the material's emissive map (-1: the program has none) */
   int emissiveMapUnit = -1;
+  /** dedicated texture unit for skinned skeleton boneTexture (-1: no skinning in this program) */
+  int boneTextureUnit = -1;
 };
 
 /** The programs of one material: one per combination of what the object and the frame add. */
@@ -168,6 +171,9 @@ const NameKind PLAIN[] = {
     {"normalMatrix", U::NormalMatrix, 0},
     {"receiveShadow", U::ReceiveShadow, 0},
     {"center", U::Center, 0},
+    {"bindMatrix", U::BindMatrix, 0},
+    {"bindMatrixInverse", U::BindMatrixInverse, 0},
+    {"boneTexture", U::BoneTexture, 1},
     {"diffuse", U::Diffuse, 1},
     {"opacity", U::Opacity, 1},
     {"emissive", U::Emissive, 1},
@@ -353,10 +359,11 @@ Program* linkProgram(const std::string& vs, const std::string& fs, const std::st
     if (s.loc < 0) continue;
     int group = classify(s.name, s);
     if (isSampler(type)) {
-      // (the diffuse map is unit 0, the shadow map unit 1, the game's own from 2 on)
-      s.unit = s.kind == U::Map ? 0 : s.kind == U::ShadowMap ? 1 : p->nextUnit++;
+      // (the diffuse map is unit 0, the shadow map unit 1, boneTexture unit 11, the game's own from 2 on)
+      s.unit = s.kind == U::Map ? 0 : s.kind == U::ShadowMap ? 1 : s.kind == U::BoneTexture ? 11 : p->nextUnit++;
       if (s.kind == U::AlphaMap) p->alphaMapUnit = s.unit;
       if (s.kind == U::EmissiveMap) p->emissiveMapUnit = s.unit;
+      if (s.kind == U::BoneTexture) p->boneTextureUnit = s.unit;
       glUniform1i(s.loc, s.unit);
     }
     if (s.kind == U::Custom && s.name.size() > 3 && s.name.compare(s.name.size() - 3, 3, "[0]") == 0) s.name.resize(s.name.size() - 3);
@@ -502,7 +509,7 @@ struct Renderer::Impl {
   explicit Impl(Renderer& owner) : r(owner) {}
 
   std::unordered_map<std::string, Program*> programs;
-  Program* depthPrograms[4] = {nullptr, nullptr, nullptr, nullptr};
+  Program* depthPrograms[8] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
   uint32_t implContextGen = 0;
   uint32_t nextBufferGen = 0;
   uint32_t frameStamp = 0;
@@ -1589,6 +1596,9 @@ struct Renderer::Impl {
     const bool screen = !r.target_;
     const bool instanced = o.type == ObjectType::InstancedMesh;
     const bool instColor = instanced && static_cast<InstancedMesh&>(o).instanceColor != nullptr;
+    const bool skinned = o.type == ObjectType::SkinnedMesh && static_cast<SkinnedMesh&>(o).skeleton != nullptr &&
+                         static_cast<SkinnedMesh&>(o).skeleton->boneTexture != nullptr &&
+                         g.getAttribute("skinIndex") != nullptr && g.getAttribute("skinWeight") != nullptr;
     const bool lit = m.type == MaterialType::Lambert || m.type == MaterialType::Phong || m.type == MaterialType::Shader;
     const RenderDebugFlags dbg = r.debug;
     const bool fog = scene && scene->fog && m.fog && !dbg.disableFog && dbg.mode == RenderDebugMode::Off;
@@ -1602,7 +1612,7 @@ struct Renderer::Impl {
                                    ? r.lighting.tier
                                    : LightingTier::Classic;
     const uint64_t variant = (instanced ? 1ull : 0ull) | (instColor ? 2ull : 0ull) | (fog ? 4ull : 0ull) | (shadows ? 8ull : 0ull) | (tone ? 16ull : 0ull) | (screen ? 32ull : 0ull) | (normals ? 64ull : 0ull) |
-                             (alphas ? 128ull : 0ull) |
+                             (alphas ? 128ull : 0ull) | (skinned ? (1ull << 44) : 0ull) |
                              (static_cast<uint64_t>(lights.dir.size()) << 8) | (static_cast<uint64_t>(lights.hemi.size()) << 12) |
                              (static_cast<uint64_t>(lights.spot.size()) << 16) | (static_cast<uint64_t>(lights.point.size()) << 20) |
                              (static_cast<uint64_t>(lights.dirShadows) << 24) | (static_cast<uint64_t>(dbg.variantBits()) << 32) |
@@ -1627,6 +1637,7 @@ struct Renderer::Impl {
     p.vertexAlphas = alphas;
     p.instancing = instanced;
     p.instancingColor = instColor;
+    p.skinning = skinned;
     p.fog = fog;
     p.shadowMap = shadows;
     p.doubleSided = m.side == Side::Double;
@@ -1749,11 +1760,11 @@ struct Renderer::Impl {
     }
   }
 
-  Program* depthProgram(bool instancing, bool map) {
-    int i = (instancing ? 1 : 0) | (map ? 2 : 0);
+  Program* depthProgram(bool instancing, bool map, bool skinning = false) {
+    int i = (instancing ? 1 : 0) | (map ? 2 : 0) | (skinning ? 4 : 0);
     if (!depthPrograms[i]) {
       std::string vs, fsrc;
-      buildDepthShader(instancing, map, vs, fsrc);
+      buildDepthShader(instancing, map, vs, fsrc, skinning);
       depthPrograms[i] = linkProgram(vs, fsrc, "the shadow map");
       curProgram = depthPrograms[i]->id;
     }
@@ -2217,6 +2228,12 @@ struct Renderer::Impl {
           break;
         }
         case U::ReceiveShadow: setUniform1i(s, o.receiveShadow ? 1 : 0); break;
+        case U::BindMatrix:
+          if (o.type == ObjectType::SkinnedMesh) setMat4(s, static_cast<SkinnedMesh&>(o).bindMatrix);
+          break;
+        case U::BindMatrixInverse:
+          if (o.type == ObjectType::SkinnedMesh) setMat4(s, static_cast<SkinnedMesh&>(o).bindMatrixInverse);
+          break;
         case U::Center:
           if (o.type == ObjectType::Sprite) {
             const Vector2& c = static_cast<Sprite&>(o).center;
@@ -2302,6 +2319,7 @@ struct Renderer::Impl {
         }
         break;
       case ObjectType::Mesh:
+      case ObjectType::SkinnedMesh:
       case ObjectType::InstancedMesh:
       case ObjectType::Points:
       case ObjectType::Line:
@@ -2310,7 +2328,7 @@ struct Renderer::Impl {
           Mesh& m = static_cast<Mesh&>(o);
           if (!m.geometry) break;
           BufferGeometry& g = *m.geometry;
-          if (collectCasters && o.castShadow && (o.type == ObjectType::Mesh || o.type == ObjectType::InstancedMesh)) {
+          if (collectCasters && o.castShadow && (o.type == ObjectType::Mesh || o.type == ObjectType::SkinnedMesh || o.type == ObjectType::InstancedMesh)) {
             Material* cm = m.material ? m.material.get() : (!m.materials.empty() ? m.materials[0].get() : nullptr);
             // Transparent non-alphaTest overlays (glass, decals, lamp quads) should not cast opaque depth shadows.
             if (cm && cm->visible && (!cm->transparent || cm->alphaTest > 0.0)) casters.push_back(Item{&o, &g, cm, 0, 0, 0, 0, nullptr, 0});
@@ -2452,8 +2470,12 @@ struct Renderer::Impl {
         r.perfStats.stateSkips += 4;
       }
       setObjectUniforms(p, o);
-      const bool mirrored = (o.type == ObjectType::Mesh || o.type == ObjectType::InstancedMesh) && isMirrored3x3(o.matrixWorld);
+      const bool mirrored = (o.type == ObjectType::Mesh || o.type == ObjectType::SkinnedMesh || o.type == ObjectType::InstancedMesh) && isMirrored3x3(o.matrixWorld);
       if (!overdraw) setSide(m.side, mirrored);
+      if (p.boneTextureUnit >= 0 && o.type == ObjectType::SkinnedMesh) {
+        auto& sm = static_cast<SkinnedMesh&>(o);
+        if (sm.skeleton && sm.skeleton->boneTexture) useTexture(p.boneTextureUnit, *sm.skeleton->boneTexture);
+      }
       useGeometry(*it.geometry, it.object, p);
       GLenum mode = o.type == ObjectType::Points ? GL_POINTS : o.type == ObjectType::LineSegments ? GL_LINES : o.type == ObjectType::Line ? GL_LINE_STRIP : GL_TRIANGLES;
       drawCall(it, mode);
@@ -2568,8 +2590,11 @@ struct Renderer::Impl {
       }
       Material& m = *it.material;
       const bool alphaMap = m.map != nullptr && m.alphaTest > 0 && it.geometry->uvRaw() != nullptr;
+      const bool skinned = o.type == ObjectType::SkinnedMesh && static_cast<SkinnedMesh&>(o).skeleton != nullptr &&
+                           static_cast<SkinnedMesh&>(o).skeleton->boneTexture != nullptr &&
+                           it.geometry->getAttribute("skinIndex") != nullptr && it.geometry->getAttribute("skinWeight") != nullptr;
       Item entry = it;
-      entry.renderOrder = (alphaMap ? 2 : 0) | (instanced ? 1 : 0);
+      entry.renderOrder = (alphaMap ? 2 : 0) | (instanced ? 1 : 0) | (skinned ? 4 : 0);
       shadowDraw.push_back(entry);
     }
     std::sort(shadowDraw.begin(), shadowDraw.end(), [](const Item& a, const Item& b) {
@@ -2595,7 +2620,8 @@ struct Renderer::Impl {
       Material& m = *it.material;
       const bool instanced = (it.renderOrder & 1) != 0;
       const bool map = (it.renderOrder & 2) != 0;
-      Program& p = *depthProgram(instanced, map);
+      const bool skin = (it.renderOrder & 4) != 0;
+      Program& p = *depthProgram(instanced, map, skin);
       if (!p.ok) continue;
       useProgram(p);
       const uint32_t pbit = 1u << static_cast<uint32_t>(it.renderOrder);
@@ -2608,8 +2634,15 @@ struct Renderer::Impl {
         lastDepthProg = &p;
         lastAlphaMatId = 0;
       }
-      for (Slot& s : p.object)
+      for (Slot& s : p.object) {
         if (s.kind == U::ModelMatrix) setMat4(s, (originX != 0.0 || originZ != 0.0) ? relativeModel(o.matrixWorld) : o.matrixWorld);
+        else if (skin && s.kind == U::BindMatrix) setMat4(s, static_cast<SkinnedMesh&>(o).bindMatrix);
+        else if (skin && s.kind == U::BindMatrixInverse) setMat4(s, static_cast<SkinnedMesh&>(o).bindMatrixInverse);
+      }
+      if (skin && p.boneTextureUnit >= 0) {
+        auto& sm = static_cast<SkinnedMesh&>(o);
+        if (sm.skeleton && sm.skeleton->boneTexture) useTexture(p.boneTextureUnit, *sm.skeleton->boneTexture);
+      }
       if (map && lastAlphaMatId != m.id) {
         lastAlphaMatId = m.id;
         for (Slot& s : p.material) {

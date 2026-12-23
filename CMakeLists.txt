@@ -300,6 +300,7 @@ if(PE_TESTS)
   set(PE_TEST_TARGETS
     threadpool_test
     engine_test
+    skinning_test
     math_test
     input_test
     hidreport_test
