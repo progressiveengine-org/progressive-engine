@@ -194,11 +194,16 @@ Response winhttpFetch(const Request& request) {
 
 namespace {
 
+struct OutFrame {
+  bool binary = false;
+  std::string data;
+};
+
 struct Shared {
   std::mutex m;
   std::condition_variable cv;
-  /** text messages to send */
-  std::deque<std::string> out;
+  /** frames to send (text or binary) */
+  std::deque<OutFrame> out;
   std::atomic<int> state{0};
   bool closeAsked = false;
   int closeCode = 1000;
@@ -220,7 +225,15 @@ class WebSocketWin : public WebSocket {
     if (sh->state.load() != 1) return;
     {
       std::lock_guard<std::mutex> lock(sh->m);
-      sh->out.push_back(text);
+      sh->out.push_back(OutFrame{false, text});
+    }
+    sh->cv.notify_all();
+  }
+  void sendBinary(const std::uint8_t* data, std::size_t size) override {
+    if (sh->state.load() != 1) return;
+    {
+      std::lock_guard<std::mutex> lock(sh->m);
+      sh->out.push_back(OutFrame{true, size ? std::string(reinterpret_cast<const char*>(data), size) : std::string()});
     }
     sh->cv.notify_all();
   }
@@ -274,7 +287,7 @@ void receive(std::shared_ptr<WebSocketWin> ws, HINTERNET socket) {
     }
     if (type == WINHTTP_WEB_SOCKET_UTF8_FRAGMENT_BUFFER_TYPE || type == WINHTTP_WEB_SOCKET_BINARY_FRAGMENT_BUFFER_TYPE) {
       message.append(buf.data(), got);
-      binary = type == WINHTTP_WEB_SOCKET_BINARY_FRAGMENT_BUFFER_TYPE;
+      if (type == WINHTTP_WEB_SOCKET_BINARY_FRAGMENT_BUFFER_TYPE) binary = true;
       if (message.size() > (1u << 24)) {
         code = 1009;
         break;
@@ -282,12 +295,24 @@ void receive(std::shared_ptr<WebSocketWin> ws, HINTERNET socket) {
       continue;
     }
     message.append(buf.data(), got);
-    // (binary messages: the game sends and expects none – not handed on, as the browser's typeof check drops them)
-    if (type == WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE && !binary)
+    binary = binary || type == WINHTTP_WEB_SOCKET_BINARY_MESSAGE_BUFFER_TYPE;
+    if (binary) {
+      std::string raw = std::move(message);
+      message.clear();
+      if (type == WINHTTP_WEB_SOCKET_BINARY_MESSAGE_BUFFER_TYPE || type == WINHTTP_WEB_SOCKET_BINARY_FRAGMENT_BUFFER_TYPE) {
+        std::vector<std::uint8_t> bytes(raw.begin(), raw.end());
+        tell(ws, [b = std::move(bytes)](WebSocketWin& s) {
+          if (s.sh->state.load() == 1 && s.onbinary) s.onbinary(b);
+        });
+      }
+    } else if (type == WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE) {
       tell(ws, [m = std::move(message)](WebSocketWin& s) {
         if (s.sh->state.load() == 1 && s.onmessage) s.onmessage(m);
       });
-    message.clear();
+      message.clear();
+    } else {
+      message.clear();
+    }
     binary = false;
   }
   {
@@ -336,7 +361,7 @@ void run(std::shared_ptr<WebSocketWin> ws, std::string url) {
   bool sentClose = false, broken = false;
   std::chrono::steady_clock::time_point closeAt;
   for (;;) {
-    std::deque<std::string> out;
+    std::deque<OutFrame> out;
     bool closeNow = false;
     int closeCode = 1000;
     std::string closeReason;
@@ -352,8 +377,9 @@ void run(std::shared_ptr<WebSocketWin> ws, std::string url) {
         closeReason = sh->closeReason;
       }
     }
-    for (std::string& m : out)
-      if (!sentClose && WinHttpWebSocketSend(socket, WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE, m.data(), static_cast<DWORD>(m.size())) != NO_ERROR)
+    for (OutFrame& f : out)
+      if (!sentClose && WinHttpWebSocketSend(socket, f.binary ? WINHTTP_WEB_SOCKET_BINARY_MESSAGE_BUFFER_TYPE : WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE,
+                                             f.data.data(), static_cast<DWORD>(f.data.size())) != NO_ERROR)
         broken = true;
     if (broken) break;
     if (closeNow) {

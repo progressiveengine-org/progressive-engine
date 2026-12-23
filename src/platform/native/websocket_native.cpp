@@ -200,6 +200,7 @@ class WebSocketNative : public WebSocket, public std::enable_shared_from_this<We
 
   int readyState() const override { return sh->state.load(); }
   void send(const std::string& text) override;
+  void sendBinary(const std::uint8_t* data, std::size_t size) override;
   void close(int code, const std::string& reason) override {
     std::lock_guard<std::mutex> lock(sh->m);
     if (sh->state.load() >= 2) return;
@@ -211,11 +212,11 @@ class WebSocketNative : public WebSocket, public std::enable_shared_from_this<We
 };
 
 /** a frame from us: FIN, the opcode, masked (a client must mask) */
-std::string frame(int opcode, const std::string& payload) {
+std::string frameBytes(int opcode, const uint8_t* data, size_t n) {
   static thread_local std::mt19937 rnd{std::random_device{}()};
   std::string f;
+  f.reserve(n + 14);
   f += static_cast<char>(0x80 | opcode);
-  const size_t n = payload.size();
   if (n < 126) f += static_cast<char>(0x80 | n);
   else if (n < 65536) {
     f += static_cast<char>(0x80 | 126);
@@ -229,13 +230,24 @@ std::string frame(int opcode, const std::string& payload) {
   const uint32_t r = rnd();
   for (int i = 0; i < 4; i++) mask[i] = static_cast<uint8_t>(r >> (i * 8));
   f.append(reinterpret_cast<const char*>(mask), 4);
-  for (size_t i = 0; i < n; i++) f += static_cast<char>(payload[i] ^ mask[i % 4]);
+  for (size_t i = 0; i < n; i++) f += static_cast<char>(data[i] ^ mask[i % 4]);
   return f;
+}
+
+std::string frame(int opcode, const std::string& payload) {
+  return frameBytes(opcode, reinterpret_cast<const uint8_t*>(payload.data()), payload.size());
 }
 
 void WebSocketNative::send(const std::string& text) {
   if (sh->state.load() != 1) return;
   std::string f = frame(1, text);
+  std::lock_guard<std::mutex> lock(sh->m);
+  sh->out.push_back(std::move(f));
+}
+
+void WebSocketNative::sendBinary(const std::uint8_t* data, std::size_t size) {
+  if (sh->state.load() != 1) return;
+  std::string f = frameBytes(2, data, size);
   std::lock_guard<std::mutex> lock(sh->m);
   sh->out.push_back(std::move(f));
 }
@@ -519,6 +531,8 @@ void run(std::shared_ptr<WebSocketNative> ws, std::string url) {
     if (s.sh->state.load() == 1 && s.onopen) s.onopen();
   });
   std::string message;
+  std::vector<uint8_t> binMessage;
+  int fragOpcode = 0;
   bool sentClose = false;
   double sinceClose = 0;
   int code = 1006;
@@ -594,14 +608,36 @@ void run(std::shared_ptr<WebSocketNative> ws, std::string url) {
       const int op = b0 & 0x0f;
       const bool fin = (b0 & 0x80) != 0;
       if (op == 1 || op == 2 || op == 0) {
-        message += payload;
-        if (fin) {
-          std::string m = std::move(message);
+        if (op != 0) {
+          fragOpcode = op;
           message.clear();
-          // (binary messages: the game sends and expects none – not handed on, as the browser's typeof check drops them)
-          if (op != 2) tell(ws, [m = std::move(m)](WebSocketNative& s) {
-            if (s.sh->state.load() == 1 && s.onmessage) s.onmessage(m);
-          });
+          binMessage.clear();
+        }
+        if (fragOpcode == 2) {
+          binMessage.insert(binMessage.end(), payload.begin(), payload.end());
+          if (binMessage.size() > (1u << 24)) {
+            done = true;
+            code = 1009;
+            break;
+          }
+          if (fin) {
+            std::vector<uint8_t> b = std::move(binMessage);
+            binMessage.clear();
+            fragOpcode = 0;
+            tell(ws, [b = std::move(b)](WebSocketNative& s) {
+              if (s.sh->state.load() == 1 && s.onbinary) s.onbinary(b);
+            });
+          }
+        } else {
+          message += payload;
+          if (fin) {
+            std::string m = std::move(message);
+            message.clear();
+            fragOpcode = 0;
+            tell(ws, [m = std::move(m)](WebSocketNative& s) {
+              if (s.sh->state.load() == 1 && s.onmessage) s.onmessage(m);
+            });
+          }
         }
       } else if (op == 9) {
         const std::string pong = frame(10, payload);

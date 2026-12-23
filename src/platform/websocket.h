@@ -16,9 +16,12 @@
  */
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace fs::plat {
 
@@ -29,10 +32,18 @@ class WebSocket {
   virtual int readyState() const = 0;
   /** a text message (dropped when the socket is not open) */
   virtual void send(const std::string& text) = 0;
+  /** a binary message (RFC 6455 opcode 0x2; dropped when the socket is not open) */
+  virtual void sendBinary(const std::uint8_t* data, std::size_t size) {
+    (void)data;
+    (void)size;
+  }
+  void sendBinary(const std::vector<std::uint8_t>& bytes) { sendBinary(bytes.data(), bytes.size()); }
   virtual void close(int code = 1000, const std::string& reason = "") = 0;
 
   std::function<void()> onopen;
   std::function<void(const std::string& text)> onmessage;
+  /** binary message callback (RFC 6455 opcode 0x2 / WebSocket ArrayBuffer) */
+  std::function<void(const std::vector<std::uint8_t>& bytes)> onbinary;
   /** the close event: its code (1006: the connection broke, or never came) and reason */
   std::function<void(int code, const std::string& reason)> onclose;
   std::function<void()> onerror;

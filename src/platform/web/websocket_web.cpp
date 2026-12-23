@@ -9,6 +9,7 @@
 extern "C" {
 void fsp_ws_open(int id, const char* url);
 int fsp_ws_send(int id, const char* text);
+int fsp_ws_send_binary(int id, const uint8_t* data, int len);
 void fsp_ws_close(int id, int code, const char* reason);
 int fsp_ws_state(int id);
 }
@@ -33,6 +34,9 @@ class WebSocketWeb : public WebSocket {
   int readyState() const override { return closed ? 3 : fsp_ws_state(id); }
   void send(const std::string& text) override {
     if (!closed) fsp_ws_send(id, text.c_str());
+  }
+  void sendBinary(const std::uint8_t* data, std::size_t size) override {
+    if (!closed) fsp_ws_send_binary(id, data, static_cast<int>(size));
   }
   void close(int code, const std::string& reason) override {
     if (!closed) fsp_ws_close(id, code, reason.c_str());
@@ -69,5 +73,18 @@ extern "C" EMSCRIPTEN_KEEPALIVE void fsx_ws_event(int id, int kind, int code, co
     if (s->onclose) s->onclose(code, text ? std::string(text) : std::string());
   } else if (kind == 3) {
     if (s->onerror) s->onerror();
+  }
+}
+
+/** a binary message of socket `id` */
+extern "C" EMSCRIPTEN_KEEPALIVE void fsx_ws_binary(int id, const uint8_t* data, int len) {
+  auto& all = fs::plat::sockets();
+  auto it = all.find(id);
+  if (it == all.end()) return;
+  std::shared_ptr<fs::plat::WebSocketWeb> s = it->second;
+  if (s->onbinary) {
+    std::vector<std::uint8_t> bytes;
+    if (len > 0 && data) bytes.assign(data, data + len);
+    s->onbinary(bytes);
   }
 }

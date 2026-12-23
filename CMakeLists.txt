@@ -305,6 +305,7 @@ if(PE_TESTS)
     canvas_native_test
     i18n_test
     audio_test
+    audio3d_test
     audio_music_test
     audio_soundscape300_test
     audio_speech_test
