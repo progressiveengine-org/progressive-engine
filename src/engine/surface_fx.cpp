@@ -173,7 +173,7 @@ void SurfaceWetnessSystem::registerMaterial(const MaterialPtr& material,
   entry.porosity = clampRange(porosity, 0.0, 1.0, 0.85);
   entry.max_shininess = clampRange(max_shininess, 10.0, 300.0, 145.0);
 
-  if (attach_micro_relief_patch && !material->patch) {
+  if (attach_micro_relief_patch && !material->patch && isWettableMaterial(material)) {
     if (!shared_patch_) {
       shared_patch_ = createMicroReliefNormalPatch(&uniforms_);
     }
