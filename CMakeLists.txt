@@ -326,6 +326,8 @@ if(PE_TESTS)
     pagereset_test
     websocket_test
     spatial_bvh_test
+    navmesh3d_test
+    atmosphere_test
     net_primitives_test
     worldedit_test
     renderer_perf_test
