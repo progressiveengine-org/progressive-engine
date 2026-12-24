@@ -76,7 +76,9 @@ if(PE_WASM)
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/i18n/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/input/*.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/input/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/net/*.cpp")
   list(FILTER PE_WASM_SOURCES EXCLUDE REGEX "/src/platform/(native|sdl)/")
   file(GLOB PE_WASM_JS_LIBS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/web/library_*.js")
 
@@ -203,7 +205,7 @@ endif()
 
 # Core engine layer libraries.
 set(PE_LAYERS "")
-foreach(layer core platform engine i18n audio input)
+foreach(layer core platform engine i18n audio input spatial net)
   file(GLOB_RECURSE layer_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/${layer}/*.cpp")
   if(layer STREQUAL "platform")
     list(FILTER layer_sources EXCLUDE REGEX "/src/platform/(web|sdl)/")
@@ -227,6 +229,11 @@ target_link_libraries(pe_engine PUBLIC pe_core pe_platform)
 target_link_libraries(pe_i18n PUBLIC pe_core pe_platform)
 target_link_libraries(pe_audio PUBLIC pe_core pe_platform)
 target_link_libraries(pe_input PUBLIC pe_core pe_platform)
+target_link_libraries(pe_spatial PUBLIC pe_core pe_engine)
+target_link_libraries(pe_net PUBLIC pe_core pe_platform)
+if(WIN32)
+  target_link_libraries(pe_net PUBLIC ws2_32)
+endif()
 
 if(PE_EGL_FOUND)
   target_compile_definitions(pe_platform PUBLIC FS_NATIVE_GL=1)
@@ -303,6 +310,7 @@ if(PE_TESTS)
     skinning_test
     math_test
     input_test
+    actionmap_test
     hidreport_test
     dom_test
     canvas_native_test
@@ -315,6 +323,8 @@ if(PE_TESTS)
     pageview_test
     pagereset_test
     websocket_test
+    spatial_bvh_test
+    net_primitives_test
     renderer_perf_test
     lighting_gi_test)
   foreach(t ${PE_TEST_TARGETS})
