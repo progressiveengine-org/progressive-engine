@@ -628,8 +628,10 @@ void Input::onKey(dom::Event& e, bool down, bool trusted) {
     }
     if (code == "KeyE") c.gear = shift(c.gear, 1);
     else if (code == "KeyQ") c.gear = shift(c.gear, -1);
-    else if (code == "KeyR") c.gear = -1;
-    else if (code == "KeyN" || code == "Digit0") c.gear = 0;
+    else if (code == "KeyR") {
+      c.gear = -1;
+      fire("reverse");
+    } else if (code == "KeyN" || code == "Digit0") c.gear = 0;
     else if (code == "KeyP") {
       if (gearMin == -2) c.gear = -2;
       // (in the tram: the pantograph up or down)
