@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Extinde panoul",
 "mapExport.adjustOnMap":"Ajustează pe hartă",
 "zone.city50Btn":"Oraș 50 km",
-"zone.city50Hint":"Sari direct la limita orașului împărțită în segmente unice de 50 km dus-întors",
+"zone.city50Hint":"Împarte imediat toate străzile orașului în bucle unice de ~50 km pornind și revenind în același punct",
 "zone.city50Ready":"Segmente unice de 50 km pregătite pentru {city}.",
 "saved.gpxShared":"Traseu GPX partajat.",
 "saved.gpxCopied":"XML GPX copiat în clipboard.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Precizie GPS: rată de actualizare mai mare pe Android, viteză continuă fără scădere la 0 km/h în mers, actualizare automată după deblocare și indicator de vechime a locației.",
 "news.3_1_3.tracks":"Trasee și planificare oraș: Afișare pe hartă arată traseul cu bară de previzualizare, Partajare GPX folosește meniul Android, drumurile excluse ies în evidență, condusul 3D revine corect cu Autopilot (3D), iar Oraș 50 km deschide segmente unice.",
 "news.3_1_3.ui":"Interfață mai rapidă: detectarea atingerilor fără redesenare elimină lagul, comutator Zi/Noapte și în Straturi și Setări navigator, limbă selectabilă în navigator și meniu principal blocat pe orizontală implicit.",
-"news.3_1_3.trees":"Vizibilitate copaci: fă copacii semitransparenți în setările grafice și atinge orice copac în 3D pentru a regla înălțimea tuturor copacilor."
+"news.3_1_3.trees":"Vizibilitate copaci: fă copacii semitransparenți în setările grafice și atinge orice copac în 3D pentru a regla înălțimea tuturor copacilor.",
+"news.3_1_4.intro":"Corectată umbrirea spatelui frunzelor, refăcut clicul pe transportul public pe hartă și îmbunătățit Oraș 50 km cu bucle unice automate.",
+"news.3_1_4.trees":"Eliminate petele albe de pe o față a frunzelor prin dezactivarea luciului Fresnel razant pe frunzișul alpha-test și atenuarea lui pe normalele inversate în Progressive Engine.",
+"news.3_1_4.transit":"Reparat clicul pe tramvaie, autobuze și stații pe hartă (inclusiv cu rotație și 2.5D) astfel încât fereastra vehiculului să se deschidă sigur pentru atașarea camerei.",
+"news.3_1_4.city50":"Oraș 50 km împarte acum imediat toate străzile orașului în bucle de ~50 km din același punct de plecare și sosire, folosind sectoare radiale pentru acoperire unică maximă."
 }

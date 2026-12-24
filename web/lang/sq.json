@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Zgjero panelin",
 "mapExport.adjustOnMap":"Rregullo në hartë",
 "zone.city50Btn":"Qytet 50 km",
-"zone.city50Hint":"Kalo direkt te kufiri i qytetit i ndarë në segmente unike 50 km vajtje-ardhje",
+"zone.city50Hint":"Ndaj menjëherë të gjitha rrugët e qytetit në unaza unike ~50 km nga e njëjta pikë nisjeje",
 "zone.city50Ready":"Segmentet unike 50 km gati për {city}.",
 "saved.gpxShared":"Gjurma GPX u nda.",
 "saved.gpxCopied":"GPX XML u kopjua në kujtesë.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Saktësia e GPS: rifreskim më i shpejtë në Android, shpejtësi e vazhdueshme pa rënë në 0 km/h gjatë lëvizjes, rifreskim automatik pas zhbllokimit të ekranit dhe tregues i moshës së sinjalit.",
 "news.3_1_3.tracks":"Gjurmët dhe qyteti: Shfaq në hartë hap gjurmën me shirit parapamjeje, Ndaj GPX përdor ndarjen e Android, rrugët e përjashtuara dallohen qartë, vozitja 3D kthehet saktë me Autopilot (3D) dhe Qytet 50 km hap segmentet unike.",
 "news.3_1_3.ui":"Ndërfaqe më e shpejtë: zbulimi i prekjes pa rivizatim heq vonesat, ndërrimi Ditë/Natë edhe te Shtresat dhe Cilësimet e navigatorit, gjuha ndryshohet në navigator dhe menuja kryesore qëndron horizontale.",
-"news.3_1_3.trees":"Pamja e pemëve: bëj pemët gjysmëtransparente te Grafika dhe prek çdo pemë në 3D për të rregulluar lartësinë e të gjitha pemëve."
+"news.3_1_3.trees":"Pamja e pemëve: bëj pemët gjysmëtransparente te Grafika dhe prek çdo pemë në 3D për të rregulluar lartësinë e të gjitha pemëve.",
+"news.3_1_4.intro":"U rregullua hijezimi i anës së pasme të gjetheve të pemëve, u rikthye klikimi mbi transportin publik në hartë dhe u përmirësua Qytet 50 km me unaza unike automatike.",
+"news.3_1_4.trees":"U hoqën njollat e bardha në njërën anë të gjetheve duke çaktivizuar shkëlqimin Fresnel në gjethet alpha-test dhe duke e zbehur në normalet e kthyera në Progressive Engine.",
+"news.3_1_4.transit":"U rregullua klikimi mbi tramvajet, autobusët dhe stacionet në hartë (përfshirë pamjen e rrotulluar dhe 2.5D) që dritarja e mjetit të hapet saktë për ngjitjen e kamerës.",
+"news.3_1_4.city50":"Qytet 50 km tani i ndan menjëherë të gjitha rrugët e qytetit në unaza ~50 km që nisen dhe kthehen në të njëjtën pikë, me sektorë rrezorë për mbulim maksimal unik."
 }

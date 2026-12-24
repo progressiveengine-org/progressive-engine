@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Rozwiń panel",
 "mapExport.adjustOnMap":"Dopasuj na mapie",
 "zone.city50Btn":"Miasto 50 km",
-"zone.city50Hint":"Przejdź od razu do granic miasta z podziałem na unikalne odcinki 50 km w obie strony",
+"zone.city50Hint":"Natychmiast podziel wszystkie ulice miasta na unikalne pętle ~50 km ze wspólnego punktu startu",
 "zone.city50Ready":"Unikalne odcinki 50 km gotowe dla {city}.",
 "saved.gpxShared":"Udostępniono ślad GPX.",
 "saved.gpxCopied":"Skopiowano XML GPX do schowka.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Dokładność GPS: wyższa częstotliwość aktualizacji na Androidzie, ciągły odczyt prędkości bez spadku do 0 km/h w ruchu, automatyczne odświeżenie po odblokowaniu ekranu i wskaźnik wieku sygnału.",
 "news.3_1_3.tracks":"Ślady i planowanie miasta: Pokaż na mapie odsłania ślad z paskiem podglądu, Udostępnij GPX korzysta z menu Androida, wykluczone ścieżki są wyraźnie oznaczone, jazda 3D wraca w punkt startu z opcją Autopilot (3D), a Miasto 50 km otwiera unikalne odcinki.",
 "news.3_1_3.ui":"Szybszy interfejs: detekcja trafień bez przerysowywania usuwa przycięcia, przełącznik Dzień/Noc w Warstwach i ustawieniach nawigatora, zmiana języka w nawigatorze i domyślna blokada orientacji menu głównego.",
-"news.3_1_3.trees":"Widoczność drzew: półprzezroczyste drzewa w ustawieniach grafiki oraz dotknięcie dowolnego drzewa w 3D do zmiany wysokości wszystkich drzew."
+"news.3_1_3.trees":"Widoczność drzew: półprzezroczyste drzewa w ustawieniach grafiki oraz dotknięcie dowolnego drzewa w 3D do zmiany wysokości wszystkich drzew.",
+"news.3_1_4.intro":"Poprawiono cieniowanie tylnej strony liści drzew, przywrócono klikanie komunikacji miejskiej na mapie i ulepszono Miasto 50 km o automatyczne unikalne pętle.",
+"news.3_1_4.trees":"Usunięto białe plamy na jednej ze stron liści drzew przez wyłączenie połysku Fresnela na listowiu z alpha-testem i wygaszenie go na odwróconych normalnych w Progressive Engine.",
+"news.3_1_4.transit":"Naprawiono klikanie tramwajów, autobusów i przystanków na mapie (także przy obrocie i widoku 2.5D), dzięki czemu okienko pojazdu pewnie otwiera opcję przypięcia kamery.",
+"news.3_1_4.city50":"Miasto 50 km od razu dzieli wszystkie ulice miasta na pętle ~50 km zaczynające i kończące się w jednym punkcie, wykorzystując sektory promieniste dla maksymalnej unikalności trasy."
 }

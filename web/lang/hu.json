@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Panel kinyitása",
 "mapExport.adjustOnMap":"Igazítás a térképen",
 "zone.city50Btn":"Város 50 km",
-"zone.city50Hint":"Ugrás közvetlenül a városhatárra 50 km-es egyedi körszakaszokra osztva",
+"zone.city50Hint":"A város összes utcájának azonnali felosztása ~50 km-es egyedi körutakra egyetlen közös kiindulópontból",
 "zone.city50Ready":"50 km-es egyedi szakaszok készen állnak ide: {city}.",
 "saved.gpxShared":"GPX útvonal megosztva.",
 "saved.gpxCopied":"GPX XML a vágólapra másolva.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"GPS pontosság: gyorsabb Android-frissítés, folyamatos sebességkijelzés 0 km/h-ra esés nélkül mozgás közben, automatikus frissítés feloldás után és élő jelkor-jelző.",
 "news.3_1_3.tracks":"Nyomvonalak és várostervezés: a Megjelenítés térképen előnézeti sávval mutatja a nyomvonalat, a GPX megosztás az Android megosztását használja, a kizárt szakaszok jól elkülönülnek, a 3D mód tisztán visszatér Robotpilóta (3D) opcióval, a Város 50 km pedig egyedi szakaszokra ugrik.",
 "news.3_1_3.ui":"Gyorsabb felület: újrarajzolás nélküli érintésérzékelés szünteti meg a szaggatást, Nappal/Éjszaka váltó a Rétegekben és a navigátorban is, nyelvválasztás a navigátorban, és a főmenü alapértelmezettként fekvő marad.",
-"news.3_1_3.trees":"Fák megjelenítése: félig átlátszó fák a Grafika beállításokban, és bármely fa érintése 3D-ben az összes fa magasságának állításához."
+"news.3_1_3.trees":"Fák megjelenítése: félig átlátszó fák a Grafika beállításokban, és bármely fa érintése 3D-ben az összes fa magasságának állításához.",
+"news.3_1_4.intro":"Javítottuk a falevelek hátoldali árnyékolását, helyreállítottuk a tömegközlekedésre kattintást a térképen, és továbbfejlesztettük a Város 50 km gombot automatikus egyedi körutakra.",
+"news.3_1_4.trees":"Eltűntek a falevelek egyik oldalán látható fehér foltok az alpha-tesztelt lombozat Fresnel-fényének kikapcsolásával és az elforduló normálok csillapításával a Progressive Engine-ben.",
+"news.3_1_4.transit":"Javítottuk a villamosokra, buszokra és megállókra kattintást a térképen (elforgatott és 2.5D nézetben is), így megbízhatóan megnyílik a kamera rögzítése kártya.",
+"news.3_1_4.city50":"A Város 50 km most azonnal felosztja a város összes utcáját egy közös rajt- és célpontú ~50 km-es körutakra, sugárirányú szeletekkel minimalizálva az átfedést."
 }

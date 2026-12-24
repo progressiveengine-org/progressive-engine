@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Espandi pannello",
 "mapExport.adjustOnMap":"Regola sulla mappa",
 "zone.city50Btn":"Città 50 km",
-"zone.city50Hint":"Vai ai confini della città divisi in segmenti unici da 50 km andata e ritorno",
+"zone.city50Hint":"Suddividi subito tutte le strade della città in anelli unici da ~50 km dallo stesso punto di partenza",
 "zone.city50Ready":"Segmenti unici da 50 km pronti per {city}.",
 "saved.gpxShared":"Traccia GPX condivisa.",
 "saved.gpxCopied":"XML GPX copiato negli appunti.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Precisione GPS: frequenza Android aumentata, velocità continua senza azzeramenti a 0 km/h in movimento, aggiornamento automatico allo sblocco dello schermo e indicatore dell'età del segnale.",
 "news.3_1_3.tracks":"Tracce e città: Mostra sulla mappa rivela la traccia con barra di anteprima, Condividi GPX usa il menu Android, i percorsi esclusi sono ben evidenziati, la guida 3D torna al punto iniziale con Pilota automatico (3D) e Città 50 km apre i segmenti unici.",
 "news.3_1_3.ui":"Interfaccia più veloce: rilevamento tocchi senza ridisegno elimina i rallentamenti, cambio Giorno/Notte anche in Livelli e Impostazioni navigatore, scelta lingua nel navigatore e menu principale bloccato in orizzontale.",
-"news.3_1_3.trees":"Visibilità alberi: rendi gli alberi semitrasparenti in Grafica e tocca un albero in 3D per regolare l'altezza di tutti gli alberi."
+"news.3_1_3.trees":"Visibilità alberi: rendi gli alberi semitrasparenti in Grafica e tocca un albero in 3D per regolare l'altezza di tutti gli alberi.",
+"news.3_1_4.intro":"Corretto lo shading del retro delle foglie, ripristinato il clic sui mezzi pubblici sulla mappa e potenziato Città 50 km con anelli unici automatici.",
+"news.3_1_4.trees":"Eliminate le macchie bianche su un lato delle foglie rimuovendo il riflesso Fresnel radente dal fogliame alpha-test e attenuandolo sulle normali invertite in Progressive Engine.",
+"news.3_1_4.transit":"Ripristinato il clic su tram, autobus e fermate sulla mappa (anche con mappa ruotata e 2.5D) per aprire la scheda del veicolo e agganciare la telecamera.",
+"news.3_1_4.city50":"Città 50 km ora suddivide subito tutte le strade della città in anelli da ~50 km che partono e tornano nello stesso punto, con petali radiali per massimizzare i percorsi unici."
 }

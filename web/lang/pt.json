@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Expandir painel",
 "mapExport.adjustOnMap":"Ajustar no mapa",
 "zone.city50Btn":"Cidade 50 km",
-"zone.city50Hint":"Ir diretamente ao limite da cidade dividido em trechos únicos de 50 km ida e volta",
+"zone.city50Hint":"Dividir imediatamente todas as ruas da cidade em circuitos únicos de ~50 km a partir do mesmo ponto",
 "zone.city50Ready":"Trechos únicos de 50 km prontos para {city}.",
 "saved.gpxShared":"Trilha GPX partilhada.",
 "saved.gpxCopied":"XML GPX copiado para a área de transferência.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Precisão de GPS: atualização mais rápida no Android, velocidade contínua sem cair para 0 km/h em movimento, atualização automática ao desbloquear a tela e indicador de idade da posição.",
 "news.3_1_3.tracks":"Trilhas e cidade: Mostrar no mapa exibe a trilha com barra de pré-visualização, Partilhar GPX usa o menu do Android, caminhos excluídos destacam-se com emblemas, a condução 3D regressa ao início com Piloto automático (3D) e Cidade 50 km abre segmentos únicos.",
 "news.3_1_3.ui":"Interface mais fluida: detecção tátil sem redesenho elimina travamentos, alternância Dia/Noite em Camadas e Definições do navegador, escolha de idioma no navegador e menu principal em paisagem por padrão.",
-"news.3_1_3.trees":"Opções de árvores: torne as árvores semitransparentes em Gráficos e toque em qualquer árvore em 3D para ajustar a altura de todas."
+"news.3_1_3.trees":"Opções de árvores: torne as árvores semitransparentes em Gráficos e toque em qualquer árvore em 3D para ajustar a altura de todas.",
+"news.3_1_4.intro":"Corrigido o sombreamento das folhas das árvores, restaurado o clique no transporte público no mapa e atualizado Cidade 50 km para circuitos únicos automáticos.",
+"news.3_1_4.trees":"Corrigidas as áreas brancas em um lado das folhas removendo o brilho Fresnel rasante em folhagem com alpha-test e atenuando-o em normais invertidas no Progressive Engine.",
+"news.3_1_4.transit":"Corrigido o clique em bondes, ônibus e paradas no mapa (inclusive com rotação e 2.5D) para abrir o cartão do veículo e acoplar a câmera.",
+"news.3_1_4.city50":"Cidade 50 km agora divide imediatamente todas as ruas da cidade em voltas de ~50 km começando e terminando no mesmo ponto, usando setores radiais para maximizar vias únicas."
 }

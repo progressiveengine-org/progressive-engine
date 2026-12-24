@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Paneli genişlet",
 "mapExport.adjustOnMap":"Haritada ayarla",
 "zone.city50Btn":"Şehir 50 km",
-"zone.city50Hint":"50 km benzersiz gidiş-dönüş bölümlerine ayrılmış şehir sınırına atla",
+"zone.city50Hint":"Şehrin tüm sokaklarını tek başlangıç noktasından ~50 km'lik benzersiz gidiş-dönüş turlarına hemen böl",
 "zone.city50Ready":"{city} için 50 km benzersiz bölümler hazır.",
 "saved.gpxShared":"GPX izi paylaşıldı.",
 "saved.gpxCopied":"GPX XML panoya kopyalandı.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"GPS doğruluğu: Android güncelleme hızı arttı, hareket halindeyken 0 km/h'ye düşmeden sürekli hız gösterimi, ekran kilidi açılınca otomatik yenileme ve konum yaşı göstergesi.",
 "news.3_1_3.tracks":"İzler ve şehir planlama: Haritada Göster önizleme çubuğuyla izi açar, GPX Paylaş Android paylaşım menüsünü kullanır, hariç tutulan yollar belirginleşir, 3D sürüş Otopilot (3D) seçeneğiyle temiz döner ve Şehir 50 km benzersiz bölümlere atlar.",
 "news.3_1_3.ui":"Daha hızlı arayüz: yeniden çizmeden dokunma algılama takılmaları giderir, Gündüz/Gece geçişi Katmanlar ve Navigasyon Ayarlarında da bulunur, dil navigasyondan değişir ve ana menü varsayılan olarak yatay kalır.",
-"news.3_1_3.trees":"Ağaç görünürlüğü: Grafik ayarlarında ağaçları yarı şeffaf yapın ve tüm ağaçların yüksekliğini ayarlamak için 3D'de herhangi bir ağaca dokunun."
+"news.3_1_3.trees":"Ağaç görünürlüğü: Grafik ayarlarında ağaçları yarı şeffaf yapın ve tüm ağaçların yüksekliğini ayarlamak için 3D'de herhangi bir ağaca dokunun.",
+"news.3_1_4.intro":"Ağaç yapraklarının arka yüz gölgelendirmesi düzeltildi, haritada toplu taşımaya tıklama geri getirildi ve Şehir 50 km otomatik benzersiz döngülerle geliştirildi.",
+"news.3_1_4.trees":"Progressive Engine içinde alpha-test yapraklarda sıyırma Fresnel parlaması kapatılıp ters normallerde söndürülerek yaprakların bir yüzündeki beyaz lekeler giderildi.",
+"news.3_1_4.transit":"Haritada tramvay, otobüs ve duraklara tıklama (döndürülmüş ve 2.5D görünüm dahil) düzeltildi; kamera bağlama kartı artık güvenilir biçimde açılıyor.",
+"news.3_1_4.city50":"Şehir 50 km artık şehrin tüm sokaklarını aynı noktadan başlayıp biten ~50 km'lik döngülere hemen böler ve radyal dilimlerle tekrarı en aza indirir."
 }

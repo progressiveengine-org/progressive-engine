@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Développer le panneau",
 "mapExport.adjustOnMap":"Ajuster sur la carte",
 "zone.city50Btn":"Ville 50 km",
-"zone.city50Hint":"Aller directement aux limites de la ville en segments uniques de 50 km aller-retour",
+"zone.city50Hint":"Diviser immédiatement toutes les rues de la ville en boucles uniques d'environ 50 km depuis un même point de départ",
 "zone.city50Ready":"Segments uniques de 50 km prêts pour {city}.",
 "saved.gpxShared":"Trace GPX partagée.",
 "saved.gpxCopied":"XML GPX copié dans le presse-papiers.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Précision et fraîcheur GPS : fréquence Android accrue, vitesse affichée en continu sans retour à 0 km/h en mouvement, actualisation automatique au déverrouillage et compteur d'âge du signal.",
 "news.3_1_3.tracks":"Traces et ville : Afficher sur la carte révèle clairement la trace avec une barre d'aperçu, Partager GPX utilise le partage Android, les chemins exclus ressortent avec des badges, la lecture 3D revient proprement avec Pilote auto (3D) et Ville 50 km ouvre les segments uniques.",
 "news.3_1_3.ui":"Interface plus fluide : détection tactile sans redessin supprimant les saccades, bascule Jour/Nuit dans Couches et Paramètres du navigateur, choix de langue dans le navigateur et menu principal verrouillé en paysage par défaut.",
-"news.3_1_3.trees":"Visibilité des arbres : rendez les arbres semi-transparents dans Graphismes et touchez un arbre en 3D pour ajuster la hauteur de tous les arbres."
+"news.3_1_3.trees":"Visibilité des arbres : rendez les arbres semi-transparents dans Graphismes et touchez un arbre en 3D pour ajuster la hauteur de tous les arbres.",
+"news.3_1_4.intro":"Correction de l'ombrage des feuilles d'arbres, restauration du clic sur les transports publics sur la carte et amélioration de Ville 50 km en boucles uniques automatiques.",
+"news.3_1_4.trees":"Correction des zones blanches sur une face des feuilles en supprimant le reflet de Fresnel rasant sur le feuillage alpha-testé et en l'atténuant sur les normales inversées dans Progressive Engine.",
+"news.3_1_4.transit":"Correction du clic sur les tramways, bus et arrêts sur la carte (y compris en vue tournée et 2.5D) afin d'ouvrir la fiche du véhicule pour y attacher la caméra.",
+"news.3_1_4.city50":"Ville 50 km divise désormais immédiatement toutes les rues d'une ville en boucles d'environ 50 km partant et revenant au même point, avec des pétales radiaux maximisant le parcours unique."
 }

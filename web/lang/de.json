@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Panel ausklappen",
 "mapExport.adjustOnMap":"Auf Karte anpassen",
 "zone.city50Btn":"Stadt 50 km",
-"zone.city50Hint":"Direkt zur Stadtgrenze in eindeutigen 50-km-Rundstrecken springen",
+"zone.city50Hint":"Alle Straßen einer Stadt sofort ab einem Startpunkt in eindeutige ~50-km-Rundstrecken aufteilen",
 "zone.city50Ready":"Eindeutige 50-km-Abschnitte für {city} bereit.",
 "saved.gpxShared":"GPX-Track geteilt.",
 "saved.gpxCopied":"GPX-XML in die Zwischenablage kopiert.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"GPS-Genauigkeit und Aktualität: höhere Android-Aktualisierungsrate, durchgängige Geschwindigkeitsanzeige ohne Abfall auf 0 km/h während der Fahrt, automatische Aktualisierung nach dem Entsperren und Live-Altersanzeige des Standorts.",
 "news.3_1_3.tracks":"Tracks und Stadtplanung: Auf Karte zeigen blendet den Track klar mit Vorschauleiste ein, GPX teilen nutzt das Android-Teilen-Menü, ausgeschlossene Pfade sind deutlich markiert, die 3D-Fahrt kehrt sauber zurück mit Autopilot (3D) und Stadt 50 km springt direkt zu eindeutigen Abschnitten.",
 "news.3_1_3.ui":"Schnellere Oberfläche und Direktzugriffe: Treffertests ohne Neuzeichnen beseitigen Ruckler, Tag/Nacht-Umschaltung auch in Ebenen und Navigator-Einstellungen, Sprachwahl direkt im Navigator und Hauptmenü standardmäßig im Querformat.",
-"news.3_1_3.trees":"Baum-Sichtbarkeit: Bäume in den Grafikeinstellungen halbtransparent darstellen und jeden Baum in 3D antippen, um die Höhe aller Bäume anzupassen."
+"news.3_1_3.trees":"Baum-Sichtbarkeit: Bäume in den Grafikeinstellungen halbtransparent darstellen und jeden Baum in 3D antippen, um die Höhe aller Bäume anzupassen.",
+"news.3_1_4.intro":"Beleuchtung der Blattrückseiten an Bäumen behoben, Anklicken von ÖPNV auf der Karte wiederhergestellt und Stadt 50 km in automatische eindeutige Rundstrecken ausgebaut.",
+"news.3_1_4.trees":"Weiße Stellen auf einer Seite von Baumblättern behoben, indem der Fresnel-Glanz auf Alpha-Test-Laub abgeschaltet und auf abgewandten Normalen in Progressive Engine ausgeblendet wird.",
+"news.3_1_4.transit":"Klicken auf Straßenbahnen, Busse und Haltestellen auf der Karte (auch bei Drehung und 2.5D) behoben, sodass sich das Fahrzeugmenü zum Anhängen der Kamera zuverlässig öffnet.",
+"news.3_1_4.city50":"Stadt 50 km teilt nun alle Straßen einer Stadt sofort in ~50-km-Rundstrecken mit gemeinsamem Start- und Zielpunkt auf und nutzt radiale Sektoren für maximale Einzigartigkeit ohne unnötige Wiederholungen."
 }

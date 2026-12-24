@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Rozbalit panel",
 "mapExport.adjustOnMap":"Upravit na mapě",
 "zone.city50Btn":"Město 50 km",
-"zone.city50Hint":"Přejít rovnou na hranice města rozdělené na unikátní 50 km okruhy",
+"zone.city50Hint":"Okamžitě rozdělit všechny ulice města na unikátní okruhy ~50 km z jednoho společného startu",
 "zone.city50Ready":"Unikátní 50 km úseky připraveny pro {city}.",
 "saved.gpxShared":"GPX trasa sdílena.",
 "saved.gpxCopied":"GPX XML zkopírováno do schránky.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Přesnost GPS: vyšší frekvence aktualizací na Androidu, plynulá rychlost bez pádu na 0 km/h za jízdy, automatické obnovení po odemčení obrazovky a ukazatel stáří polohy.",
 "news.3_1_3.tracks":"Trasy a plánování města: Zobrazit na mapě odkryje trasu s náhledovou lištou, Sdílet GPX využívá sdílení Androidu, vyloučené úseky jsou zřetelně označené, 3D jízda se vrací zpět s volbou Autopilot (3D) a Město 50 km otevře unikátní úseky.",
 "news.3_1_3.ui":"Rychlejší rozhraní: detekce dotyků bez překreslování odstranila zadrhávání, přepínač Den/Noc ve Vrstvách i Nastavení navigátoru, změna jazyka v navigátoru a hlavní nabídka uzamčená na šířku.",
-"news.3_1_3.trees":"Viditelnost stromů: poloprůhledné stromy v nastavení grafiky a klepnutí na jakýkoli strom ve 3D pro úpravu výšky všech stromů."
+"news.3_1_3.trees":"Viditelnost stromů: poloprůhledné stromy v nastavení grafiky a klepnutí na jakýkoli strom ve 3D pro úpravu výšky všech stromů.",
+"news.3_1_4.intro":"Opraveno stínování rubu listů stromů, obnoveno klikání na MHD na mapě a vylepšeno Město 50 km o automatické unikátní okruhy.",
+"news.3_1_4.trees":"Odstraněny bílé plochy na jedné straně listů stromů vypnutím Fresnelova lesku na listoví s alpha-testem a jeho utlumením na odvrácených normálách v Progressive Engine.",
+"news.3_1_4.transit":"Opraveno klikání na tramvaje, autobusy a zastávky na mapě (včetně otočení a 2.5D), takže se spolehlivě otevírá karta vozidla pro připnutí kamery.",
+"news.3_1_4.city50":"Město 50 km nyní ihned rozdělí všechny ulice města na ~50km okruhy začínající i končící ve stejném bodě pomocí radiálních výsečí pro co nejvyšší unikátnost."
 }

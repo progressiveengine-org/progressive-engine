@@ -82,6 +82,17 @@ void testVersionAndShaderGeneration() {
   CHECK(fsHigh.find("peGroundBounce") != std::string::npos, "High GLSL injects multi-bounce GI");
   CHECK(fsHigh.find("peEdge") != std::string::npos, "High GLSL injects shadow frustum edge fade");
   CHECK(fsHigh.find("peSheen") != std::string::npos, "High GLSL injects dielectric Fresnel sheen");
+  CHECK(fsHigh.find("peFacing = smoothstep( 0.0, 0.14, peRawNV )") != std::string::npos,
+        "High GLSL fades peSheen cleanly to 0 on back-facing / inverted normals");
+
+  // Alpha-tested foliage cards must receive GI bounce without white grazing Fresnel sheen.
+  ShaderParams alphaLeaf = high;
+  alphaLeaf.alphaTest = true;
+  std::string vsLeaf, fsLeaf;
+  buildShader(alphaLeaf, vsLeaf, fsLeaf);
+  CHECK(fsLeaf.find("peGroundBounce") != std::string::npos, "Alpha-tested foliage keeps PE bounce GI");
+  CHECK(fsLeaf.find("peSheen") == std::string::npos,
+        "Alpha-tested foliage omits white dielectric Fresnel sheen");
 
   ShaderParams ultra = base;
   ultra.lightingTier = LightingTier::Ultra;
@@ -224,6 +235,54 @@ void testHeadlessGlRendering() {
   const std::vector<uint8_t> classicAgain = capture(LightingTier::Classic);
   CHECK(!gi.allocated(), "Returning to Classic disposes GI render targets");
   CHECK(meanAbsDiff(classicPx, classicAgain) < 1.0, "Returning to Classic matches original Classic output");
+
+  // 3.1.4 regression: Back-facing / flipped-normal foliage leaf card MUST stay green (never turn white via grazing Fresnel).
+  {
+    auto leafScene = make<Scene>();
+    leafScene->background = Color(0x000000);
+    auto leafSun = directionalLight(Color(0xfff4e0), 3.0);
+    leafSun->position.set(6.0, 12.0, 8.0);
+    leafSun->target->position.set(0.0, 0.0, 0.0);
+    leafScene->add(leafSun, leafSun->target);
+    leafScene->add(hemisphereLight(Color(0xc8deff), Color(0x505440), 1.2));
+
+    // Single camera-facing quad whose vertex normals deliberately point AWAY from camera (0, 0, -1),
+    // matching baked tree GLB back-side leaf triangles where dot(N, V) < 0.
+    auto leafGeo = make<BufferGeometry>();
+    leafGeo->setAttribute("position", attr<float>({-2.f, -2.f, 0.f, 2.f, -2.f, 0.f, 2.f, 2.f, 0.f, -2.f, 2.f, 0.f}, 3));
+    leafGeo->setAttribute("normal", attr<float>({0.f, 0.f, -1.f, 0.f, 0.f, -1.f, 0.f, 0.f, -1.f, 0.f, 0.f, -1.f}, 3));
+    leafGeo->setAttribute("uv", attr<float>({0.f, 0.f, 1.f, 0.f, 1.f, 1.f, 0.f, 1.f}, 2));
+    leafGeo->setIndex(std::vector<uint32_t>{0, 1, 2, 0, 2, 3});
+    leafGeo->computeBoundingSphere();
+
+    auto leafMat = lambert({.color = Color(0x286220), .alphaTest = 0.5});
+    auto leafMesh = make<Mesh>(leafGeo, leafMat);
+    leafScene->add(leafMesh);
+
+    auto leafCam = perspectiveCamera(50.0, 160.0 / 120.0, 0.1, 50.0);
+    leafCam->position.set(0.0, 0.0, 3.0);
+    leafCam->lookAt(Vector3(0.0, 0.0, 0.0));
+
+    renderer.lighting.tier = LightingTier::Ultra;
+    gi.render(renderer, *leafScene, *leafCam, leafSun->position.clone().normalize(), leafSun->color, leafSun->intensity);
+    checkNoGlError("Flipped-normal foliage card Ultra");
+    std::vector<uint8_t> leafPx(160u * 120u * 4u, 0u);
+    renderer.readPixels(0, 0, 160, 120, leafPx.data());
+    const size_t center = (60u * 160u + 80u) * 4u;
+    const int cr = leafPx[center], cg = leafPx[center + 1], cb = leafPx[center + 2];
+    CHECK(cg > cr + 10 && cg > cb + 10 && cr < 130 && cb < 130,
+          "Flipped-normal foliage card stays green under PE Ultra lighting (center RGB=%d,%d,%d)", cr, cg, cb);
+
+    // Even a non-alpha-tested Lambert mesh with inverted normal (e.g. bark or double-sided flat card) must not get white sheen.
+    leafMat->alphaTest = 0.0;
+    leafMat->needsUpdate();
+    gi.render(renderer, *leafScene, *leafCam, leafSun->position.clone().normalize(), leafSun->color, leafSun->intensity);
+    checkNoGlError("Flipped-normal opaque card Ultra");
+    renderer.readPixels(0, 0, 160, 120, leafPx.data());
+    const int or_ = leafPx[center], og = leafPx[center + 1], ob = leafPx[center + 2];
+    CHECK(og > or_ + 10 && og > ob + 10 && or_ < 130 && ob < 130,
+          "Flipped-normal non-alphaTest Lambert card stays green without white sheen (center RGB=%d,%d,%d)", or_, og, ob);
+  }
 
   gi.dispose();
 }

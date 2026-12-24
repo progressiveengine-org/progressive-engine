@@ -669,6 +669,9 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
     if (indPos != std::string::npos && fs.find("material.diffuseColor") != std::string::npos &&
         fs.find("BRDF_Lambert") != std::string::npos) {
       const bool hasSkinPbr = fs.find("fsSkinRough") != std::string::npos;
+      const bool hasFoliage = p.alphaTest ||
+                              fs.find("FsFoliage") != std::string::npos ||
+                              fs.find("GlbFoliage") != std::string::npos;
       std::string giBlock = "\n{\n"
                             "\tvec3 peN = normalize( geometryNormal );\n"
                             "\tvec3 peV = normalize( geometryViewDir );\n";
@@ -696,10 +699,12 @@ void buildShader(const ShaderParams& p, std::string& vertex, std::string& fragme
             "\tfloat peUpness = clamp( dot( peN, peUp ) * 0.5 + 0.5, 0.0, 1.0 );\n"
             "\tvec3 peSkyMie = peSunCol * ( 0.048 * peSunSide * ( 0.35 + 0.65 * peUpness ) ) + peSky * ( 0.065 * ( 1.0 - peSunSide ) * peUpness );\n"
             "\treflectedLight.indirectDiffuse += ( peGroundBounce + peFacadeBounce + peSkyMie ) * peLightingParams.x * BRDF_Lambert( material.diffuseColor );\n";
-        if (!hasSkinPbr) {
+        if (!hasSkinPbr && !hasFoliage) {
           giBlock +=
-              "\tfloat peNV = clamp( dot( peN, peV ), 0.0, 1.0 );\n"
-              "\tfloat peFres = pow( 1.0 - peNV, 4.5 );\n"
+              "\tfloat peRawNV = dot( peN, peV );\n"
+              "\tfloat peFacing = smoothstep( 0.0, 0.14, peRawNV );\n"
+              "\tfloat peNV = abs( peRawNV );\n"
+              "\tfloat peFres = pow( 1.0 - peNV, 4.5 ) * peFacing;\n"
               "\tvec3 peR = reflect( -peV, peN );\n"
               "\tfloat peRUp = clamp( dot( peR, peUp ) * 0.5 + 0.5, 0.0, 1.0 );\n"
               "\tvec3 peEnvR = mix( peGnd, peSky, smoothstep( 0.25, 0.75, peRUp ) );\n"

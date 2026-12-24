@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Mở rộng bảng",
 "mapExport.adjustOnMap":"Chỉnh trên bản đồ",
 "zone.city50Btn":"Thành phố 50 km",
-"zone.city50Hint":"Đi thẳng tới ranh giới thành phố chia thành các đoạn khứ hồi độc nhất 50 km",
+"zone.city50Hint":"Chia ngay toàn bộ đường phố thành phố thành các vòng khép kín ~50 km độc nhất từ cùng một điểm xuất phát",
 "zone.city50Ready":"Các đoạn độc nhất 50 km đã sẵn sàng cho {city}.",
 "saved.gpxShared":"Đã chia sẻ tuyến GPX.",
 "saved.gpxCopied":"Đã sao chép GPX XML vào bộ nhớ tạm.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Độ chính xác GPS: tần suất Android cao hơn, hiển thị tốc độ liên tục không tụt về 0 km/h khi đang di chuyển, tự làm mới sau khi mở khóa màn hình và bộ đếm thời gian tín hiệu.",
 "news.3_1_3.tracks":"Tuyến đường và thành phố: Hiện trên bản đồ hiển thị rõ tuyến kèm thanh xem trước, Chia sẻ GPX dùng bảng chia sẻ Android, đường loại trừ nổi bật với huy hiệu, lái 3D quay lại đúng chỗ với Tự lái (3D) và Thành phố 50 km mở ngay đoạn độc nhất.",
 "news.3_1_3.ui":"Giao diện nhanh hơn: nhận diện chạm không vẽ lại xóa độ trễ, nút Ngày/Đêm có thêm trong Lớp và Cài đặt dẫn đường, đổi ngôn ngữ ngay trong dẫn đường và menu chính mặc định giữ ngang.",
-"news.3_1_3.trees":"Hiển thị cây: làm cây bán trong suốt trong cài đặt Đồ họa và chạm bất kỳ cây nào ở chế độ 3D để đổi chiều cao toàn bộ cây."
+"news.3_1_3.trees":"Hiển thị cây: làm cây bán trong suốt trong cài đặt Đồ họa và chạm bất kỳ cây nào ở chế độ 3D để đổi chiều cao toàn bộ cây.",
+"news.3_1_4.intro":"Sửa lỗi bóng mặt sau lá cây bị trắng, khôi phục thao tác bấm vào phương tiện công cộng trên bản đồ và nâng cấp Thành phố 50 km thành chia vòng độc nhất tự động.",
+"news.3_1_4.trees":"Khắc phục mảng trắng ở một mặt lá cây bằng cách tắt ánh Fresnel lướt trên lá alpha-test và làm mờ dần trên pháp tuyến ngược trong Progressive Engine.",
+"news.3_1_4.transit":"Sửa lỗi bấm vào tàu điện, xe buýt và trạm dừng trên bản đồ (kể cả khi xoay và 2.5D) để mở hộp thoại gắn camera ổn định.",
+"news.3_1_4.city50":"Thành phố 50 km nay lập tức chia toàn bộ đường phố thành các vòng ~50 km cùng điểm xuất phát và kết thúc, dùng múi hướng tâm để tối đa hóa quãng đường độc nhất."
 }

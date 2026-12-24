@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Expand panel",
 "mapExport.adjustOnMap":"Adjust on map",
 "zone.city50Btn":"City 50 km",
-"zone.city50Hint":"Jump straight to city boundary split into 50 km unique round-trip segments",
+"zone.city50Hint":"Immediately split all city streets into ~50 km unique round-trip loops from one start point",
 "zone.city50Ready":"City 50 km unique segments ready for {city}.",
 "saved.gpxShared":"GPX track shared.",
 "saved.gpxCopied":"GPX XML copied to clipboard.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"GPS accuracy and freshness: higher Android update rate, continuous speed readout without dropping to 0 km/h while moving, automatic refresh after unlocking the screen, and a live geolocation age indicator.",
 "news.3_1_3.tracks":"Tracks and city planning: Show on Map now reveals the track clearly with a preview bar, Share GPX works cleanly via the Android share sheet, excluded paths stand out visually with badges, 3D route playback returns cleanly with an Autopilot (3D) option, and a one-tap City 50 km button jumps straight to unique segments.",
 "news.3_1_3.ui":"Faster UI and quick controls: zero-repaint hit-testing eliminates interface lag, Day/Night map switching is duplicated in Layers and Navigator Settings, language can be switched inside Navigator Settings, and the main menu stays locked to landscape by default.",
-"news.3_1_3.trees":"Tree visibility options: make trees semi-transparent in Graphics settings and tap any tree in 3D to adjust the height of all trees."
+"news.3_1_3.trees":"Tree visibility options: make trees semi-transparent in Graphics settings and tap any tree in 3D to adjust the height of all trees.",
+"news.3_1_4.intro":"Fixed tree leaf back-face shading, restored public transit clicking on the map, and upgraded City 50 km to split a whole city into unique round-trip loops.",
+"news.3_1_4.trees":"Fixed washed-out white patches on one side of tree leaves by removing grazing Fresnel sheen on alpha-tested foliage and fading it out on back-facing normals in Progressive Engine.",
+"news.3_1_4.transit":"Fixed clicking trams, buses, and stops on the map (including rotated and 2.5D views) so the vehicle popup opens reliably to attach the camera.",
+"news.3_1_4.city50":"City 50 km now immediately splits all streets of a city into ~50 km round-trip loops starting and ending at the same point, using radial petals to maximize unique coverage with minimal overlap."
 }

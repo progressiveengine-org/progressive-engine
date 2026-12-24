@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Expandir panel",
 "mapExport.adjustOnMap":"Ajustar en el mapa",
 "zone.city50Btn":"Ciudad 50 km",
-"zone.city50Hint":"Ir directamente al límite de ciudad dividido en tramos únicos de 50 km ida y vuelta",
+"zone.city50Hint":"Dividir al instante todas las calles de la ciudad en rutas circulares únicas de ~50 km desde el mismo punto",
 "zone.city50Ready":"Tramos únicos de 50 km listos para {city}.",
 "saved.gpxShared":"Ruta GPX compartida.",
 "saved.gpxCopied":"XML GPX copiado al portapapeles.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Precisión y frescura GPS: mayor frecuencia en Android, lectura continua de velocidad sin caer a 0 km/h al moverse, actualización automática al desbloquear pantalla e indicador de edad de señal.",
 "news.3_1_3.tracks":"Rutas y ciudad: Mostrar en el mapa revela la pista con barra de vista previa, Compartir GPX usa la hoja de Android, los caminos excluidos destacan con marcas, la conducción 3D vuelve al origen con Piloto automático (3D) y Ciudad 50 km abre tramos únicos.",
 "news.3_1_3.ui":"Interfaz más rápida: detección táctil sin redibujar elimina tirones, cambio Día/Noche también en Capas y Ajustes del navegador, selector de idioma en el navegador y menú principal fijo en horizontal por defecto.",
-"news.3_1_3.trees":"Opciones de árboles: haz los árboles semitransparentes en Gráficos y toca cualquier árbol en 3D para cambiar la altura de todos."
+"news.3_1_3.trees":"Opciones de árboles: haz los árboles semitransparentes en Gráficos y toca cualquier árbol en 3D para cambiar la altura de todos.",
+"news.3_1_4.intro":"Corregido el sombreado de las hojas de los árboles, restaurado el clic en el transporte público en el mapa y mejorado Ciudad 50 km con bucles únicos automáticos.",
+"news.3_1_4.trees":"Corregidas las zonas blancas en un lado de las hojas eliminando el brillo Fresnel rasante en follaje con prueba alfa y atenuándolo en normales invertidas en Progressive Engine.",
+"news.3_1_4.transit":"Corregido el clic en tranvías, autobuses y paradas en el mapa (incluidas vistas rotadas y 2.5D) para abrir la tarjeta del vehículo y fijar la cámara.",
+"news.3_1_4.city50":"Ciudad 50 km ahora divide de inmediato todas las calles de la ciudad en bucles de ~50 km que empiezan y terminan en el mismo punto, usando sectores radiales para maximizar el recorrido único."
 }

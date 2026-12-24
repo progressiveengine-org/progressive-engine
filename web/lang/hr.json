@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Proširi ploču",
 "mapExport.adjustOnMap":"Prilagodi na karti",
 "zone.city50Btn":"Grad 50 km",
-"zone.city50Hint":"Skoči izravno na granice grada podijeljene u jedinstvene krugove od 50 km",
+"zone.city50Hint":"Odmah podijeli sve ulice grada na jedinstvene kružne rute od ~50 km iz iste početne točke",
 "zone.city50Ready":"Jedinstveni segmenti od 50 km spremni za {city}.",
 "saved.gpxShared":"GPX trag podijeljen.",
 "saved.gpxCopied":"GPX XML kopiran u međuspremnik.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"GPS točnost: veća brzina osvježavanja na Androidu, stalan prikaz brzine bez pada na 0 km/h u pokretu, automatsko osvježavanje nakon otključavanja zaslona i pokazivač starosti lokacije.",
 "news.3_1_3.tracks":"Tragovi i grad: Prikaži na karti jasno prikazuje trag s trakom pregleda, Podijeli GPX koristi Android dijeljenje, isključeni putovi jasno se ističu, 3D vožnja vraća na polazište uz Autopilot (3D) i Grad 50 km otvara jedinstvene segmente.",
 "news.3_1_3.ui":"Brže sučelje: detekcija dodira bez ponovnog iscrtavanja uklanja zastajkivanja, prebacivanje Dan/Noć u Slojevima i postavkama navigatora, izbor jezika u navigatoru i glavni izbornik zaključan u vodoravnom načinu.",
-"news.3_1_3.trees":"Vidljivost stabala: poluprozirna stabla u postavkama grafike i dodir bilo kojeg stabla u 3D-u za promjenu visine svih stabala."
+"news.3_1_3.trees":"Vidljivost stabala: poluprozirna stabla u postavkama grafike i dodir bilo kojeg stabla u 3D-u za promjenu visine svih stabala.",
+"news.3_1_4.intro":"Ispravljeno sjenčanje stražnje strane lišća drveća, vraćeno klikanje javnog prijevoza na karti i nadograđen Grad 50 km u automatske jedinstvene krugove.",
+"news.3_1_4.trees":"Uklonjene bijele mrlje na jednoj strani lišća isključivanjem Fresnel odsjaja na alpha-test lišću i prigušivanjem na obrnutim normalama u Progressive Engineu.",
+"news.3_1_4.transit":"Ispravljeno klikanje tramvaja, autobusa i stanica na karti (uključujući zakrenuti i 2.5D prikaz) kako bi se pouzdano otvarala kartica za pričvršćivanje kamere.",
+"news.3_1_4.city50":"Grad 50 km sada odmah dijeli sve ulice grada na kružne rute od ~50 km s istim startom i ciljem koristeći radijalne sektore za maksimalnu jedinstvenost."
 }

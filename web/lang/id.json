@@ -3844,7 +3844,7 @@
 "mapExport.expandPanel":"Luaskan panel",
 "mapExport.adjustOnMap":"Atur di peta",
 "zone.city50Btn":"Kota 50 km",
-"zone.city50Hint":"Langsung ke batas kota yang dibagi menjadi segmen pulang-pergi unik 50 km",
+"zone.city50Hint":"Langsung bagi semua jalan kota menjadi rute melingkar unik ~50 km dari satu titik awal yang sama",
 "zone.city50Ready":"Segmen unik 50 km siap untuk {city}.",
 "saved.gpxShared":"Trek GPX dibagikan.",
 "saved.gpxCopied":"GPX XML disalin ke papan klip.",
@@ -3867,5 +3867,9 @@
 "news.3_1_3.gps":"Akurasi GPS: laju pembaruan Android lebih tinggi, kecepatan tampil kontinu tanpa turun ke 0 km/h saat bergerak, penyegaran otomatis setelah layar dibuka, dan indikator usia lokasi.",
 "news.3_1_3.tracks":"Trek dan kota: Tampilkan di Peta memperlihatkan trek dengan bilah pratinjau, Bagikan GPX memakai lembar berbagi Android, jalur dikecualikan tampil menonjol dengan lencana, mode 3D kembali rapi dengan Autopilot (3D), dan Kota 50 km membuka segmen unik.",
 "news.3_1_3.ui":"UI lebih cepat: deteksi sentuh tanpa gambar ulang menghapus lag, tombol Siang/Malam tersedia di Lapisan dan Pengaturan Navigator, bahasa bisa diubah di navigator, dan menu utama terkunci lanskap secara bawaan.",
-"news.3_1_3.trees":"Opsi pohon: buat pohon semi-transparan di pengaturan Grafis dan ketuk pohon mana saja di 3D untuk mengubah tinggi semua pohon."
+"news.3_1_3.trees":"Opsi pohon: buat pohon semi-transparan di pengaturan Grafis dan ketuk pohon mana saja di 3D untuk mengubah tinggi semua pohon.",
+"news.3_1_4.intro":"Memperbaiki shading sisi belakang daun pohon, memulihkan klik angkutan umum di peta, dan meningkatkan Kota 50 km menjadi pembagian rute melingkar unik otomatis.",
+"news.3_1_4.trees":"Menghilangkan bercak putih di satu sisi daun pohon dengan menonaktifkan kilau Fresnel miring pada dedaunan alpha-test dan meredupkannya pada normal terbalik di Progressive Engine.",
+"news.3_1_4.transit":"Memperbaiki klik pada trem, bus, dan halte di peta (termasuk tampilan terputar dan 2.5D) agar kartu kendaraan terbuka andal untuk menempelkan kamera.",
+"news.3_1_4.city50":"Kota 50 km kini langsung membagi semua jalan kota menjadi putaran ~50 km yang mulai dan berakhir di titik sama dengan sektor radial agar rute unik maksimal."
 }
