@@ -1590,6 +1590,56 @@ bool imagePixels(int image, std::vector<uint8_t>& rgba, int& width, int& height,
   return true;
 }
 
+bool rawSurface(int canvasElement, const uint8_t*& data, int& width, int& height, int& stride, bool& bgra) {
+  data = nullptr;
+  width = height = stride = 0;
+  bgra = false;
+#if defined(_WIN32) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+  const plutovg_surface_t* s = surfaceOf(ctxOfCanvas(canvasElement));
+  if (!s) return false;
+  const int w = plutovg_surface_get_width(s);
+  const int h = plutovg_surface_get_height(s);
+  const int st = plutovg_surface_get_stride(s);
+  if (w <= 0 || h <= 0 || st != w * 4) return false;
+  data = plutovg_surface_get_data(s);
+  if (!data) return false;
+  width = w;
+  height = h;
+  stride = st;
+  bgra = true;
+  return true;
+#else
+  (void)canvasElement;
+  return false;
+#endif
+}
+
+bool rawImageSurface(int image, const uint8_t*& data, int& width, int& height, int& stride, bool& bgra) {
+  data = nullptr;
+  width = height = stride = 0;
+  bgra = false;
+#if defined(_WIN32) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+  const auto it = pictures().find(image);
+  if (it == pictures().end()) return false;
+  const plutovg_surface_t* s = it->second.raster;
+  if (!s) return false;
+  const int w = plutovg_surface_get_width(s);
+  const int h = plutovg_surface_get_height(s);
+  const int st = plutovg_surface_get_stride(s);
+  if (w <= 0 || h <= 0 || st != w * 4) return false;
+  data = plutovg_surface_get_data(s);
+  if (!data) return false;
+  width = w;
+  height = h;
+  stride = st;
+  bgra = true;
+  return true;
+#else
+  (void)image;
+  return false;
+#endif
+}
+
 bool savePng(const Canvas& canvas, const std::string& path) {
   if (!canvas) return false;
   const int h = canvas.el().handle();

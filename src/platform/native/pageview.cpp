@@ -108,6 +108,8 @@ struct View {
   bool testSheets = false;
   std::string siteBase;
   int viewHandle = 0;
+  /** 3.1.6: Optional canvas composited directly by OpenGL ES 3.0 beneath the DOM overlay (skipped in software paint). */
+  int gpuCanvasHandle = 0;
   std::unique_ptr<RNode> root;
   std::unique_ptr<Box> boxes;
   std::unordered_map<int, Box*> boxOf;
@@ -119,6 +121,9 @@ struct View {
   Canvas canvas;
   Ctx2D g;
   std::vector<uint8_t> pixels;
+  const uint8_t* rawPixels = nullptr;
+  int rawW = 0, rawH = 0;
+  bool rawBgra = false;
   uint64_t picVersion = 0;
   std::string paintedKey;
   std::vector<Hit> hits;
@@ -864,6 +869,7 @@ struct Painter {
       const Image im = svgImage(n, st.color);
       if (im) g.drawImage(im, cx, cy, cw, ch);
     } else if (n.tag == "canvas" && n.h) {
+      if (n.h == view().gpuCanvasHandle) return;
       const dom::El el = dom::El::of(n.h);
       view().paintedCanvases.push_back(n.h);
       if (el.width() > 0 && el.height() > 0) {
@@ -1413,12 +1419,13 @@ void install(const dom::El& viewEl, const std::string& siteBase) {
   v.builtW = 0;
   v.dirty++;
   sdlOverlayHook = [] {
-    const Picture p = paint(static_cast<int>(std::lround(plat::innerWidth())), static_cast<int>(std::lround(plat::innerHeight())), std::clamp(plat::devicePixelRatio(), 1.0, 1.5));
+    const Picture p = paint(static_cast<int>(std::lround(plat::innerWidth())), static_cast<int>(std::lround(plat::innerHeight())), std::clamp(plat::devicePixelRatio(), 1.0, 1.5), true);
     OverlayImage o;
     o.rgba = p.rgba;
     o.width = p.width;
     o.height = p.height;
     o.version = p.version;
+    o.bgra = p.bgra;
     return o;
   };
   sdlOverlayPointerHook = [](const OverlayPointer& p) { return pointer(p, p.id < 0); };
@@ -1444,8 +1451,22 @@ void uninstall() {
   v.picker = 0;
   v.paintedKey.clear();
   v.viewHandle = 0;
+  v.gpuCanvasHandle = 0;
+  v.rawPixels = nullptr;
+  v.rawW = v.rawH = 0;
+  v.rawBgra = false;
   v.dirty++;
 }
+
+void setGpuCanvas(int canvasElement) {
+  View& v = view();
+  if (v.gpuCanvasHandle == canvasElement) return;
+  v.gpuCanvasHandle = canvasElement;
+  v.paintedKey.clear();
+  v.dirty++;
+}
+
+int gpuCanvas() { return view().gpuCanvasHandle; }
 
 void safeArea(double top, double right, double bottom, double left) {
   View& v = view();
@@ -1462,21 +1483,36 @@ void layoutNow(int width, int height) {
   ensureSize(width, height);
 }
 
-Picture paint(int width, int height, double ratio) {
+Picture paint(int width, int height, double ratio, bool allowBgra) {
   View& v = view();
   if (width <= 0 || height <= 0) return Picture{};
   layoutNow(width, height);
   const int pw = static_cast<int>(std::lround(width * ratio)), ph = static_cast<int>(std::lround(height * ratio));
   // painted again only when something shown changed (the page, scrolling, the window, a canvas in it)
   std::string key = std::to_string(v.builtVersion) + "/" + std::to_string(v.builtScrollVersion) + "/" + std::to_string(v.builtDirty) + "/" + std::to_string(pw) + "x" +
-                    std::to_string(ph) + "/" + std::to_string(v.picker) + "/" + std::to_string(static_cast<long>(v.pickerScroll));
+                    std::to_string(ph) + "/" + std::to_string(v.picker) + "/" + std::to_string(static_cast<long>(v.pickerScroll)) + "/" + std::to_string(v.gpuCanvasHandle);
   for (int c : v.paintedCanvases) {
     const dom::El el = dom::El::of(c);
     if (!el) continue;
     key += "," + std::to_string(el.width()) + "x" + std::to_string(el.height()) + ":" +
            std::to_string(canvasNative::version(Canvas(el).getContext2D()));
   }
-  if (key == v.paintedKey && !v.pixels.empty()) return Picture{v.pixels.data(), pw, ph, v.picVersion};
+  if (key == v.paintedKey) {
+    if (allowBgra && v.rawPixels && v.rawW == pw && v.rawH == ph) {
+      const uint8_t* ptr = nullptr;
+      int rw = 0, rh = 0, st = 0;
+      bool bgra = false;
+      if (canvasNative::rawSurface(v.canvas.el().handle(), ptr, rw, rh, st, bgra) && ptr == v.rawPixels && rw == pw && rh == ph) {
+        return Picture{v.rawPixels, pw, ph, v.picVersion, v.rawBgra};
+      }
+    }
+    if (!allowBgra && !v.pixels.empty()) return Picture{v.pixels.data(), pw, ph, v.picVersion, false};
+    if (!allowBgra && v.rawPixels && v.rawW == pw && v.rawH == ph) {
+      int w = 0, h = 0;
+      canvasNative::pixels(v.canvas.el().handle(), v.pixels, w, h, true, false);
+      return Picture{v.pixels.data(), w, h, v.picVersion, false};
+    }
+  }
   v.paintedCanvases.clear();
   const double started = plat::nowMs();
   if (!v.g.handle() || v.canvas.width() != pw || v.canvas.height() != ph) {
@@ -1497,11 +1533,36 @@ Picture paint(int width, int height, double ratio) {
   paintPicker(g, ratio, width, height);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha(1);
-  int w = 0, h = 0;
-  canvasNative::pixels(v.canvas.el().handle(), v.pixels, w, h, true, false);
+  const uint8_t* outPtr = nullptr;
+  int w = pw, h = ph;
+  bool outBgra = false;
+  if (allowBgra) {
+    const uint8_t* raw = nullptr;
+    int rw = 0, rh = 0, st = 0;
+    bool bgra = false;
+    if (canvasNative::rawSurface(v.canvas.el().handle(), raw, rw, rh, st, bgra) && rw == pw && rh == ph && st == pw * 4) {
+      v.rawPixels = raw;
+      v.rawW = rw;
+      v.rawH = rh;
+      v.rawBgra = bgra;
+      v.pixels.clear();
+      outPtr = raw;
+      w = rw;
+      h = rh;
+      outBgra = bgra;
+    }
+  }
+  if (!outPtr) {
+    v.rawPixels = nullptr;
+    v.rawW = v.rawH = 0;
+    v.rawBgra = false;
+    canvasNative::pixels(v.canvas.el().handle(), v.pixels, w, h, true, false);
+    outPtr = v.pixels.data();
+    outBgra = false;
+  }
   // (the key once more: the canvases painted are known now)
   key = std::to_string(v.builtVersion) + "/" + std::to_string(v.builtScrollVersion) + "/" + std::to_string(v.builtDirty) + "/" + std::to_string(pw) + "x" +
-        std::to_string(ph) + "/" + std::to_string(v.picker) + "/" + std::to_string(static_cast<long>(v.pickerScroll));
+        std::to_string(ph) + "/" + std::to_string(v.picker) + "/" + std::to_string(static_cast<long>(v.pickerScroll)) + "/" + std::to_string(v.gpuCanvasHandle);
   for (int c : v.paintedCanvases) {
     const dom::El el = dom::El::of(c);
     if (!el) continue;
@@ -1520,7 +1581,7 @@ Picture paint(int width, int height, double ratio) {
     v.layoutMs = v.paintMs = 0;
     v.layouts = v.paints = 0;
   }
-  return Picture{v.pixels.data(), w, h, v.picVersion};
+  return Picture{outPtr, w, h, v.picVersion, outBgra};
 }
 
 int elementAt(double x, double y) {

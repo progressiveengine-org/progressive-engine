@@ -818,6 +818,42 @@ int main(int argc, char** argv) {
     plat::native::setNetwork(nullptr);
     plat::native::useNetwork(false);
 
+    // 3.1.6 GPU map pipeline: setGpuCanvas skips CPU canvas copy & avoids DOM overlay repaints when GPU canvas updates,
+    // and zero-copy BGRA surface readback matches RGBA pixels cleanly on little-endian hosts.
+    {
+      const El gpuEl = el("canvas", "late");
+      ui.append(gpuEl);
+      Canvas gpuC(gpuEl);
+      gpuC.width(40);
+      gpuC.height(40);
+      Ctx2D gg = gpuC.getContext2D();
+      gg.fillStyle("#ff3300");
+      gg.fillRect(0, 0, 40, 40);
+      pageview::setGpuCanvas(gpuEl.handle());
+      assert(pageview::gpuCanvas() == gpuEl.handle());
+      const pageview::Picture p1 = pageview::paint(80, 80, 1.0, false);
+      const uint64_t v1 = p1.version;
+      // Updating the GPU-composited canvas must NOT trigger a full software pageview repaint!
+      gg.fillStyle("#00ff66");
+      gg.fillRect(0, 0, 40, 40);
+      const pageview::Picture p2 = pageview::paint(80, 80, 1.0, false);
+      assert(p2.version == v1);
+      // Zero-copy BGRA overlay output matches RGBA channels (swizzled R <-> B) on little-endian systems.
+      const pageview::Picture pBgra = pageview::paint(80, 80, 1.0, true);
+      assert(pBgra.rgba && pBgra.width == 80 && pBgra.height == 80);
+      const uint8_t* rawPtr = nullptr;
+      int rw = 0, rh = 0, rstride = 0;
+      bool rbgra = false;
+      if (canvasNative::rawSurface(gpuEl.handle(), rawPtr, rw, rh, rstride, rbgra)) {
+        assert(rawPtr && rw == 40 && rh == 40 && rstride == 160 && rbgra);
+        const size_t pxOff = (static_cast<size_t>(10) * 40 + 10) * 4;
+        // #00ff66 in premultiplied BGRA -> B=0x66, G=0xff, R=0x00, A=0xff
+        assert(rawPtr[pxOff + 0] == 0x66 && rawPtr[pxOff + 1] == 0xff && rawPtr[pxOff + 2] == 0x00 && rawPtr[pxOff + 3] == 0xff);
+      }
+      pageview::setGpuCanvas(0);
+      assert(pageview::gpuCanvas() == 0);
+    }
+
     ui.replaceChildren();
   }
   std::printf("pageview_test: ok\n");

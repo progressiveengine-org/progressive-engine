@@ -10,16 +10,70 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace fs {
 
 struct OverlayImage {
-  /** width × height pixels, RGBA, 8 bits each, premultiplied alpha, the top row first (nullptr: nothing) */
+  /** width × height pixels, RGBA (or BGRA when `bgra == true`), 8 bits each, premultiplied alpha, top row first */
   const uint8_t* rgba = nullptr;
   int width = 0, height = 0;
   /** changes whenever the pixels do (the window uploads them again only then) */
   uint64_t version = 0;
+  /** true when pixel bytes are stored in native premultiplied BGRA order (swizzled on GPU for zero-copy upload) */
+  bool bgra = false;
 };
+
+/** 3.1.6: Hardware-accelerated textured quad drawn directly in OpenGL ES 3.0 beneath the DOM overlay (e.g. satellite tiles & map base). */
+struct GpuMapQuad {
+  /** Handle of a canvas element (`fromCanvas == true`) or decoded `Image` (`fromCanvas == false`). */
+  int handle = 0;
+  bool fromCanvas = false;
+  /** Pixel revision for canvas sources (immutable Images upload once per handle). */
+  uint64_t version = 0;
+  /** Four destination corners in CSS pixels: TL(0,1), TR(2,3), BR(4,5), BL(6,7). */
+  float dst[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  /** Source texture UV rectangle: u0, v0, u1, v1. */
+  float uv[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+  float alpha = 1.0f;
+  bool linear = true;
+};
+
+/** 3.1.6: Hardware-accelerated anti-aliased vector polyline drawn in OpenGL ES 3.0 above map quads. */
+struct GpuMapPolyline {
+  /** Screen-space CSS pixel coordinates (x0, y0, x1, y1, ...; NaN breaks stroke). */
+  std::vector<float> pts;
+  float width = 4.0f;
+  float r = 1.0f, g = 1.0f, b = 1.0f, a = 1.0f;
+  /** Optional dark outer casing drawn beneath the core stroke (0 = disabled). */
+  float casingWidth = 0.0f;
+  float cr = 0.03f, cg = 0.06f, cb = 0.10f, ca = 0.88f;
+};
+
+/** 3.1.6: Hardware-accelerated anti-aliased circular marker drawn in OpenGL ES 3.0 above map polylines. */
+struct GpuMapCircle {
+  float x = 0.0f, y = 0.0f;
+  float radius = 6.0f;
+  float borderWidth = 2.0f;
+  float r = 1.0f, g = 1.0f, b = 1.0f, a = 1.0f;
+  float br = 0.04f, bg = 0.08f, bb = 0.14f, ba = 1.0f;
+};
+
+/** 3.1.6: Complete GPU-composited map frame rendered natively by the SDL/GLES 3.0 host underneath the DOM UI. */
+struct GpuMapFrame {
+  bool active = false;
+  float cssWidth = 0.0f, cssHeight = 0.0f;
+  float bgR = 0.086f, bgG = 0.125f, bgB = 0.169f, bgA = 1.0f;
+  std::vector<GpuMapQuad> quads;
+  std::vector<GpuMapPolyline> polylines;
+  std::vector<GpuMapCircle> circles;
+};
+
+/** True while an OpenGL ES 3.0 host window capable of rendering `sdlGpuUnderlayHook` is open. */
+inline bool sdlGpuUnderlaySupported = false;
+
+/** Returns the active GPU map underlay frame (or nullptr / inactive when not showing the fullscreen map). */
+inline std::function<const GpuMapFrame*()> sdlGpuUnderlayHook;
 
 /** what draws the picture (empty: no picture) */
 inline std::function<OverlayImage()> sdlOverlayHook;

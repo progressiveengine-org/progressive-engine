@@ -14,6 +14,7 @@
 #include "platform/frame.h"
 #include "platform/glhost.h"
 #include "platform/native/audio_native.h"
+#include "platform/native/canvas_native.h"
 #include "platform/native/dom_native.h"
 #include "platform/native/gl_native.h"
 #include "platform/native/maps_native.h"
@@ -50,8 +51,27 @@ struct Host {
   // the picture over the frame
   GLuint program = 0, vao = 0, texture = 0;
   GLint pictureLoc = -1;
+  GLint overlayBgraLoc = -1;
   uint64_t overlayVersion = 0;
   int overlayW = 0, overlayH = 0;
+  // 3.1.6: OpenGL ES 3.0 GPU map compositor (textured satellite/base quads + AA vector polylines + markers)
+  struct GpuTexEntry {
+    GLuint tex = 0;
+    int w = 0, h = 0;
+    uint64_t version = 0;
+    uint64_t lastUsed = 0;
+    bool bgra = false;
+    bool linear = true;
+  };
+  GLuint mapQuadProg = 0, mapQuadVao = 0, mapQuadVbo = 0;
+  GLint mapQuadTexLoc = -1, mapQuadAlphaLoc = -1, mapQuadBgraLoc = -1;
+  GLuint mapVecProg = 0, mapVecVao = 0, mapVecVbo = 0;
+  GLuint mapCircProg = 0, mapCircVao = 0, mapCircVbo = 0;
+  std::map<int64_t, GpuTexEntry> mapTexPool;
+  uint64_t mapTexTick = 0;
+  std::vector<uint8_t> mapUploadScratch;
+  std::vector<float> mapVecVerts;
+  std::vector<float> mapCircVerts;
   /** --shot: where the next picture shown is written, and whether it was */
   std::string shotPath;
   bool shotDone = false;
@@ -599,6 +619,421 @@ GLuint shader(GLenum kind, const char* src) {
   return s;
 }
 
+/** 3.1.6: Upload or fetch a cached GPU texture for a map quad (zero-copy BGRA upload + GPU swizzle). */
+Host::GpuTexEntry* ensureMapTexture(Host& h, const GpuMapQuad& q) {
+  if (q.handle <= 0) return nullptr;
+  const int64_t key = q.fromCanvas ? -static_cast<int64_t>(q.handle) : static_cast<int64_t>(q.handle);
+  auto it = h.mapTexPool.find(key);
+  if (it != h.mapTexPool.end() && (!q.fromCanvas || it->second.version == q.version)) {
+    it->second.lastUsed = ++h.mapTexTick;
+    if (it->second.linear != q.linear) {
+      it->second.linear = q.linear;
+      glBindTexture(GL_TEXTURE_2D, it->second.tex);
+      const GLint filt = q.linear ? GL_LINEAR : GL_NEAREST;
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filt);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filt);
+    }
+    return &it->second;
+  }
+
+  const uint8_t* ptr = nullptr;
+  int w = 0, hh = 0, stride = 0;
+  bool isBgra = false;
+  bool haveRaw = false;
+  if (q.fromCanvas) {
+    haveRaw = canvasNative::rawSurface(q.handle, ptr, w, hh, stride, isBgra) && stride == w * 4;
+  } else {
+    haveRaw = canvasNative::rawImageSurface(q.handle, ptr, w, hh, stride, isBgra) && stride == w * 4;
+  }
+  if (!haveRaw) {
+    bool ok = q.fromCanvas ? canvasNative::pixels(q.handle, h.mapUploadScratch, w, hh, true, false)
+                           : canvasNative::imagePixels(q.handle, h.mapUploadScratch, w, hh, true, false);
+    if (!ok || w <= 0 || hh <= 0 || h.mapUploadScratch.size() < static_cast<size_t>(w) * static_cast<size_t>(hh) * 4) {
+      return nullptr;
+    }
+    ptr = h.mapUploadScratch.data();
+    isBgra = false;
+  }
+  if (!ptr || w <= 0 || hh <= 0) return nullptr;
+
+  Host::GpuTexEntry& entry = h.mapTexPool[key];
+  if (!entry.tex) {
+    glGenTextures(1, &entry.tex);
+    glBindTexture(GL_TEXTURE_2D, entry.tex);
+    const GLint filt = q.linear ? GL_LINEAR : GL_NEAREST;
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filt);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filt);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    entry.linear = q.linear;
+  } else {
+    glBindTexture(GL_TEXTURE_2D, entry.tex);
+  }
+  glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+  if (entry.w != w || entry.h != hh) {
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, hh, 0, GL_RGBA, GL_UNSIGNED_BYTE, ptr);
+    entry.w = w;
+    entry.h = hh;
+  } else {
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, hh, GL_RGBA, GL_UNSIGNED_BYTE, ptr);
+  }
+  entry.version = q.version;
+  entry.bgra = isBgra;
+  entry.lastUsed = ++h.mapTexTick;
+
+  // Keep LRU GPU texture pool bounded so satellite panning across whole countries stays lean on mobile GPUs.
+  while (h.mapTexPool.size() > 180) {
+    auto oldest = h.mapTexPool.end();
+    for (auto pit = h.mapTexPool.begin(); pit != h.mapTexPool.end(); ++pit) {
+      if (pit->first == key) continue;
+      if (oldest == h.mapTexPool.end() || pit->second.lastUsed < oldest->second.lastUsed) oldest = pit;
+    }
+    if (oldest == h.mapTexPool.end()) break;
+    if (oldest->second.tex) glDeleteTextures(1, &oldest->second.tex);
+    h.mapTexPool.erase(oldest);
+  }
+  return &entry;
+}
+
+/** 3.1.6: Render hardware-accelerated fullscreen map (satellite tiles + base map + AA vector routes + markers). */
+bool drawGpuMap(int width, int height) {
+  if (!sdlGpuUnderlayHook) return false;
+  const GpuMapFrame* frame = sdlGpuUnderlayHook();
+  if (!frame || !frame->active || frame->cssWidth <= 1.0f || frame->cssHeight <= 1.0f) return false;
+  Host& h = host();
+  const float cssW = frame->cssWidth;
+  const float cssH = frame->cssHeight;
+  const float pxPerCss = (cssW > 0.0f && cssH > 0.0f) ? 0.5f * (static_cast<float>(width) / cssW + static_cast<float>(height) / cssH) : 1.0f;
+  const auto toNdcX = [cssW](float x) { return (x / cssW) * 2.0f - 1.0f; };
+  const auto toNdcY = [cssH](float y) { return 1.0f - (y / cssH) * 2.0f; };
+
+  if (!h.mapQuadProg) {
+    const char* qvs =
+        "#version 300 es\n"
+        "layout(location=0) in vec2 aPos;\n"
+        "layout(location=1) in vec2 aUv;\n"
+        "out vec2 vUv;\n"
+        "void main() {\n"
+        "  vUv = aUv;\n"
+        "  gl_Position = vec4(aPos, 0.0, 1.0);\n"
+        "}\n";
+    const char* qfs =
+        "#version 300 es\n"
+        "precision mediump float;\n"
+        "uniform sampler2D uTex;\n"
+        "uniform float uAlpha;\n"
+        "uniform int uSwizzleBgra;\n"
+        "in vec2 vUv;\n"
+        "out vec4 color;\n"
+        "void main() {\n"
+        "  vec4 c = texture(uTex, vUv);\n"
+        "  if (uSwizzleBgra != 0) c = c.bgra;\n"
+        "  color = c * uAlpha;\n"
+        "}\n";
+    h.mapQuadProg = glCreateProgram();
+    GLuint v = shader(GL_VERTEX_SHADER, qvs), f = shader(GL_FRAGMENT_SHADER, qfs);
+    glAttachShader(h.mapQuadProg, v);
+    glAttachShader(h.mapQuadProg, f);
+    glLinkProgram(h.mapQuadProg);
+    h.mapQuadTexLoc = glGetUniformLocation(h.mapQuadProg, "uTex");
+    h.mapQuadAlphaLoc = glGetUniformLocation(h.mapQuadProg, "uAlpha");
+    h.mapQuadBgraLoc = glGetUniformLocation(h.mapQuadProg, "uSwizzleBgra");
+    glDeleteShader(v);
+    glDeleteShader(f);
+    glGenVertexArrays(1, &h.mapQuadVao);
+    glGenBuffers(1, &h.mapQuadVbo);
+    glBindVertexArray(h.mapQuadVao);
+    glBindBuffer(GL_ARRAY_BUFFER, h.mapQuadVbo);
+    glBufferData(GL_ARRAY_BUFFER, 16 * sizeof(float), nullptr, GL_STREAM_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), reinterpret_cast<void*>(0));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), reinterpret_cast<void*>(2 * sizeof(float)));
+  }
+
+  if (!h.mapVecProg) {
+    const char* vvs =
+        "#version 300 es\n"
+        "layout(location=0) in vec2 aPos;\n"
+        "layout(location=1) in vec4 aCol;\n"
+        "layout(location=2) in vec2 aEdge;\n"
+        "out vec4 vCol;\n"
+        "out vec2 vEdge;\n"
+        "void main() {\n"
+        "  vCol = aCol;\n"
+        "  vEdge = aEdge;\n"
+        "  gl_Position = vec4(aPos, 0.0, 1.0);\n"
+        "}\n";
+    const char* vfs =
+        "#version 300 es\n"
+        "precision mediump float;\n"
+        "in vec4 vCol;\n"
+        "in vec2 vEdge;\n"
+        "out vec4 color;\n"
+        "void main() {\n"
+        "  float aa = clamp((1.0 - abs(vEdge.x)) / max(0.001, vEdge.y), 0.0, 1.0);\n"
+        "  float a = vCol.a * aa;\n"
+        "  color = vec4(vCol.rgb * a, a);\n"
+        "}\n";
+    h.mapVecProg = glCreateProgram();
+    GLuint v = shader(GL_VERTEX_SHADER, vvs), f = shader(GL_FRAGMENT_SHADER, vfs);
+    glAttachShader(h.mapVecProg, v);
+    glAttachShader(h.mapVecProg, f);
+    glLinkProgram(h.mapVecProg);
+    glDeleteShader(v);
+    glDeleteShader(f);
+    glGenVertexArrays(1, &h.mapVecVao);
+    glGenBuffers(1, &h.mapVecVbo);
+    glBindVertexArray(h.mapVecVao);
+    glBindBuffer(GL_ARRAY_BUFFER, h.mapVecVbo);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(0));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(2 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
+  }
+
+  if (!h.mapCircProg) {
+    const char* cvs =
+        "#version 300 es\n"
+        "layout(location=0) in vec2 aPos;\n"
+        "layout(location=1) in vec2 aLocal;\n"
+        "layout(location=2) in vec4 aFill;\n"
+        "layout(location=3) in vec4 aRim;\n"
+        "layout(location=4) in vec2 aParams;\n"
+        "out vec2 vLocal;\n"
+        "out vec4 vFill;\n"
+        "out vec4 vRim;\n"
+        "out vec2 vParams;\n"
+        "void main() {\n"
+        "  vLocal = aLocal;\n"
+        "  vFill = aFill;\n"
+        "  vRim = aRim;\n"
+        "  vParams = aParams;\n"
+        "  gl_Position = vec4(aPos, 0.0, 1.0);\n"
+        "}\n";
+    const char* cfs =
+        "#version 300 es\n"
+        "precision mediump float;\n"
+        "in vec2 vLocal;\n"
+        "in vec4 vFill;\n"
+        "in vec4 vRim;\n"
+        "in vec2 vParams;\n"
+        "out vec4 color;\n"
+        "void main() {\n"
+        "  float d = length(vLocal);\n"
+        "  float f = max(0.002, vParams.y);\n"
+        "  float outer = 1.0 - smoothstep(1.0 - f, 1.0, d);\n"
+        "  if (outer <= 0.001) discard;\n"
+        "  float innerEdge = clamp(1.0 - vParams.x, 0.0, 1.0);\n"
+        "  float fillT = 1.0 - smoothstep(innerEdge - f, innerEdge + f, d);\n"
+        "  vec4 c = mix(vRim, vFill, fillT);\n"
+        "  float a = c.a * outer;\n"
+        "  color = vec4(c.rgb * a, a);\n"
+        "}\n";
+    h.mapCircProg = glCreateProgram();
+    GLuint v = shader(GL_VERTEX_SHADER, cvs), f = shader(GL_FRAGMENT_SHADER, cfs);
+    glAttachShader(h.mapCircProg, v);
+    glAttachShader(h.mapCircProg, f);
+    glLinkProgram(h.mapCircProg);
+    glDeleteShader(v);
+    glDeleteShader(f);
+    glGenVertexArrays(1, &h.mapCircVao);
+    glGenBuffers(1, &h.mapCircVbo);
+    glBindVertexArray(h.mapCircVao);
+    glBindBuffer(GL_ARRAY_BUFFER, h.mapCircVbo);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 14 * sizeof(float), reinterpret_cast<void*>(0));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 14 * sizeof(float), reinterpret_cast<void*>(2 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, 14 * sizeof(float), reinterpret_cast<void*>(4 * sizeof(float)));
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, 14 * sizeof(float), reinterpret_cast<void*>(8 * sizeof(float)));
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 2, GL_FLOAT, GL_FALSE, 14 * sizeof(float), reinterpret_cast<void*>(12 * sizeof(float)));
+  }
+
+  glViewport(0, 0, width, height);
+  glDisable(GL_DEPTH_TEST);
+  glDisable(GL_CULL_FACE);
+  glDisable(GL_STENCIL_TEST);
+  glDisable(GL_POLYGON_OFFSET_FILL);
+  glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+  glClearColor(frame->bgR, frame->bgG, frame->bgB, frame->bgA);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glEnable(GL_BLEND);
+  glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+  glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+
+  // Pass 1: Textured GPU quads (satellite tiles + cached vector base map transformed in hardware!)
+  if (!frame->quads.empty()) {
+    glActiveTexture(GL_TEXTURE0);
+    glBindSampler(0, 0);
+    glUseProgram(h.mapQuadProg);
+    if (h.mapQuadTexLoc >= 0) glUniform1i(h.mapQuadTexLoc, 0);
+    glBindVertexArray(h.mapQuadVao);
+    glBindBuffer(GL_ARRAY_BUFFER, h.mapQuadVbo);
+    for (const GpuMapQuad& q : frame->quads) {
+      if (q.alpha <= 0.001f) continue;
+      Host::GpuTexEntry* tex = ensureMapTexture(h, q);
+      if (!tex || !tex->tex) continue;
+      glBindTexture(GL_TEXTURE_2D, tex->tex);
+      if (h.mapQuadAlphaLoc >= 0) glUniform1f(h.mapQuadAlphaLoc, q.alpha);
+      if (h.mapQuadBgraLoc >= 0) glUniform1i(h.mapQuadBgraLoc, tex->bgra ? 1 : 0);
+      // Triangle strip: TL (0,1), TR (2,3), BL (6,7), BR (4,5)
+      const float verts[16] = {
+          toNdcX(q.dst[0]), toNdcY(q.dst[1]), q.uv[0], q.uv[1],
+          toNdcX(q.dst[2]), toNdcY(q.dst[3]), q.uv[2], q.uv[1],
+          toNdcX(q.dst[6]), toNdcY(q.dst[7]), q.uv[0], q.uv[3],
+          toNdcX(q.dst[4]), toNdcY(q.dst[5]), q.uv[2], q.uv[3],
+      };
+      glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(verts), verts);
+      glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    }
+  }
+
+  // Pass 2: Batched hardware-AA vector polylines (City 50 km colored loops, GPS nav ribbon, tracks, zone border)
+  if (!frame->polylines.empty()) {
+    h.mapVecVerts.clear();
+    const auto pushVert = [&](float px, float py, float r, float g, float b, float a, float u, float feather) {
+      h.mapVecVerts.push_back(toNdcX(px));
+      h.mapVecVerts.push_back(toNdcY(py));
+      h.mapVecVerts.push_back(r);
+      h.mapVecVerts.push_back(g);
+      h.mapVecVerts.push_back(b);
+      h.mapVecVerts.push_back(a);
+      h.mapVecVerts.push_back(u);
+      h.mapVecVerts.push_back(feather);
+    };
+    const auto emitRibbon = [&](const std::vector<float>& pts, float wCss, float r, float g, float b, float a) {
+      if (pts.size() < 4 || wCss <= 0.1f || a <= 0.001f) return;
+      const float aaPadCss = 0.85f / std::max(0.5f, pxPerCss);
+      const float hw = wCss * 0.5f + aaPadCss;
+      const float feather = std::clamp((1.35f / std::max(0.5f, pxPerCss)) / std::max(0.25f, hw), 0.02f, 0.95f);
+      const size_t nPts = pts.size() / 2;
+      bool prevValid = false;
+      float prevLx = 0, prevLy = 0, prevRx = 0, prevRy = 0;
+      float prevNx = 0, prevNy = 0;
+      for (size_t i = 0; i + 1 < nPts; ++i) {
+        const float x0 = pts[i * 2], y0 = pts[i * 2 + 1];
+        const float x1 = pts[(i + 1) * 2], y1 = pts[(i + 1) * 2 + 1];
+        if (!std::isfinite(x0) || !std::isfinite(y0) || !std::isfinite(x1) || !std::isfinite(y1)) {
+          prevValid = false;
+          continue;
+        }
+        // Quick viewport cull with generous stroke margin
+        const float m = hw + 12.0f;
+        if ((x0 < -m && x1 < -m) || (x0 > cssW + m && x1 > cssW + m) ||
+            (y0 < -m && y1 < -m) || (y0 > cssH + m && y1 > cssH + m)) {
+          prevValid = false;
+          continue;
+        }
+        const float dx = x1 - x0;
+        const float dy = y1 - y0;
+        const float len = std::hypot(dx, dy);
+        if (len < 0.05f) continue;
+        const float nx = (-dy / len) * hw;
+        const float ny = (dx / len) * hw;
+        const float l0x = x0 + nx, l0y = y0 + ny;
+        const float r0x = x0 - nx, r0y = y0 - ny;
+        const float l1x = x1 + nx, l1y = y1 + ny;
+        const float r1x = x1 - nx, r1y = y1 - ny;
+        // Fill bevel join between previous and current segment so bends never show notches
+        if (prevValid) {
+          const float cross = prevNx * ny - prevNy * nx;
+          if (std::fabs(cross) > 1e-4f) {
+            if (cross > 0.0f) {
+              pushVert(x0, y0, r, g, b, a, 0.0f, feather);
+              pushVert(prevRx, prevRy, r, g, b, a, 1.0f, feather);
+              pushVert(r0x, r0y, r, g, b, a, 1.0f, feather);
+            } else {
+              pushVert(x0, y0, r, g, b, a, 0.0f, feather);
+              pushVert(prevLx, prevLy, r, g, b, a, -1.0f, feather);
+              pushVert(l0x, l0y, r, g, b, a, -1.0f, feather);
+            }
+          }
+        }
+        pushVert(l0x, l0y, r, g, b, a, -1.0f, feather);
+        pushVert(r0x, r0y, r, g, b, a, 1.0f, feather);
+        pushVert(l1x, l1y, r, g, b, a, -1.0f, feather);
+        pushVert(l1x, l1y, r, g, b, a, -1.0f, feather);
+        pushVert(r0x, r0y, r, g, b, a, 1.0f, feather);
+        pushVert(r1x, r1y, r, g, b, a, 1.0f, feather);
+        prevValid = true;
+        prevLx = l1x;
+        prevLy = l1y;
+        prevRx = r1x;
+        prevRy = r1y;
+        prevNx = nx;
+        prevNy = ny;
+      }
+    };
+    // Emit per-polyline (casing then core) to preserve exact back-to-front painter's order (selected route on top!)
+    for (const GpuMapPolyline& pl : frame->polylines) {
+      if (pl.casingWidth > 0.1f && pl.ca > 0.001f) {
+        emitRibbon(pl.pts, pl.casingWidth, pl.cr, pl.cg, pl.cb, pl.ca);
+      }
+      emitRibbon(pl.pts, pl.width, pl.r, pl.g, pl.b, pl.a);
+    }
+    if (!h.mapVecVerts.empty()) {
+      glUseProgram(h.mapVecProg);
+      glBindVertexArray(h.mapVecVao);
+      glBindBuffer(GL_ARRAY_BUFFER, h.mapVecVbo);
+      glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(h.mapVecVerts.size() * sizeof(float)), h.mapVecVerts.data(), GL_STREAM_DRAW);
+      glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(h.mapVecVerts.size() / 8));
+    }
+  }
+
+  // Pass 3: Batched hardware-AA circular markers (depot S, GPS puck, car position, pins)
+  if (!frame->circles.empty()) {
+    h.mapCircVerts.clear();
+    const auto pushC = [&](float px, float py, float lx, float ly, const GpuMapCircle& c, float rimRatio, float feather) {
+      h.mapCircVerts.push_back(toNdcX(px));
+      h.mapCircVerts.push_back(toNdcY(py));
+      h.mapCircVerts.push_back(lx);
+      h.mapCircVerts.push_back(ly);
+      h.mapCircVerts.push_back(c.r);
+      h.mapCircVerts.push_back(c.g);
+      h.mapCircVerts.push_back(c.b);
+      h.mapCircVerts.push_back(c.a);
+      h.mapCircVerts.push_back(c.br);
+      h.mapCircVerts.push_back(c.bg);
+      h.mapCircVerts.push_back(c.bb);
+      h.mapCircVerts.push_back(c.ba);
+      h.mapCircVerts.push_back(rimRatio);
+      h.mapCircVerts.push_back(feather);
+    };
+    const float aaCss = 1.25f / std::max(0.5f, pxPerCss);
+    for (const GpuMapCircle& c : frame->circles) {
+      if (c.radius <= 0.2f) continue;
+      const float rOut = c.radius + c.borderWidth * 0.5f + aaCss;
+      if (c.x < -rOut || c.x > cssW + rOut || c.y < -rOut || c.y > cssH + rOut) continue;
+      const float rimRatio = std::clamp(c.borderWidth / std::max(0.5f, rOut), 0.0f, 0.95f);
+      const float feather = std::clamp(aaCss / std::max(0.5f, rOut), 0.01f, 0.5f);
+      pushC(c.x - rOut, c.y - rOut, -1.0f, -1.0f, c, rimRatio, feather);
+      pushC(c.x + rOut, c.y - rOut,  1.0f, -1.0f, c, rimRatio, feather);
+      pushC(c.x - rOut, c.y + rOut, -1.0f,  1.0f, c, rimRatio, feather);
+      pushC(c.x - rOut, c.y + rOut, -1.0f,  1.0f, c, rimRatio, feather);
+      pushC(c.x + rOut, c.y - rOut,  1.0f, -1.0f, c, rimRatio, feather);
+      pushC(c.x + rOut, c.y + rOut,  1.0f,  1.0f, c, rimRatio, feather);
+    }
+    if (!h.mapCircVerts.empty()) {
+      glUseProgram(h.mapCircProg);
+      glBindVertexArray(h.mapCircVao);
+      glBindBuffer(GL_ARRAY_BUFFER, h.mapCircVbo);
+      glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(h.mapCircVerts.size() * sizeof(float)), h.mapCircVerts.data(), GL_STREAM_DRAW);
+      glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(h.mapCircVerts.size() / 14));
+    }
+  }
+
+  return true;
+}
+
 /** the overlay (platform/overlay.h) over the whole window, premultiplied */
 void drawOverlay(int width, int height) {
   Host& h = host();
@@ -617,15 +1052,20 @@ void drawOverlay(int width, int height) {
         "#version 300 es\n"
         "precision mediump float;\n"
         "uniform sampler2D picture;\n"
+        "uniform int uSwizzleBgra;\n"
         "in vec2 uv;\n"
         "out vec4 color;\n"
-        "void main() { color = texture(picture, uv); }\n";
+        "void main() {\n"
+        "  vec4 c = texture(picture, uv);\n"
+        "  color = (uSwizzleBgra != 0) ? c.bgra : c;\n"
+        "}\n";
     h.program = glCreateProgram();
     GLuint v = shader(GL_VERTEX_SHADER, vs), f = shader(GL_FRAGMENT_SHADER, fs);
     glAttachShader(h.program, v);
     glAttachShader(h.program, f);
     glLinkProgram(h.program);
     h.pictureLoc = glGetUniformLocation(h.program, "picture");
+    h.overlayBgraLoc = glGetUniformLocation(h.program, "uSwizzleBgra");
     glDeleteShader(v);
     glDeleteShader(f);
     glGenVertexArrays(1, &h.vao);
@@ -637,6 +1077,7 @@ void drawOverlay(int width, int height) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     h.overlayVersion = img.version + 1;
   }
+  glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, h.texture);
   glBindSampler(0, 0);
   if (img.version != h.overlayVersion || img.width != h.overlayW || img.height != h.overlayH) {
@@ -661,6 +1102,7 @@ void drawOverlay(int width, int height) {
   glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
   glUseProgram(h.program);
   if (h.pictureLoc >= 0) glUniform1i(h.pictureLoc, 0);
+  if (h.overlayBgraLoc >= 0) glUniform1i(h.overlayBgraLoc, img.bgra ? 1 : 0);
   glBindVertexArray(h.vao);
   glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
@@ -676,14 +1118,17 @@ void present() {
   s.save();
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
   glDisable(GL_SCISSOR_TEST);
-  if (fbo && bw > 0 && bh > 0) {
-    // (the canvas stretched to the window, as a browser shows a canvas whose buffer is smaller than its box)
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo);
-    glBlitFramebuffer(0, 0, bw, bh, 0, 0, pw, ph, GL_COLOR_BUFFER_BIT, bw == pw && bh == ph ? GL_NEAREST : GL_LINEAR);
-  } else {
-    glClearColor(0.086f, 0.125f, 0.169f, 1);   // (the page's colour, #16202b)
-    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    glClear(GL_COLOR_BUFFER_BIT);
+  const bool drewGpuMap = drawGpuMap(pw, ph);
+  if (!drewGpuMap) {
+    if (fbo && bw > 0 && bh > 0) {
+      // (the canvas stretched to the window, as a browser shows a canvas whose buffer is smaller than its box)
+      glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo);
+      glBlitFramebuffer(0, 0, bw, bh, 0, 0, pw, ph, GL_COLOR_BUFFER_BIT, bw == pw && bh == ph ? GL_NEAREST : GL_LINEAR);
+    } else {
+      glClearColor(0.086f, 0.125f, 0.169f, 1);   // (the page's colour, #16202b)
+      glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+      glClear(GL_COLOR_BUFFER_BIT);
+    }
   }
   drawOverlay(pw, ph);
   // (--shot: the window's picture as shown – the game's frame with the display drawn over it – before it is swapped away)
@@ -772,6 +1217,7 @@ bool open(const Options& options, std::string* why) {
     else std::fprintf(stderr, "fahrsim-sdl: no sound (%s)\n", SDL_GetError());
   }
   sized(false);
+  sdlGpuUnderlaySupported = true;
   dom::native::setPointerLockHook([](bool locked) -> bool {
     Host& cur = host();
     if (!cur.window) return false;
@@ -1028,6 +1474,7 @@ bool showConfirmDialog(const std::string& text) {
 
 void close() {
   Host& h = host();
+  sdlGpuUnderlaySupported = false;
   if (h.window && h.relativeMouse) SDL_SetWindowRelativeMouseMode(h.window, false);
   h.relativeMouse = false;
   dom::native::setPointerLockHook(nullptr);

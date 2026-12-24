@@ -36,11 +36,12 @@
 
 namespace fs::pageview {
 
-/** the picture: RGBA, premultiplied, the top row first */
+/** the picture: RGBA (or BGRA when `bgra == true`), premultiplied, the top row first */
 struct Picture {
   const uint8_t* rgba = nullptr;
   int width = 0, height = 0;
   uint64_t version = 0;
+  bool bgra = false;
 };
 
 /**
@@ -56,7 +57,15 @@ void uninstall();
 void safeArea(double top, double right, double bottom, double left);
 
 /** paint the page for a window of width × height CSS pixels, `ratio` picture pixels to each */
-Picture paint(int width, int height, double ratio);
+Picture paint(int width, int height, double ratio, bool allowBgra = false);
+
+/**
+ * 3.1.6: Register a `<canvas>` element handle that is composited directly on the GPU beneath the DOM overlay
+ * (0 clears). While registered, pageview preserves its layout & hit-testing but skips CPU-copying its pixels
+ * into the DOM overlay and ignores its canvas version so GPU map gestures never trigger full DOM repaints.
+ */
+void setGpuCanvas(int canvasElement);
+int gpuCanvas();
 
 // what the window hands over (CSS pixels)
 /** a pointer: true – the page's interface takes it (and what follows of it) */
