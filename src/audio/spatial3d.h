@@ -108,6 +108,8 @@ class SpatialAudioEngine {
   [[nodiscard]] AudioContext& context() noexcept { return ctx_; }
 
   void setMasterGain(double gain);
+  /** Dynamically tunes the shared early-reflection reverb bus (e.g. concrete garage vs open rooftop). */
+  void setReverbProfile(double delayLeftS, double delayRightS, double filterHz, double returnGain);
   void setListener(const Listener3D& listener);
   [[nodiscard]] const Listener3D& listener() const noexcept { return listener_; }
 

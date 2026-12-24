@@ -322,6 +322,7 @@ if(PE_TESTS)
     audio_music_test
     audio_soundscape300_test
     audio_speech_test
+    acoustics_env_test
     pageview_test
     pagereset_test
     websocket_test
@@ -331,6 +332,7 @@ if(PE_TESTS)
     portal_culler_test
     atmosphere_test
     weather_test
+    surface_fx_test
     debug_draw_test
     net_primitives_test
     worldedit_test

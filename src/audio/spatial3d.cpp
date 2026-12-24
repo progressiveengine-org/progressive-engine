@@ -248,6 +248,29 @@ void SpatialAudioEngine::setMasterGain(double gain) {
   }
 }
 
+void SpatialAudioEngine::setReverbProfile(double delayLeftS,
+                                          double delayRightS,
+                                          double filterHz,
+                                          double returnGain) {
+  if (!initialized_) return;
+  // Non-finite requests (NaN, +/-inf) collapse onto the safe end of their band, so the graph
+  // never receives a delay or a cutoff it cannot render.
+  const auto clampSafe = [](double v, double lo, double hi) {
+    if (std::isnan(v)) return lo;
+    if (v < lo) return lo;
+    if (v > hi) return hi;
+    return v;
+  };
+  const double leftDelay = clampSafe(delayLeftS, 0.005, 0.24);
+  const double rightDelay = clampSafe(delayRightS, 0.005, 0.24);
+  const double cutoff = clampSafe(filterHz, 400.0, 14000.0);
+  const double gain = clampSafe(returnGain, 0.0, 1.0);
+  if (reverbDelayL_) reverbDelayL_.delayTime.value(leftDelay);
+  if (reverbDelayR_) reverbDelayR_.delayTime.value(rightDelay);
+  if (reverbFilter_) reverbFilter_.frequency.value(cutoff);
+  if (reverbReturn_) reverbReturn_.gain.value(gain);
+}
+
 void SpatialAudioEngine::setListener(const Listener3D& listener) {
   listener_ = listener;
 }
