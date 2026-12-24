@@ -308,6 +308,7 @@ if(PE_TESTS)
   enable_testing()
   set(PE_TEST_TARGETS
     threadpool_test
+    replay_timeline_test
     engine_test
     skinning_test
     math_test
@@ -330,6 +331,7 @@ if(PE_TESTS)
     navmesh3d_test
     building_probe_test
     portal_culler_test
+    lod_streamer_test
     atmosphere_test
     weather_test
     surface_fx_test
