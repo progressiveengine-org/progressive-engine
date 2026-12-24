@@ -208,10 +208,12 @@ void testSceneBuilderGroupsDimensionsAndBvh() {
   const auto dims = builder.measureDimensions(c1, 10.0);
   CHECK(dims.size() == 2u, "measured ground + nearest neighbor dimension lines (got %zu)", dims.size());
 
-  // BVH Ray picking directly against rotated column 1
+  // BVH Ray picking directly against rotated column 1 (from +X, unobstructed) and column 2 (front occluder from +Z)
   const auto* e1 = builder.findElement(c1);
-  const auto pick = builder.pickElement(fs::Vector3(e1->x, e1->y, e1->z + 5.0), fs::Vector3(0.0, 0.0, -1.0));
-  CHECK(pick.hit && pick.elementId == c1, "BVH raycast picked rotated column 1");
+  const auto pick = builder.pickElement(fs::Vector3(e1->x + 5.0, e1->y, e1->z), fs::Vector3(-1.0, 0.0, 0.0));
+  CHECK(pick.hit && pick.elementId == c1, "BVH raycast picked rotated column 1 from +X");
+  const auto pickFront = builder.pickElement(fs::Vector3(e1->x, e1->y, e1->z + 6.0), fs::Vector3(0.0, 0.0, -1.0));
+  CHECK(pickFront.hit && pickFront.elementId == c2, "BVH raycast picked occluding front column 2 from +Z");
 
   // Undo & redo & patch export/import round-trip
   CHECK(builder.undo(), "undo rotation");
