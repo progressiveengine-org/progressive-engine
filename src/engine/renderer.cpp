@@ -2970,8 +2970,15 @@ void Renderer::renderFullscreen(const MaterialPtr& material, const RenderTargetP
     d.ensureFullscreenTri();
     d.bindVao(d.fullscreenVao);
     glDrawArrays(GL_TRIANGLES, 0, 3);
-    info.calls++;
-    info.triangles++;
+    if (!target_ || primaryPassTarget) {
+      info.calls++;
+      info.triangles++;
+      info.main.calls++;
+      info.main.triangles++;
+    } else {
+      d.offscreen.calls++;
+      d.offscreen.triangles++;
+    }
   }
   if (target_) d.generateTargetMipmaps(*target_);
   target_ = prevTarget;

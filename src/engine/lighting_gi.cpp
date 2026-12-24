@@ -534,12 +534,12 @@ void LightingGiPipeline::render(Renderer& renderer, Scene& scene, Camera& camera
   ensureMaterials();
 
   // Pass 1: Render linear HDR scene + 24-bit hardware depth into sceneRt_, preserving
-  // primary-pass shadow map updates, shadow caching for mirrors, and frame render stats.
+  // primary-pass shadow map updates, shadow caching for mirrors, and frame render stats
+  // across Pass 1 and the subsequent fullscreen post-processing passes.
   const bool prevPrimary = renderer.primaryPassTarget;
   renderer.primaryPassTarget = (finalTarget == nullptr);
   renderer.setRenderTarget(sceneRt_);
   renderer.render(scene, camera);
-  renderer.primaryPassTarget = prevPrimary;
 
   // Detect whether hardware granted RGBA16F (otherwise Renderer fell back cleanly to RGBA8).
   const bool isHdr = sceneRt_->texture && sceneRt_->texture->gpuInternalFormat != 0u &&
@@ -609,6 +609,7 @@ void LightingGiPipeline::render(Renderer& renderer, Scene& scene, Camera& camera
   // Pass 5: Composite onto final destination (screen or caller's RenderTarget) + ACES Filmic + sRGB.
   renderer.renderFullscreen(ultra ? matCompFxaa_ : matCompPlain_, finalTarget);
 
+  renderer.primaryPassTarget = prevPrimary;
   renderer.setRenderTarget(finalTarget);
 }
 

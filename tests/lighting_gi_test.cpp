@@ -170,6 +170,11 @@ void testHeadlessGlRendering() {
     renderer.lighting.tier = tier;
     gi.render(renderer, *scene, *cam, sunDir, sun->color, sun->intensity);
     checkNoGlError(tier == LightingTier::Classic ? "Classic" : (tier == LightingTier::High ? "High" : "Ultra"));
+    CHECK(renderer.info.main.calls + renderer.info.shadow.calls == renderer.info.calls &&
+              renderer.info.main.triangles + renderer.info.shadow.triangles == renderer.info.triangles,
+          "render info pass counters add up (calls %d+%d==%d, tris %d+%d==%d)",
+          renderer.info.main.calls, renderer.info.shadow.calls, renderer.info.calls,
+          renderer.info.main.triangles, renderer.info.shadow.triangles, renderer.info.triangles);
     std::vector<uint8_t> px(160u * 120u * 4u, 0u);
     renderer.readPixels(0, 0, 160, 120, px.data());
     return px;
