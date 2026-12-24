@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Iluminação global (GI) em tempo real do Progressive Engine 0.2.0 — opcional nos perfis Alto, Ultra e Sem piedade.",
 "news.3_1_0.lighting":"Iluminação GI PE 0.2.0 em tempo real: rebotes de sol, solo e fachadas, bordas suaves nas sombras (PCF Vogel de 9 amostras no Ultra), GTAO e rebote de cor SSGI, sombras de contato e bloom HDR com ACES Filmic.",
 "news.3_1_0.engine":"Baseado no Progressive Engine v0.2.0: integra a base WebGPU QuasiRay++ GI / fluidos 3D (PE_WEBGPU opcional), áudio espacial 3D, WebSockets binários e pipeline HDR OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Controle opcional por perfil: ativado por padrão em Alto e Ultra / Sem piedade, alternável nas configurações gráficas e desativado em Médio ou inferior para máxima velocidade."
+"news.3_1_0.settings":"Controle opcional por perfil: ativado por padrão em Alto e Ultra / Sem piedade, alternável nas configurações gráficas e desativado em Médio ou inferior para máxima velocidade.",
+"news.3_1_1.intro":"Inicio mais rapido do navegador ao vivo, transicoes suaves entre 2D e 2.5D e filtro rigoroso contra deriva GPS parado.",
+"news.3_1_1.perf":"Desempenho do navegador: removida a reamostragem por software 2.5D em tela cheia, eliminadas reconstrucoes repetidas do DOM do HUD, ativada copia rapida 1:1 do canvas e reutilizados snapshots do mapa ao seguir.",
+"news.3_1_1.tilt":"Alternancia suave entre 2D e 2.5D: mudar a perspectiva agora desliza suavemente por 340 ms com horizonte animado, inclinacao da camera e edificios 3D subindo.",
+"news.3_1_1.gps":"Filtro anti-deriva GPS estacionario: oscilacoes GPS em ambientes fechados e saltos de ida e volta com o aparelho parado nao somam mais distancia falsa nem ruas fantasmas."
 }

@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Globální osvětlení (GI) v reálném čase z Progressive Engine 0.2.0 — volitelné pro předvolby Vysoké, Ultra a Bez slitování.",
 "news.3_1_0.lighting":"Osvětlení PE 0.2.0 GI v reálném čase: víceodrazové sluneční a fasádní světlo, plynulé mizení okrajů stínů (9-tap Vogel PCF na Ultra), GTAO a barevné odrazy SSGI, kontaktní stíny a fyzikální HDR bloom s ACES Filmic.",
 "news.3_1_0.engine":"Poháněno Progressive Engine v0.2.0: sjednocuje základ WebGPU QuasiRay++ GI / 3D tekutin (volitelné PE_WEBGPU), 3D prostorový zvuk, binární WebSockety a OpenGL ES 3 / WebGL 2 HDR pipeline.",
-"news.3_1_0.settings":"Volitelné přepínání: výchozí zapnutí na Vysoké a Ultra / Bez slitování s možností vypnutí v nastavení grafiky; na Střední a nižší vypnuto pro maximální plynulost."
+"news.3_1_0.settings":"Volitelné přepínání: výchozí zapnutí na Vysoké a Ultra / Bez slitování s možností vypnutí v nastavení grafiky; na Střední a nižší vypnuto pro maximální plynulost.",
+"news.3_1_1.intro":"Rychlejsi spusteni ziveho navigatoru, plynule prechody mezi 2D a 2.5D a prisny filtr uniku GPS v klidu.",
+"news.3_1_1.perf":"Vykon navigatoru: odstraneno softwarove prevzorkovani 2.5D platna pres celou obrazovku, zruseno opakovane prebudovani DOM HUD, zapnuto rychle 1:1 kopirovani platna a vyuziti snimku mapy pri sledovani.",
+"news.3_1_1.tilt":"Plynule prepinani 2D a 2.5D: zmena perspektivy nyni plynule probiha 340 ms s animovanym horizontem, naklonem kamery a zvedajicimi se 3D budovami.",
+"news.3_1_1.gps":"Filtr klidoveho GPS: sum GPS v budovach a skoky tam a zpet, kdyz telefon lezi na miste, uz nepricitaji falesnou vzdalenost ani fiktivni ulice."
 }

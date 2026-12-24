@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Progressive Engine 0.2.0 gerçek zamanlı Küresel Aydınlatma (GI) — Yüksek, Ultra ve Acımasız grafik profilleri için isteğe bağlı.",
 "news.3_1_0.lighting":"Gerçek zamanlı PE 0.2.0 GI: çoklu yansımalı güneş, zemin ve cephe ışığı, yumuşak gölge sınırı geçişi (Ultra’da 9 noktalı Vogel PCF), yarı çözünürlüklü GTAO ve SSGI renk yansıması, ekran uzayı temas gölgeleri ve ACES Filmic HDR bloom.",
 "news.3_1_0.engine":"Progressive Engine v0.2.0 tabanlı: isteğe bağlı WebGPU QuasiRay++ GI / 3B akışkan temelini (PE_WEBGPU), çok platformlu 3B uzamsal sesi, ikili WebSocket desteğini ve OpenGL ES 3 / WebGL 2 HDR hattını birleştirir.",
-"news.3_1_0.settings":"İsteğe bağlı profil kontrolü: Yüksek ve Ultra / Acımasız profillerde varsayılan olarak açık, Grafik Ayarları’ndan kapatılabilir; Orta ve alt profillerde performans için kapalıdır."
+"news.3_1_0.settings":"İsteğe bağlı profil kontrolü: Yüksek ve Ultra / Acımasız profillerde varsayılan olarak açık, Grafik Ayarları’ndan kapatılabilir; Orta ve alt profillerde performans için kapalıdır.",
+"news.3_1_1.intro":"Daha hizli canli navigator baslatma, 2D ve 2.5D arasinda akici gecisler ve sabit durusta siki GPS kayma filtresi.",
+"news.3_1_1.perf":"Navigator performansi: tam ekran 2.5D yazilimsal yeniden ornekleme kaldirildi, tekrarli HUD DOM yeniden olusturmalari sonlandirildi, hizli 1:1 tuval kopyalama ve takip sirasinda harita anlik goruntu kullanimi etkinlestirildi.",
+"news.3_1_1.tilt":"Akici 2D ve 2.5D gecisi: perspektif degistirme artik 340 ms boyunca animasyonlu ufuk, kamera egimi ve yukselen 3D binalarla yumusak sekilde kayar.",
+"news.3_1_1.gps":"Sabit GPS kayma filtresi: telefon hareketsiz dururken ic mekan GPS sapmalari ve gidip gelen sicramalar artik sahte mesafe veya hayalet sokak eklemez."
 }

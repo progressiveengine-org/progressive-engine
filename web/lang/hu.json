@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Valós idejű Progressive Engine 0.2.0 Global Illumination világítás — opcionálisan a Magas, Ultra és Könyörtelen grafikai profilokhoz.",
 "news.3_1_0.lighting":"Valós idejű PE 0.2.0 GI: többszörös nap-, talaj- és homlokzat-visszaverődés, lágy árnyékhatár (9 mintás Vogel PCF Ultrán), félfelbontású GTAO és SSGI színátvitel, kontaktárnyékok és fizikai HDR bloom ACES Filmic tónusleképezéssel.",
 "news.3_1_0.engine":"Progressive Engine v0.2.0 alapokon: egyesíti a WebGPU QuasiRay++ GI / 3D folyadék alapot (opcionális PE_WEBGPU), a 3D térhangzást, a bináris WebSocketet és az OpenGL ES 3 / WebGL 2 HDR világítási csővezetéket.",
-"news.3_1_0.settings":"Profilonként kapcsolható: alapértelmezett Magas és Ultra / Könyörtelen szinten, a Grafikai beállításokban kikapcsolható, Közepes és alacsonyabb szinten pedig kikapcsolva marad a sebességért."
+"news.3_1_0.settings":"Profilonként kapcsolható: alapértelmezett Magas és Ultra / Könyörtelen szinten, a Grafikai beállításokban kikapcsolható, Közepes és alacsonyabb szinten pedig kikapcsolva marad a sebességért.",
+"news.3_1_1.intro":"Gyorsabb elo navigator indulas, sima atmenetek 2D es 2.5D kozott, valamint szigoru allohelyzeti GPS-sodrodas szuro.",
+"news.3_1_1.perf":"Navigator teljesitmeny: eltavolitottuk a teljes kepernyos 2.5D vaszon szoftveres atmeretezeset, megszuntettuk az ismetlodo HUD DOM-ujraepiteseket, bekapcsoltuk a gyors 1:1 vaszonmasolast es a terkeppillanatkep ujrahasznositasat.",
+"news.3_1_1.tilt":"Sima 2D es 2.5D valtas: a nezopont valtasa most 340 ms alatt finoman csuszik animalt horizonttal, kameradontessel es emelkedo 3D epuletekkel.",
+"news.3_1_1.gps":"Allohelyzeti GPS-szuro: a belteri GPS-zaj es az oda-vissza ugrasok mozdulatlan keszuleknel mar nem adnak hozza hamis tavolsagot vagy fantomutcakat."
 }

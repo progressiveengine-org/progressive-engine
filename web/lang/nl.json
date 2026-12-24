@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Realtime Global Illumination uit Progressive Engine 0.2.0 — optioneel voor de profielen Hoog, Ultra en Zonder genade.",
 "news.3_1_0.lighting":"Realtime PE 0.2.0 GI-verlichting: multi-bounce zon-, grond- en gevelreflectie, zachte schaduwrandvervaging (9-tap Vogel PCF op Ultra), GTAO & SSGI-kleurweerkaatsing, contactschaduwen en fysieke HDR-bloom met ACES Filmic.",
 "news.3_1_0.engine":"Aangedreven door Progressive Engine v0.2.0: bevat de WebGPU QuasiRay++ GI / 3D-vloeistoffenbasis (opt-in PE_WEBGPU), 3D ruimtelijke audio, binaire WebSockets en de OpenGL ES 3 / WebGL 2 HDR-verlichtingspijplijn.",
-"news.3_1_0.settings":"Optionele regeling per profiel: standaard aan op Hoog en Ultra / Zonder genade, uitschakelbaar in grafische instellingen en uit op Gemiddeld of lager voor maximale snelheid."
+"news.3_1_0.settings":"Optionele regeling per profiel: standaard aan op Hoog en Ultra / Zonder genade, uitschakelbaar in grafische instellingen en uit op Gemiddeld of lager voor maximale snelheid.",
+"news.3_1_1.intro":"Snellere start van de live navigator, vloeiende overgangen tussen 2D en 2.5D en streng stilstandfilter tegen GPS-drift.",
+"news.3_1_1.perf":"Navigatorprestaties: volledige 2.5D-canvas-herberekening verwijderd, herhaalde HUD-DOM-opbouw geschrapt, snelle 1:1-canvas-kopie ingeschakeld en kaartsnapshots hergebruikt tijdens volgen.",
+"news.3_1_1.tilt":"Vloeiend schakelen tussen 2D en 2.5D: het wisselen van perspectief glijdt nu soepel in 340 ms met geanimeerde horizon, camerakanteling en oprijzende 3D-gebouwen.",
+"news.3_1_1.gps":"GPS-stilstandfilter: binnenruis en heen-en-weer-sprongen terwijl de telefoon stil ligt tellen geen valse afstand of spookstraten meer mee."
 }

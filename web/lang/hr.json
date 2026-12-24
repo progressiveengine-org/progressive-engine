@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Globalno osvjetljenje (GI) u stvarnom vremenu iz Progressive Engine 0.2.0 — opcionalno za profile Visoko, Ultra i Bez milosti.",
 "news.3_1_0.lighting":"PE 0.2.0 GI u stvarnom vremenu: višestruki odsjaj sunca, tla i fasada, blago stapanje rubova sjena (9-tap Vogel PCF na Ultra), GTAO i SSGI prijenos boja, kontaktne sjene i fizički HDR bloom uz ACES Filmic.",
 "news.3_1_0.engine":"Pokreće Progressive Engine v0.2.0: objedinjuje WebGPU QuasiRay++ GI / 3D fluide (opcionalni PE_WEBGPU), 3D prostorni zvuk, binarne WebSockete i OpenGL ES 3 / WebGL 2 HDR cjevovod.",
-"news.3_1_0.settings":"Opcionalna kontrola po profilu: uključeno zadano na Visoko i Ultra / Bez milosti uz mogućnost isključivanja u grafičkim postavkama; isključeno na Srednje i niže radi brzine."
+"news.3_1_0.settings":"Opcionalna kontrola po profilu: uključeno zadano na Visoko i Ultra / Bez milosti uz mogućnost isključivanja u grafičkim postavkama; isključeno na Srednje i niže radi brzine.",
+"news.3_1_1.intro":"Brze pokretanje navigatora uzivo, glatki prijelazi izmedu 2D i 2.5D te strogi filtar za GPS pomake u mirovanju.",
+"news.3_1_1.perf":"Performanse navigatora: uklonjeno softversko skaliranje 2.5D platna preko cijelog zaslona, uklonjeno stalno obnavljanje HUD DOM-a, ukljuceno brzo 1:1 kopiranje platna i ponovna uporaba snimke karte pri pracenju.",
+"news.3_1_1.tilt":"Glatko prebacivanje 2D i 2.5D: promjena perspektive sada klizi 340 ms uz animirani horizont, nagib kamere i podizanje 3D zgrada.",
+"news.3_1_1.gps":"Filtar mirovanja GPS-a: unutarnji GPS sum i skokovi naprijed-natrag dok je telefon miran vise ne dodaju laznu udaljenost ni fantomske ulice."
 }

@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Iluminare globală (GI) în timp real din Progressive Engine 0.2.0 — opțională pentru profilurile Ridicat, Ultra și Fără milă.",
 "news.3_1_0.lighting":"Iluminare GI PE 0.2.0 în timp real: reflexii multiple ale soarelui, solului și fațadelor, estompare lină a umbrelor (Vogel PCF în 9 puncte pe Ultra), GTAO și reflexii de culoare SSGI, umbre de contact și bloom HDR cu ACES Filmic.",
 "news.3_1_0.engine":"Bazat pe Progressive Engine v0.2.0: integrează baza WebGPU QuasiRay++ GI / fluide 3D (PE_WEBGPU opțional), sunet spațial 3D, WebSocket binar și pipeline-ul HDR OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Control opțional per profil: activ implicit pe Ridicat și Ultra / Fără milă, comutabil din Setările grafice și dezactivat pe Mediu sau mai jos pentru performanță maximă."
+"news.3_1_0.settings":"Control opțional per profil: activ implicit pe Ridicat și Ultra / Fără milă, comutabil din Setările grafice și dezactivat pe Mediu sau mai jos pentru performanță maximă.",
+"news.3_1_1.intro":"Pornire mai rapida a navigatorului live, tranzitii fluide intre 2D si 2.5D si filtru strict pentru deriva GPS pe loc.",
+"news.3_1_1.perf":"Performanta navigatorului: s-a eliminat reesantionarea software 2.5D pe tot ecranul, s-au eliminat reconstructiile repetate ale DOM-ului HUD, s-a activat copierea rapida 1:1 a panzei si reutilizarea capturilor de harta la urmarire.",
+"news.3_1_1.tilt":"Comutare fluida 2D si 2.5D: schimbarea perspectivei aluneca acum fin in 340 ms cu orizont animat, inclinare a camerei si cladiri 3D care se ridica.",
+"news.3_1_1.gps":"Filtru GPS pentru stationare: zgomotul GPS de interior si salturile dus-intors cand telefonul sta nemiscat nu mai adauga distanta falsa sau strazi fantoma."
 }

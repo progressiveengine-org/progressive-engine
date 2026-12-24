@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Globalne oświetlenie (GI) w czasie rzeczywistym z Progressive Engine 0.2.0 — opcjonalne dla profili Wysokie, Ultra i Bez litości.",
 "news.3_1_0.lighting":"Oświetlenie GI PE 0.2.0 w czasie rzeczywistym: wielokrotne odbicia słońca, podłoża i fasad, miękkie zanikanie krawędzi cieni (9-tap Vogel PCF na Ultra), GTAO i odbicia barw SSGI, cienie kontaktowe oraz fizyczny bloom HDR z ACES Filmic.",
 "news.3_1_0.engine":"Oparte na Progressive Engine v0.2.0: integruje bazę WebGPU QuasiRay++ GI / symulacji płynów 3D (opcjonalne PE_WEBGPU), dźwięk przestrzenny 3D, binarne WebSockety i potok HDR OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Opcjonalny przełącznik: domyślnie włączone na Wysokich i Ultra / Bez litości, z możliwością wyłączenia w ustawieniach grafiki; wyłączone na Średnich i niższych dla płynności."
+"news.3_1_0.settings":"Opcjonalny przełącznik: domyślnie włączone na Wysokich i Ultra / Bez litości, z możliwością wyłączenia w ustawieniach grafiki; wyłączone na Średnich i niższych dla płynności.",
+"news.3_1_1.intro":"Szybsze uruchamianie nawigatora na zywo, plynne przejscia miedzy 2D i 2.5D oraz scisly filtr dryfu GPS w bezruchu.",
+"news.3_1_1.perf":"Wydajnosc nawigatora: usunieto programowe skalowanie 2.5D na caly ekran, wyeliminowano ciagla przebudowe DOM HUD, wlaczono szybkie kopiowanie 1:1 plotna i ponowne uzycie zrzutow mapy podczas sledzenia.",
+"news.3_1_1.tilt":"Plynne przelaczanie 2D i 2.5D: zmiana perspektywy trwa teraz plynnie 340 ms z animowanym horyzontem, pochyleniem kamery i wyrastajacymi budynkami 3D.",
+"news.3_1_1.gps":"Filtr bezruchu GPS: zaklocenia GPS w pomieszczeniach i skoki tam i z powrotem, gdy telefon lezy nieruchomo, nie doliczaja juz falszywego dystansu ani widmowych ulic."
 }

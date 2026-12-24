@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Ndriçim global (GI) në kohë reale nga Progressive Engine 0.2.0 — opsional për profilet Lartë, Ultra dhe Pa mëshirë.",
 "news.3_1_0.lighting":"Ndriçim PE 0.2.0 GI në kohë reale: reflektime dielli, toke e fasadash, zbehje e butë e skajeve të hijeve (9-tap Vogel PCF në Ultra), GTAO & ngjyrim SSGI, hije kontakti dhe HDR bloom me ACES Filmic.",
 "news.3_1_0.engine":"Mundësuar nga Progressive Engine v0.2.0: bashkon bazën WebGPU QuasiRay++ GI / lëngje 3D (opsional PE_WEBGPU), audio hapësinore 3D, WebSockets binare dhe pipeline HDR OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Kontroll opsional sipas profilit: aktiv si parazgjedhje në Lartë dhe Ultra / Pa mëshirë, i çaktivizueshëm te cilësimet grafike dhe i fikur në Mesatare e më poshtë."
+"news.3_1_0.settings":"Kontroll opsional sipas profilit: aktiv si parazgjedhje në Lartë dhe Ultra / Pa mëshirë, i çaktivizueshëm te cilësimet grafike dhe i fikur në Mesatare e më poshtë.",
+"news.3_1_1.intro":"Nisje me e shpejte e navigatorit drejtperdrejt, kalime te buta midis 2D dhe 2.5D dhe filter i forte kunder levizjes se rreme GPS ne vend.",
+"news.3_1_1.perf":"Performanca e navigatorit: u hoq rishkallezimi softuerik 2.5D ne ekran te plote, u eliminuan rindertimet e perseritura te HUD DOM, u aktivizua kopjimi i shpejte 1:1 dhe riperdorimi i pamjes se hartes gjate ndjekjes.",
+"news.3_1_1.tilt":"Kalim i bute 2D dhe 2.5D: nderrimi i perspektives tani rreshqet butesisht per 340 ms me horizont te animuar, pjerrtesi kamere dhe ndertesa 3D qe ngrihen.",
+"news.3_1_1.gps":"Filter GPS per qendrim ne vend: zhurma GPS ne ambiente te mbyllura dhe kercimet vajtje-ardhje kur telefoni qendron pa levizur nuk shtojne me distance te rreme apo rruge fantazme."
 }

@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Chiếu sáng toàn cục (GI) thời gian thực từ Progressive Engine 0.2.0 — tùy chọn cho các mức đồ họa Cao, Cực đại và Không khoan nhượng.",
 "news.3_1_0.lighting":"Chiếu sáng PE 0.2.0 GI thời gian thực: phản xạ ánh nắng từ mặt đất và mặt tiền, làm mềm rìa bóng (9-tap Vogel PCF ở Cực đại), GTAO & phản xạ màu SSGI, bóng tiếp xúc và HDR bloom vật lý với ACES Filmic.",
 "news.3_1_0.engine":"Vận hành trên Progressive Engine v0.2.0: tích hợp nền tảng WebGPU QuasiRay++ GI / chất lỏng 3D (tùy chọn PE_WEBGPU), âm thanh không gian 3D, WebSocket nhị phân và pipeline HDR OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Tùy chọn theo cấu hình: mặc định bật ở mức Cao và Cực đại / Không khoan nhượng, có thể tắt trong Cài đặt đồ họa và tắt ở mức Trung bình trở xuống để tối ưu tốc độ."
+"news.3_1_0.settings":"Tùy chọn theo cấu hình: mặc định bật ở mức Cao và Cực đại / Không khoan nhượng, có thể tắt trong Cài đặt đồ họa và tắt ở mức Trung bình trở xuống để tối ưu tốc độ.",
+"news.3_1_1.intro":"Khoi dong trinh dan duong truc tiep nhanh hon, chuyen doi muot giua 2D va 2.5D cung bo loc troi GPS khi dung yen.",
+"news.3_1_1.perf":"Hieu nang dan duong: bo tai lay mau phan mem 2.5D toan man hinh, loai bo viec tao lai HUD DOM lien tuc, bat sao chep 1:1 nhanh va tai su dung anh chup ban do khi bam theo.",
+"news.3_1_1.tilt":"Chuyen 2D va 2.5D muot ma: doi goc nhin gio truot em trong 340 ms voi duong chan troi dong, do nghieng camera va toa nha 3D nang dan len.",
+"news.3_1_1.gps":"Bo loc GPS dung yen: nhieu GPS trong nha va nhay vi tri qua lai khi dien thoai nam yen khong con cong don quang duong ao hay duong pho gia."
 }

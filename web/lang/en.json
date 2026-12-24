@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Progressive Engine 0.2.0 real-time Global Illumination lighting — optional on High, Ultra, and No Mercy graphics presets.",
 "news.3_1_0.lighting":"Real-time PE 0.2.0 Global Illumination: multi-bounce sun, ground, and facade irradiance, soft shadow frustum edge fade (9-tap Vogel PCF on Ultra), half-resolution GTAO & screen-space GI color bleeding, screen-space sun contact shadows, and physical HDR bloom with ACES Filmic tone mapping.",
 "news.3_1_0.engine":"Powered by Progressive Engine v0.2.0: integrates the WebGPU QuasiRay++ GI / 3D fluids foundation (opt-in PE_WEBGPU), cross-platform 3D spatial audio & binary WebSockets, and the cross-platform OpenGL ES 3 / WebGL 2 HDR lighting pipeline.",
-"news.3_1_0.settings":"Optional per-preset control: enabled by default on High (Balanced GI) and Ultra / No Mercy (Full GI + FXAA), toggleable in Graphics Settings, and kept off on Medium and lower presets for maximum speed on weaker hardware."
+"news.3_1_0.settings":"Optional per-preset control: enabled by default on High (Balanced GI) and Ultra / No Mercy (Full GI + FXAA), toggleable in Graphics Settings, and kept off on Medium and lower presets for maximum speed on weaker hardware.",
+"news.3_1_1.intro":"Faster Live Navigator startup, smooth 2D to 2.5D camera transitions, and strict stationary GPS drift rejection.",
+"news.3_1_1.perf":"Navigator performance: removed full-screen 2.5D canvas software resampling, eliminated repeated HUD DOM rebuilds, enabled fast 1:1 opaque canvas blits, and reused map snapshots during live follow.",
+"news.3_1_1.tilt":"Smooth 2D and 2.5D switching: toggling perspective now glides smoothly over 340 ms with animated horizon, camera pitch, and rising 3D building extrusions.",
+"news.3_1_1.gps":"Stationary GPS anti-drift filter: indoor GPS jitter and jump-and-return teleports while standing still no longer add false travelled distance or phantom street coverage."
 }

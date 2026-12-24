@@ -183,6 +183,8 @@ struct Ctx {
   uint64_t version = 0;
   /** True when all pixels on `surface` are known to be transparent zero (enables memcpy fast-path on first full blit). */
   bool emptySurface = true;
+  /** True when every pixel on `surface` is known to have alpha == 255 (enables 1:1 SRC_OVER memcpy fast-path). */
+  bool opaqueSurface = false;
 
   void dropSurface() {
     if (vg) plutovg_canvas_destroy(vg);
@@ -190,6 +192,7 @@ struct Ctx {
     vg = nullptr;
     surface = nullptr;
     emptySurface = true;
+    opaqueSurface = false;
   }
   /** the canvas was given a size again: blank, and the context as new */
   void reset() {
@@ -245,6 +248,7 @@ bool ensure(Ctx& c) {
   c.surface = plutovg_surface_create(w, h);
   if (!c.surface) return false;
   c.emptySurface = true;
+  c.opaqueSurface = false;
   c.vg = plutovg_canvas_create(c.surface);
   return c.vg != nullptr;
 }
@@ -265,6 +269,7 @@ bool begin(Ctx& c) {
 }
 void end(Ctx& c) {
   if (!c.s.clips.empty()) plutovg_canvas_restore(c.vg);
+  if (c.s.op != PLUTOVG_OPERATOR_SRC_OVER) c.opaqueSurface = false;
   plutovg_canvas_set_operator(c.vg, PLUTOVG_OPERATOR_SRC_OVER);
   plutovg_canvas_set_opacity(c.vg, 1);
   c.emptySurface = false;
@@ -781,7 +786,7 @@ plutovg_surface_t* resample(const plutovg_surface_t* src, double sx, double sy, 
 }
 
 /** drawImage of pixels: the part sx sy sw sh of `src` into the rectangle dx dy dw dh (user space) */
-void drawSurface(Ctx& c, const plutovg_surface_t* src, double sx, double sy, double sw, double sh, double dx, double dy, double dw, double dh) {
+void drawSurface(Ctx& c, const plutovg_surface_t* src, double sx, double sy, double sw, double sh, double dx, double dy, double dw, double dh, bool srcOpaque = false) {
   if (!finite({sx, sy, sw, sh, dx, dy, dw, dh})) return;
   // (negative sizes: the rectangle the other way round, as browsers take it)
   if (sw < 0) sx += sw, sw = -sw;
@@ -800,9 +805,9 @@ void drawSurface(Ctx& c, const plutovg_surface_t* src, double sx, double sy, dou
   const M m = c.s.ctm;
   // how many device pixels a source pixel becomes
   const double ex = std::hypot(m.a, m.b) * dw / sw, ey = std::hypot(m.c, m.d) * dh / sh;
-  // Fast memcpy blit when copying 1:1 axis-aligned pixels onto a cleared surface or with globalCompositeOperation="copy".
+  // Fast memcpy blit when copying 1:1 axis-aligned pixels onto a cleared surface, from an opaque canvas, or with globalCompositeOperation="copy".
   if (src != c.surface && c.s.clips.empty() && c.s.alpha >= 0.9999 &&
-      ((c.emptySurface && c.s.op == PLUTOVG_OPERATOR_SRC_OVER) || c.s.op == PLUTOVG_OPERATOR_SRC) &&
+      (((c.emptySurface || srcOpaque) && c.s.op == PLUTOVG_OPERATOR_SRC_OVER) || c.s.op == PLUTOVG_OPERATOR_SRC) &&
       std::fabs(m.b) < 1e-6 && std::fabs(m.c) < 1e-6 && m.a > 0 && m.d > 0 &&
       std::fabs(ex - 1.0) < 1e-3 && std::fabs(ey - 1.0) < 1e-3) {
     const double dstX = m.a * dx + m.e;
@@ -839,6 +844,8 @@ void drawSurface(Ctx& c, const plutovg_surface_t* src, double sx, double sy, dou
           }
         }
         c.emptySurface = false;
+        if (srcOpaque && cx0 == 0 && cy0 == 0 && rw == dstW && rh == dstH) c.opaqueSurface = true;
+        else if (c.s.op == PLUTOVG_OPERATOR_SRC && !srcOpaque) c.opaqueSurface = false;
         c.version++;
         return;
       }
@@ -998,6 +1005,13 @@ void readPixels(const plutovg_surface_t* s, int x, int y, int w, int h, uint8_t*
     for (int r = 0; r < h; r++) {
       const uint32_t* row = reinterpret_cast<const uint32_t*>(d + static_cast<size_t>(r) * static_cast<size_t>(stride));
       uint8_t* o = out + static_cast<size_t>(r) * static_cast<size_t>(w) * 4;
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+      for (int k = 0; k < w; k++) {
+        const uint32_t p = row[k];
+        const uint32_t swapped = (p & 0xff00ff00u) | ((p & 0x00ff0000u) >> 16) | ((p & 0x000000ffu) << 16);
+        std::memcpy(o + static_cast<size_t>(k) * 4, &swapped, 4);
+      }
+#else
       for (int k = 0; k < w; k++) {
         const uint32_t p = row[k];
         o[k * 4 + 0] = static_cast<uint8_t>((p >> 16) & 0xff);
@@ -1005,6 +1019,7 @@ void readPixels(const plutovg_surface_t* s, int x, int y, int w, int h, uint8_t*
         o[k * 4 + 2] = static_cast<uint8_t>(p & 0xff);
         o[k * 4 + 3] = static_cast<uint8_t>(p >> 24);
       }
+#endif
     }
     return;
   }
@@ -1164,7 +1179,36 @@ void num(int ctx, int op, double a, double b, double c_, double d, double e, dou
       s.clips.push_back(PathPtr(plutovg_path_clone(c.path.get()), plutovg_path_destroy));
       break;
     case FillRect:
-      if (finite({a, b, c_, d}) && c_ != 0 && d != 0) fillDevice(c, rectDevice(s.ctm, a, b, c_, d).get(), PLUTOVG_FILL_RULE_NON_ZERO);
+      if (finite({a, b, c_, d}) && c_ != 0 && d != 0) {
+        if (s.clips.empty() && s.fill.gradient == 0 && s.fill.color.a >= 0.9999f && s.alpha >= 0.9999 &&
+            (s.op == PLUTOVG_OPERATOR_SRC_OVER || s.op == PLUTOVG_OPERATOR_SRC) &&
+            std::fabs(s.ctm.b) < 1e-6 && std::fabs(s.ctm.c) < 1e-6 && ensure(c)) {
+          const M& m = s.ctm;
+          const int sw = plutovg_surface_get_width(c.surface);
+          const int sh = plutovg_surface_get_height(c.surface);
+          const double x0 = std::min(m.a * a + m.e, m.a * (a + c_) + m.e);
+          const double x1 = std::max(m.a * a + m.e, m.a * (a + c_) + m.e);
+          const double y0 = std::min(m.d * b + m.f, m.d * (b + d) + m.f);
+          const double y1 = std::max(m.d * b + m.f, m.d * (b + d) + m.f);
+          if (x0 <= 0.01 && y0 <= 0.01 && x1 >= sw - 0.01 && y1 >= sh - 0.01) {
+            const uint32_t r8 = static_cast<uint32_t>(std::clamp<int>(static_cast<int>(std::lround(s.fill.color.r * 255.0f)), 0, 255));
+            const uint32_t g8 = static_cast<uint32_t>(std::clamp<int>(static_cast<int>(std::lround(s.fill.color.g * 255.0f)), 0, 255));
+            const uint32_t b8 = static_cast<uint32_t>(std::clamp<int>(static_cast<int>(std::lround(s.fill.color.b * 255.0f)), 0, 255));
+            const uint32_t px = 0xff000000u | (r8 << 16) | (g8 << 8) | b8;
+            unsigned char* dData = plutovg_surface_get_data(c.surface);
+            const int dStride = plutovg_surface_get_stride(c.surface);
+            for (int row = 0; row < sh; row++) {
+              uint32_t* dst = reinterpret_cast<uint32_t*>(dData + static_cast<size_t>(row) * static_cast<size_t>(dStride));
+              std::fill_n(dst, sw, px);
+            }
+            c.emptySurface = false;
+            c.opaqueSurface = true;
+            c.version++;
+            break;
+          }
+        }
+        fillDevice(c, rectDevice(s.ctm, a, b, c_, d).get(), PLUTOVG_FILL_RULE_NON_ZERO);
+      }
       break;
     case StrokeRect:
       if (finite({a, b, c_, d})) strokeDevice(c, rectDevice(s.ctm, a, b, c_, d).get());
@@ -1185,6 +1229,7 @@ void num(int ctx, int op, double a, double b, double c_, double d, double e, dou
                           static_cast<size_t>(plutovg_surface_get_stride(c.surface)) * static_cast<size_t>(sh));
               c.emptySurface = true;
             }
+            c.opaqueSurface = false;
             c.version++;
             break;
           }
@@ -1196,6 +1241,7 @@ void num(int ctx, int op, double a, double b, double c_, double d, double e, dou
           plutovg_canvas_set_rgba(c.vg, 0, 0, 0, 1);
           plutovg_canvas_set_fill_rule(c.vg, PLUTOVG_FILL_RULE_NON_ZERO);
           plutovg_canvas_fill_path(c.vg, rectDevice(s.ctm, a, b, c_, d).get());
+          c.opaqueSurface = false;
           end(c);
         }
       }
@@ -1327,6 +1373,7 @@ void drawImage(int ctx, bool fromCanvas, int source, const double* v, int n) {
   const plutovg_surface_t* surface = nullptr;
   const Picture* pic = nullptr;
   plutovg_surface_t* copy = nullptr;
+  bool srcOpaque = false;
   if (fromCanvas) {
     int w = 0, h = 0;
     sizeOf(source, w, h);
@@ -1335,6 +1382,7 @@ void drawImage(int ctx, bool fromCanvas, int source, const double* v, int n) {
     surface = surfaceOf(from);
     // (a canvas never painted on is transparent: nothing to draw)
     if (!surface) return;
+    srcOpaque = from && from->opaqueSurface;
     if (from == c) {
       copy = plutovg_surface_create(w, h);
       if (!copy) return;
@@ -1354,7 +1402,7 @@ void drawImage(int ctx, bool fromCanvas, int source, const double* v, int n) {
   else if (n == 8) std::copy(v, v + 8, r);
   else return;
   if (pic && pic->svg) drawSvg(*c, *pic, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]);
-  else if (surface) drawSurface(*c, surface, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]);
+  else if (surface) drawSurface(*c, surface, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], srcOpaque);
   if (copy) plutovg_surface_destroy(copy);
 }
 

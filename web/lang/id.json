@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Pencahayaan Global Illumination (GI) real-time dari Progressive Engine 0.2.0 — opsional untuk preset Tinggi, Ultra, dan Tanpa ampun.",
 "news.3_1_0.lighting":"Pencahayaan GI PE 0.2.0 real-time: pantulan cahaya matahari, tanah, dan fasad, tepi bayangan halus (9-tap Vogel PCF di Ultra), GTAO & pantulan warna SSGI, bayangan kontak, dan HDR bloom fisik dengan ACES Filmic.",
 "news.3_1_0.engine":"Didukung Progressive Engine v0.2.0: menyatukan fondasi WebGPU QuasiRay++ GI / fluida 3D (opsional PE_WEBGPU), audio spasial 3D, WebSocket biner, dan pipeline HDR OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Kontrol opsional per preset: aktif secara bawaan pada Tinggi dan Ultra / Tanpa ampun, dapat dimatikan di Pengaturan Grafis, dan nonaktif pada Sedang ke bawah agar tetap kencang."
+"news.3_1_0.settings":"Kontrol opsional per preset: aktif secara bawaan pada Tinggi dan Ultra / Tanpa ampun, dapat dimatikan di Pengaturan Grafis, dan nonaktif pada Sedang ke bawah agar tetap kencang.",
+"news.3_1_1.intro":"Pembukaan navigator langsung lebih cepat, transisi halus antara 2D dan 2.5D, serta filter ketat terhadap pergeseran GPS saat diam.",
+"news.3_1_1.perf":"Performa navigator: resampling perangkat lunak layar penuh 2.5D dihapus, pembangunan ulang HUD DOM berulang dihentikan, salinan kanvas 1:1 cepat diaktifkan, dan cuplikan peta digunakan ulang saat mengikuti.",
+"news.3_1_1.tilt":"Peralihan halus 2D dan 2.5D: mengubah perspektif kini meluncur mulus selama 340 ms dengan cakrawala teranimasi, kemiringan kamera, dan bangunan 3D yang meninggi.",
+"news.3_1_1.gps":"Filter anti-geser GPS diam: gangguan GPS dalam ruangan dan lompatan bolak-balik saat ponsel diam tidak lagi menambah jarak palsu atau jalan hantu."
 }

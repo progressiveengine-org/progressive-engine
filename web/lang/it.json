@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Illuminazione globale (GI) in tempo reale di Progressive Engine 0.2.0 — opzionale per i profili Alto, Ultra e Senza pietà.",
 "news.3_1_0.lighting":"Illuminazione GI PE 0.2.0 in tempo reale: rimbalzi multipli di sole, terreno e facciate, sfumatura dei bordi d’ombra (PCF Vogel a 9 campioni su Ultra), GTAO e rimbalzo colore SSGI, ombre di contatto e bloom HDR ACES Filmic.",
 "news.3_1_0.engine":"Basato su Progressive Engine v0.2.0: integra la base WebGPU QuasiRay++ GI / fluidi 3D (PE_WEBGPU opzionale), audio spaziale 3D, WebSocket binari e pipeline HDR OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Controllo opzionale per profilo: attivo di default su Alto e Ultra / Senza pietà, disattivabile nelle impostazioni grafiche e spento su Medio o inferiore per mantenere alte prestazioni."
+"news.3_1_0.settings":"Controllo opzionale per profilo: attivo di default su Alto e Ultra / Senza pietà, disattivabile nelle impostazioni grafiche e spento su Medio o inferiore per mantenere alte prestazioni.",
+"news.3_1_1.intro":"Avvio piu rapido del navigatore live, transizioni fluide tra 2D e 2.5D e filtro rigoroso contro la deriva GPS da fermo.",
+"news.3_1_1.perf":"Prestazioni del navigatore: rimosso il ricampionamento software 2.5D a schermo intero, eliminate le ricostruzioni DOM dell HUD, attivata la copia rapida 1:1 del canvas e riutilizzate le istantanee mappa durante il tracciamento.",
+"news.3_1_1.tilt":"Passaggio fluido tra 2D e 2.5D: il cambio di prospettiva ora scorre dolcemente in 340 ms con orizzonte animato, inclinazione camera ed edifici 3D che si sollevano.",
+"news.3_1_1.gps":"Filtro anti-deriva GPS da fermo: il rumore GPS al chiuso e i teletrasporti andata e ritorno a telefono fermo non aggiungono piu distanza falsa ne strade fantasma."
 }

@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Éclairage global (GI) temps réel de Progressive Engine 0.2.0 — optionnel pour les préréglages Élevé, Ultra et Sans pitié.",
 "news.3_1_0.lighting":"Éclairage GI PE 0.2.0 temps réel : rebonds multiples soleil/sol/façades, fondu doux aux bords des ombres (PCF Vogel 9 points en Ultra), GTAO et diffusion de couleurs SSGI, ombres de contact et bloom HDR ACES Filmic.",
 "news.3_1_0.engine":"Propulsé par Progressive Engine v0.2.0 : intègre la base WebGPU QuasiRay++ GI / fluides 3D (PE_WEBGPU optionnel), l’audio spatial 3D, les WebSockets binaires et le pipeline HDR OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Contrôle optionnel par préréglage : actif par défaut en Élevé et Ultra / Sans pitié, désactivable dans les paramètres graphiques, et inactif en Moyen ou inférieur pour préserver les performances."
+"news.3_1_0.settings":"Contrôle optionnel par préréglage : actif par défaut en Élevé et Ultra / Sans pitié, désactivable dans les paramètres graphiques, et inactif en Moyen ou inférieur pour préserver les performances.",
+"news.3_1_1.intro":"Demarrage plus rapide du navigateur en direct, transitions fluides entre 2D et 2.5D et filtrage strict de la derive GPS a l arret.",
+"news.3_1_1.perf":"Performances du navigateur : suppression du reechantillonnage logiciel plein ecran 2.5D, fin des reconstructions DOM du HUD, copie rapide 1:1 du canevas et reutilisation des captures de carte en suivi.",
+"news.3_1_1.tilt":"Bascule fluide 2D et 2.5D : le changement de perspective glisse desormais sur 340 ms avec horizon anime, inclinaison de la camera et elevation des batiments 3D.",
+"news.3_1_1.gps":"Filtre anti-derive GPS a l arret : les sauts GPS en interieur et teleportations aller-retour lorsque le telephone est immobile n ajoutent plus de distance fictive ni de rues fantomes."
 }

@@ -3781,5 +3781,9 @@
 "news.3_1_0.intro":"Echtzeit-Global-Illumination aus Progressive Engine 0.2.0 – optional für die Grafikvoreinstellungen Hoch, Ultra und Keine Gnade.",
 "news.3_1_0.lighting":"Echtzeit-PE-0.2.0-Beleuchtung: Multi-Bounce-Sonnen-, Boden- und Fassadenlicht, weicher Schattenrandverlauf (9-Tap-Vogel-PCF auf Ultra), GTAO & Screen-Space-GI-Farbübertragung, Sonnen-Kontaktschatten sowie physischer HDR-Bloom mit ACES-Filmic-Tonemapping.",
 "news.3_1_0.engine":"Angetrieben von Progressive Engine v0.2.0: integriert die WebGPU-QuasiRay++-GI-/3D-Fluids-Basis (opt-in PE_WEBGPU), plattformübergreifendes 3D-Spatial-Audio & binäre WebSockets sowie die HDR-Beleuchtungspipeline für OpenGL ES 3 / WebGL 2.",
-"news.3_1_0.settings":"Optional je Grafikstufe: standardmäßig aktiv auf Hoch (ausgewogen) und Ultra / Keine Gnade (voll + FXAA), in den Grafikeinstellungen abschaltbar und ab Mittel abwärts deaktiviert für maximale Leistung auf schwächeren Geräten."
+"news.3_1_0.settings":"Optional je Grafikstufe: standardmäßig aktiv auf Hoch (ausgewogen) und Ultra / Keine Gnade (voll + FXAA), in den Grafikeinstellungen abschaltbar und ab Mittel abwärts deaktiviert für maximale Leistung auf schwächeren Geräten.",
+"news.3_1_1.intro":"Schnellerer Start des Live-Navigators, weiche Uebergaenge zwischen 2D und 2.5D sowie strenger Stillstands-Filter gegen GPS-Drift.",
+"news.3_1_1.perf":"Navigator-Leistung: Vollbild-Resampling des 2.5D-Canvas entfernt, wiederholte HUD-DOM-Neuaufbauten beseitigt, schnelle 1:1-Canvas-Blits aktiviert und Karten-Snapshots beim Mitfuehren wiederverwendet.",
+"news.3_1_1.tilt":"Weicher Wechsel zwischen 2D und 2.5D: Das Umschalten der Perspektive gleitet nun in 340 ms mit animiertem Horizont, Kameraneigung und sanft aufsteigenden 3D-Gebaeuden.",
+"news.3_1_1.gps":"GPS-Stillstandsfilter: GPS-Rauschen in Innenraeumen und Sprung-zurueck-Teleports im Stand zaehlen keine falsche Wegstrecke und keine Geisterstrassen mehr."
 }
