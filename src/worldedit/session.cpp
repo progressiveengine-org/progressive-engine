@@ -2,6 +2,7 @@
 #include "worldedit/session.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace fs::worldedit {
