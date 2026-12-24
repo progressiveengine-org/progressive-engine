@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Tramvaiele pot merge acum cu spatele fără schimbarea cabinei: cuplează marșarierul (R) pe loc până la 25 km/h cu verificare de obstacole în spate.",
 "news.3_1_5.doors":"Sistem de uși modernizat cu detectarea reală a peronului pentru a nu deschide pe partea greșită, semnal acustic la închidere, redeschidere, uși pliante N8C și comenzi Stânga/Dreapta.",
 "news.3_1_5.interlock":"Blocare strictă a tracțiunii și frână de staționare: tramvaiul nu poate pleca și nu alunecă în pantă cât timp ușile sunt deschise sau în curs de închidere.",
-"news.3_1_5.driver":"Corectată poziția șoferului și camera din cabină în toate vehiculele 3D ale flotei (microbuz D1, autobuz urban, tractor, camioane, cap tractor, macarale și stivuitor), astfel încât șoferul să stea mereu în cabină, în spatele volanului real."
+"news.3_1_5.driver":"Corectată poziția șoferului și camera din cabină în toate vehiculele 3D ale flotei (microbuz D1, autobuz urban, tractor, camioane, cap tractor, macarale și stivuitor), astfel încât șoferul să stea mereu în cabină, în spatele volanului real.",
+"zone.viewOnMap":"Arată pe hartă",
+"news.3_1_6.intro":"Butoane directe de marșarier și uși pentru tramvai pe telefon, accelerare GPU reală OpenGL ES 3.0 pentru hartă și afișare imediată a rutelor Oraș 50 km în culori vii.",
+"news.3_1_6.tramTouch":"Butoanele tactile dedicate Marșarier (R) și Uși sunt acum vizibile permanent pe ecranul principal al tramvaiului (atingerea indicatorului de treaptă comută de asemenea R).",
+"news.3_1_6.mapGpu":"Pipeline-ul de hartă nativ și Android a fost reconstruit cu un compozitor GPU OpenGL ES 3.0 real: dale satelit pe GPU, transformări hardware, rute vectoriale antialias, overlay BGRA fără copiere și zero redesenări DOM în timpul gesturilor.",
+"news.3_1_6.city50":"Apăsarea Oraș 50 km lasă harta liberă și afișează imediat tot lotul de rute propuse de ~50 km direct pe hartă — fiecare într-o culoare unică intensă cu contur închis, insigne numerotate și legendă flotantă compactă."
 }

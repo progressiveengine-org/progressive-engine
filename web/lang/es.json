@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Los tranvías ahora pueden circular marcha atrás sin cambiar de cabina: activa la marcha atrás (R) detenido hasta 25 km/h con control de obstáculos traseros y luces de maniobra.",
 "news.3_1_5.doors":"Sistema de puertas mejorado con detección real del andén para no abrir en el lado incorrecto, aviso sonoro de cierre, reapertura durante el cierre, hojas plegables N8C y mandos Izq./Der.",
 "news.3_1_5.interlock":"Bloqueo estricto de tracción y freno de parada: el tranvía no puede arrancar ni rodar en pendiente mientras haya puertas abiertas o cerrándose.",
-"news.3_1_5.driver":"Corregida la posición del conductor y la cámara interior en todos los vehículos 3D de la flota (minibús D1, autobús urbano, tractor, camiones, tractocamión, grúas y carretilla elevadora) para que el conductor se siente siempre dentro de la cabina detrás del volante real."
+"news.3_1_5.driver":"Corregida la posición del conductor y la cámara interior en todos los vehículos 3D de la flota (minibús D1, autobús urbano, tractor, camiones, tractocamión, grúas y carretilla elevadora) para que el conductor se siente siempre dentro de la cabina detrás del volante real.",
+"zone.viewOnMap":"Mostrar en el mapa",
+"news.3_1_6.intro":"Botones táctiles directos de marcha atrás y puertas para el tranvía, aceleración GPU OpenGL ES 3.0 del mapa y lote inmediato de rutas Ciudad 50 km en colores vivos.",
+"news.3_1_6.tramTouch":"Los botones dedicados de Marcha atrás (R) y Puertas ahora permanecen siempre visibles en el HUD táctil del tranvía (y tocar el indicador de marcha también alterna R), facilitando retroceder en móvil con un toque.",
+"news.3_1_6.mapGpu":"Pipeline de mapa nativo y Android reconstruido con un compositor GPU OpenGL ES 3.0 real: teselas satelitales en GPU, transformación por hardware, polilíneas suavizadas en GPU, superposición BGRA sin copia y cero repintados DOM al mover o hacer zoom.",
+"news.3_1_6.city50":"Al pulsar Ciudad 50 km el mapa queda libre y muestra al instante todo el lote de rutas de ~50 km directamente sobre el mapa, cada una en un color único y brillante con borde oscuro, insignias numeradas y leyenda flotante compacta."
 }

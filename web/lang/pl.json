@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Tramwaje potrafią cofać bez zmiany kabiny: na postoju włącz bieg wsteczny (R), aby płynnie cofać po łukach do 25 km/h z kontrolą przeszkód z tyłu i światłami manewrowymi.",
 "news.3_1_5.doors":"Rozbudowano system drzwi o dopasowanie do rzeczywistych peronów, sygnał ostrzegawczy zamykania, ponowne otwarcie w trakcie zamykania, składane skrzydła N8C i sterowanie L/P.",
 "news.3_1_5.interlock":"Twarda blokada napędu i hamulec przystankowy: tramwaj nie ruszy ani nie stoczy się na spadku, dopóki drzwi są otwarte lub się zamykają.",
-"news.3_1_5.driver":"Poprawiono pozycję kierowcy i kamerę z kokpitu we wszystkich pojazdach 3D floty (minibus D1, autobus miejski, ciągnik, ciężarówki, ciągnik siodłowy, dźwigi i wózek widłowy), dzięki czemu kierowca zawsze siedzi w kabinie za prawdziwą kierownicą."
+"news.3_1_5.driver":"Poprawiono pozycję kierowcy i kamerę z kokpitu we wszystkich pojazdach 3D floty (minibus D1, autobus miejski, ciągnik, ciężarówki, ciągnik siodłowy, dźwigi i wózek widłowy), dzięki czemu kierowca zawsze siedzi w kabinie za prawdziwą kierownicą.",
+"zone.viewOnMap":"Pokaż na mapie",
+"news.3_1_6.intro":"Widoczne przyciski cofania i drzwi tramwaju na smartfonie, prawdziwa akceleracja GPU OpenGL ES 3.0 mapy i natychmiastowy zestaw kolorowych tras Miasto 50 km.",
+"news.3_1_6.tramTouch":"Dedykowane, zawsze widoczne przyciski Wsteczny (R) i Drzwi znajdują się teraz bezpośrednio na ekranie dotykowym tramwaju (dotknięcie wskaźnika biegu także przełącza R).",
+"news.3_1_6.mapGpu":"Przebudowano potok mapy na Androidzie i PC z prawdziwym kompozytorem GPU OpenGL ES 3.0: sprzętowe kafelki satelitarne, transformacje mapy na GPU, wygładzane linie tras, nakładki BGRA zero-copy i zero przerysowań DOM podczas gestów.",
+"news.3_1_6.city50":"Kliknięcie Miasto 50 km nie zasłania mapy i od razu pokazuje cały pakiet proponowanych tras ~50 km — każdą w unikalnym, jaskrawym kolorze z ciemną obwódką, numerowanymi znacznikami i kompaktową legendą."
 }

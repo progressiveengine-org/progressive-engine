@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Tramvajet tani mund të ecin prapa pa ndërruar kabinë: aktivizoni marsin prapa (R) në ndalim deri në 25 km/h me kontroll pengesash pas.",
 "news.3_1_5.doors":"Sistem i avancuar dyersh me përputhje reale të platformës që të mos hapen në anën e gabuar, sinjal paralajmërues mbylljeje, rihapje, dyer palosëse N8C dhe komanda Majtas/Djathtas.",
 "news.3_1_5.interlock":"Bllokim i fortë tërheqjeje dhe frenë ndalese: tramvaji nuk niset dhe nuk rrokulliset në pjerrësi ndërsa dyert janë të hapura ose duke u mbyllur.",
-"news.3_1_5.driver":"U rregullua pozicioni i drejtuesit dhe kamera e kabinës në të gjitha automjetet 3D të flotës (minibus D1, autobus urban, traktor, kamionë, kokë tërheqëse, vinça dhe pirun) që drejtuesi të ulet gjithmonë brenda kabinës pas timonit real."
+"news.3_1_5.driver":"U rregullua pozicioni i drejtuesit dhe kamera e kabinës në të gjitha automjetet 3D të flotës (minibus D1, autobus urban, traktor, kamionë, kokë tërheqëse, vinça dhe pirun) që drejtuesi të ulet gjithmonë brenda kabinës pas timonit real.",
+"zone.viewOnMap":"Shfaq në hartë",
+"news.3_1_6.intro":"Butona të drejtpërdrejtë për marshin prapa dhe dyert e tramvajit në telefon, përshpejtim i vërtetë GPU OpenGL ES 3.0 për hartën dhe shfaqje e menjëhershme e rrugëve shumëngjyrëshe Qyteti 50 km.",
+"news.3_1_6.tramTouch":"Butonat e dedikuar dhe gjithmonë të dukshëm Prapa (R) dhe Dyert tani ndodhen drejtpërdrejt në ekranin kryesor me prekje të tramvajit (prekja e treguesit të marshit gjithashtu ndërron R).",
+"news.3_1_6.mapGpu":"Sistemi i hartës për Android dhe desktop u rindërtua me një kompozitor të vërtetë GPU OpenGL ES 3.0: pllaka satelitore në GPU, transformime harduerike të hartës, vija rrugësh të lëmuara, shtresë BGRA pa kopjim dhe zero ririndërtime DOM gjatë gjesteve.",
+"news.3_1_6.city50":"Klikimi i Qyteti 50 km e mban hartën të lirë dhe shfaq menjëherë të gjithë grupin e rrugëve ~50 km të propozuara — secila me ngjyrë unike të ndezur me kontur të errët, numra dhe legjendë kompakte lundruese."
 }

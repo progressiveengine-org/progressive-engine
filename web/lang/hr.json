@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Tramvaji sada mogu voziti unatrag bez promjene kabine: uključite R u mirovanju za glatku vožnju unatrag do 25 km/h uz provjeru prepreka straga.",
 "news.3_1_5.doors":"Unaprijeđen sustav vrata usklađen sa stvarnim peronima da se ne otvaraju na krivoj strani, uz zvučno upozorenje zatvaranja, ponovno otvaranje, sklopiva N8C vrata i ručne L/D tipke.",
 "news.3_1_5.interlock":"Stroga blokada pogona i stajališna kočnica: tramvaj ne može krenuti niti se otkotrljati na nagibu dok su vrata otvorena ili se zatvaraju.",
-"news.3_1_5.driver":"Ispravljen položaj vozača i kamera iz kabine na svim 3D vozilima flote (D1 minibus, gradski autobus, traktor, kamioni, tegljač, dizalice i viličar) tako da vozač uvijek sjedi u kabini iza pravog upravljača."
+"news.3_1_5.driver":"Ispravljen položaj vozača i kamera iz kabine na svim 3D vozilima flote (D1 minibus, gradski autobus, traktor, kamioni, tegljač, dizalice i viličar) tako da vozač uvijek sjedi u kabini iza pravog upravljača.",
+"zone.viewOnMap":"Prikaži na karti",
+"news.3_1_6.intro":"Izravni gumbi za vožnju unatrag i vrata tramvaja na mobitelu, pravo OpenGL ES 3.0 GPU ubrzanje karte i trenutačni prikaz šarenih ruta Grad 50 km.",
+"news.3_1_6.tramTouch":"Namjenski, uvijek vidljivi dodirni gumbi Rikverc (R) i Vrata sada su izravno na glavnom zaslonu tramvaja (dodir na prikaz stupnja također prebacuje R).",
+"news.3_1_6.mapGpu":"Nativni i Android cjevovod karte obnovljen je pravim OpenGL ES 3.0 GPU kompozitorom: hardverske satelitske pločice, GPU transformacije karte, zaglađene linije ruta, zero-copy BGRA sloj i nula DOM ponovnog crtanja tijekom gesti.",
+"news.3_1_6.city50":"Pritiskom na Grad 50 km karta ostaje slobodna i odmah prikazuje cijeli paket predloženih ruta od ~50 km — svaku u jedinstvenoj žarkoj boji s tamnim obrubom, numeriranim oznakama i kompaktnom lebdećom legendom."
 }

@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Trams can now drive in reverse without changing ends: toggle reverse shunting gear (R) while stopped to back smoothly through curves and switches up to 25 km/h with rear obstacle checks and shunting lamps.",
 "news.3_1_5.doors":"Upgraded tram door system with real platform-side matching so single-side stops never open on the wrong or both sides, plus door-closing warning chimes, re-open during closing, bi-fold N8C leaf hinges, and manual Left/Right controls.",
 "news.3_1_5.interlock":"Hard open-door traction interlock and stop holding brake: trams cannot pull away or roll on slopes while any door is open, opening, or closing, with clear cab desk, HUD, and audio warnings.",
-"news.3_1_5.driver":"Fixed driver seating and first-person cockpit camera alignment across all 3D fleet vehicles (D1 minibus, city bus, tractor, trucks, semi, cranes, and forklift) so drivers always sit inside the cabin behind the real steering wheel instead of on the hood or outside the cab."
+"news.3_1_5.driver":"Fixed driver seating and first-person cockpit camera alignment across all 3D fleet vehicles (D1 minibus, city bus, tractor, trucks, semi, cranes, and forklift) so drivers always sit inside the cabin behind the real steering wheel instead of on the hood or outside the cab.",
+"zone.viewOnMap":"Show on map",
+"news.3_1_6.intro":"Direct smartphone tram reverse & doors buttons, real OpenGL ES 3.0 GPU map acceleration, and instant multi-colored City 50 km route maps.",
+"news.3_1_6.tramTouch":"Dedicated always-visible Reverse (R) and Doors touch buttons now sit right on the main smartphone tram HUD (plus tapping the dashboard gear badge toggles reverse), so reversing a tram on mobile takes one clear tap.",
+"news.3_1_6.mapGpu":"Rebuilt the native & Android map pipeline with a real OpenGL ES 3.0 GPU compositor: hardware-textured satellite tile quads, GPU-transformed base maps, hardware-antialiased route polylines, zero-copy BGRA GPU-swizzled UI overlays, and zero DOM repaints during pan/pinch/tilt gestures.",
+"news.3_1_6.city50":"Clicking City 50 km now keeps the map unobstructed and immediately reveals the entire batch of proposed ~50 km routes directly on the map — each rendered in its own bright, high-contrast color with dark casing, numbered loop badges, tap-to-select routes, and a compact floating legend bar."
 }

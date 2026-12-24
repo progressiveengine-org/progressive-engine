@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"A villamosok már vezetőállás-váltás nélkül is tudnak tolatni: álló helyzetben kapcsolja be az R fokozatot legfeljebb 25 km/h-val, hátsó akadályfigyeléssel.",
 "news.3_1_5.doors":"Fejlesztett ajtórendszer valós peronoldal-felismeréssel, zárási hangjelzéssel, újranyitással, N8C harmonikaajtókkal és kézi bal/jobb oldali vezérléssel.",
 "news.3_1_5.interlock":"Szigorú indításgátló és megállófék: a villamos nem indul el és lejtőn sem gurul meg nyitott vagy záródó ajtókkal.",
-"news.3_1_5.driver":"Javítottuk a vezető üléshelyzetét és a belső kamerát minden 3D járműben (D1 kisbusz, városi busz, traktor, teherautók, nyerges vontató, daruk és targonca), így a vezető mindig a fülkében, a valódi kormány mögött ül."
+"news.3_1_5.driver":"Javítottuk a vezető üléshelyzetét és a belső kamerát minden 3D járműben (D1 kisbusz, városi busz, traktor, teherautók, nyerges vontató, daruk és targonca), így a vezető mindig a fülkében, a valódi kormány mögött ül.",
+"zone.viewOnMap":"Mutatás a térképen",
+"news.3_1_6.intro":"Közvetlen villamos-hátramenet és ajtó gombok okostelefonon, valódi OpenGL ES 3.0 GPU térképgyorsítás és azonnal látható többszínű Város 50 km útvonalcsomag.",
+"news.3_1_6.tramTouch":"Az állandóan látható Hátramenet (R) és Ajtók érintőgombok mostantól közvetlenül a fő villamos HUD-on találhatók (a fokozatkijelző megérintése is átkapcsolja az R-t).",
+"news.3_1_6.mapGpu":"A natív és Android térkép-pipeline valódi OpenGL ES 3.0 GPU kompozitorral újult meg: hardveres műholdcsempék, GPU térképtranszformáció, élsimított útvonalak, másolásmentes BGRA overlay és nulla DOM-újrarajzolás gesztusok közben.",
+"news.3_1_6.city50":"A Város 50 km gombra koppintva a térkép szabadon marad, és azonnal megjeleníti a teljes ~50 km-es útvonalcsomagot — minden útvonal saját élénk színnel, sötét körvonallal, számozott jelvénnyel és kompakt lebegő jelmagyarázattal."
 }

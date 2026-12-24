@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Tramvaylar artık kabin değiştirmeden geri gidebiliyor: dururken R ile 25 km/sa sınırına kadar arka engel denetimli akıcı manevra sürüşü yapabilirsiniz.",
 "news.3_1_5.doors":"Gerçek peron eşleştirmesiyle tek taraflı duraklarda yanlış tarafı açmayan gelişmiş kapı sistemi, kapanma uyarı sesi, yeniden açma, katlanır N8C kanatları ve Sol/Sağ tuşları.",
 "news.3_1_5.interlock":"Sert kapı çekiş kilidi ve durak freni: kapılar açıkken veya kapanırken tramvay hareket etmez ve eğimde kaymaz.",
-"news.3_1_5.driver":"Tüm 3D filo araçlarında (D1 minibüs, şehir otobüsü, traktör, kamyonlar, çekici, vinçler ve forklift) sürücü oturuş konumu ve kokpit kamerası düzeltildi; sürücü artık her zaman gerçek direksiyonun arkasında kabin içinde oturur."
+"news.3_1_5.driver":"Tüm 3D filo araçlarında (D1 minibüs, şehir otobüsü, traktör, kamyonlar, çekici, vinçler ve forklift) sürücü oturuş konumu ve kokpit kamerası düzeltildi; sürücü artık her zaman gerçek direksiyonun arkasında kabin içinde oturur.",
+"zone.viewOnMap":"Haritada göster",
+"news.3_1_6.intro":"Akıllı telefonda doğrudan tramvay geri vites ve kapı düğmeleri, gerçek OpenGL ES 3.0 GPU harita hızlandırması ve anında çok renkli Şehir 50 km rotaları.",
+"news.3_1_6.tramTouch":"Özel ve her zaman görünür Geri (R) ve Kapılar dokunmatik düğmeleri artık doğrudan ana tramvay HUD ekranında (gösterge panelindeki vites simgesine dokunmak da R'yi açıp kapatır).",
+"news.3_1_6.mapGpu":"Yerel ve Android harita hattı gerçek bir OpenGL ES 3.0 GPU birleştirici ile yenilendi: GPU uydu kareleri, donanım harita dönüşümü, kenar yumuşatmalı rota çizgileri, sıfır kopyalı BGRA katmanı ve hareketlerde sıfır DOM yeniden çizimi.",
+"news.3_1_6.city50":"Şehir 50 km'ye dokunmak haritayı kapatmaz ve önerilen ~50 km'lik tüm rota paketini anında harita üzerinde gösterir — her rota koyu kenarlıklı benzersiz parlak rengi, numaralı rozeti ve kompakt yüzen açıklamasıyla."
 }

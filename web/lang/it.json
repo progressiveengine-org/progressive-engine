@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"I tram possono ora procedere in retromarcia senza cambiare cabina: attiva la retromarcia (R) da fermo fino a 25 km/h con controllo ostacoli posteriore e luci di manovra.",
 "news.3_1_5.doors":"Sistema porte migliorato con riconoscimento reale della banchina per aprire solo il lato giusto, segnale acustico di chiusura, riapertura immediata, ante pieghevoli N8C e comandi Sx/Dx.",
 "news.3_1_5.interlock":"Blocco trazione rigoroso e freno di stazionamento: il tram non può partire né arretrare in pendenza finché le porte non sono completamente chiuse.",
-"news.3_1_5.driver":"Corretta la posizione del conducente e della visuale cockpit su tutti i veicoli 3D della flotta (minibus D1, autobus urbano, trattore, camion, trattore stradale, gru e carrello elevatore), così il conducente siede sempre in cabina dietro il volante reale."
+"news.3_1_5.driver":"Corretta la posizione del conducente e della visuale cockpit su tutti i veicoli 3D della flotta (minibus D1, autobus urbano, trattore, camion, trattore stradale, gru e carrello elevatore), così il conducente siede sempre in cabina dietro il volante reale.",
+"zone.viewOnMap":"Mostra sulla mappa",
+"news.3_1_6.intro":"Pulsanti touch diretti per retromarcia e porte del tram, accelerazione GPU OpenGL ES 3.0 della mappa e visualizzazione immediata dei percorsi Città 50 km a colori vivaci.",
+"news.3_1_6.tramTouch":"I pulsanti dedicati Retromarcia (R) e Porte restano ora sempre visibili sull'HUD touch del tram (e toccare l'indicatore di marcia attiva R), rendendo immediata la retromarcia su smartphone.",
+"news.3_1_6.mapGpu":"Pipeline mappa nativa e Android ricostruita con un vero compositor GPU OpenGL ES 3.0: riquadri satellitari hardware, trasformazione GPU della mappa, percorsi vettoriali antialias, overlay BGRA zero-copy e zero ridisegni DOM durante i gesti.",
+"news.3_1_6.city50":"Premendo Città 50 km la mappa resta libera e mostra subito l'intero pacchetto di percorsi da ~50 km direttamente sulla mappa, ciascuno con un colore unico brillante, contorno scuro, badge numerati e legenda compatta."
 }

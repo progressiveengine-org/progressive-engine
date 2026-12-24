@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Tramvaje nyní mohou couvat bez přechodu do druhé kabiny: v klidu přepněte zpátečku (R) až do 25 km/h s hlídáním překážek vzadu a posunovými světly.",
 "news.3_1_5.doors":"Vylepšený systém dveří rozpoznává skutečnou stranu nástupiště, přidává výstražný signál při zavírání, znovuotevření, skládací dveře N8C a ruční ovládání L/P.",
 "news.3_1_5.interlock":"Pevné blokování trakce a zastávková brzda: tramvaj se nerozjede ani neujede ze svahu, dokud nejsou všechny dveře zcela zavřené.",
-"news.3_1_5.driver":"Opravena poloha řidiče a pohled z kabiny u všech 3D vozidel vozového parku (minibus D1, městský autobus, traktor, nákladní vozy, tahač, jeřáby a vysokozdvižný vozík), takže řidič vždy sedí uvnitř kabiny za skutečným volantem."
+"news.3_1_5.driver":"Opravena poloha řidiče a pohled z kabiny u všech 3D vozidel vozového parku (minibus D1, městský autobus, traktor, nákladní vozy, tahač, jeřáby a vysokozdvižný vozík), takže řidič vždy sedí uvnitř kabiny za skutečným volantem.",
+"zone.viewOnMap":"Zobrazit na mapě",
+"news.3_1_6.intro":"Přímá dotyková tlačítka zpátečky a dveří tramvaje na mobilu, skutečná GPU akcelerace mapy OpenGL ES 3.0 a okamžité barevné trasy Město 50 km.",
+"news.3_1_6.tramTouch":"Vyhrazená, vždy viditelná tlačítka Zpátečka (R) a Dveře jsou nyní přímo na hlavním dotykovém HUD tramvaje (klepnutí na ukazatel stupně také přepíná R).",
+"news.3_1_6.mapGpu":"Nativní a Android mapová pipeline byla přestavěna na skutečný OpenGL ES 3.0 GPU kompozitor: hardwarové satelitní dlaždice, GPU transformace mapy, vyhlazené trasy, zero-copy BGRA overlay a nulové překreslování DOM při gestech.",
+"news.3_1_6.city50":"Kliknutí na Město 50 km ponechá mapu volnou a ihned zobrazí celou sadu navržených ~50km tras — každou v jedinečné jasné barvě s tmavým okrajem, číslovanými štítky a kompaktní plovoucí legendou."
 }

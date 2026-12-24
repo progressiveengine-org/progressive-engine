@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Trem kini bisa mundur tanpa pindah kabin: aktifkan gigi mundur (R) saat berhenti hingga 25 km/jam dengan pemeriksaan rintangan belakang dan lampu langsir.",
 "news.3_1_5.doors":"Sistem pintu yang ditingkatkan mencocokkan sisi peron asli agar tidak terbuka di sisi salah, dilengkapi bunyi peringatan, buka ulang, pintu lipat N8C, dan kontrol Kiri/Kanan.",
 "news.3_1_5.interlock":"Kunci traksi pintu terbuka dan rem penahan: trem tidak dapat melaju maupun menggelinding di tanjakan selama pintu masih terbuka atau menutup.",
-"news.3_1_5.driver":"Memperbaiki posisi duduk pengemudi dan kamera kokpit di semua kendaraan armada 3D (minibus D1, bus kota, traktor, truk, truk gandeng, derek, dan forklift) agar pengemudi selalu duduk di dalam kabin di belakang setir asli."
+"news.3_1_5.driver":"Memperbaiki posisi duduk pengemudi dan kamera kokpit di semua kendaraan armada 3D (minibus D1, bus kota, traktor, truk, truk gandeng, derek, dan forklift) agar pengemudi selalu duduk di dalam kabin di belakang setir asli.",
+"zone.viewOnMap":"Tampilkan di peta",
+"news.3_1_6.intro":"Tombol mundur dan pintu trem langsung di ponsel, akselerasi GPU OpenGL ES 3.0 sejati untuk peta, dan tampilan langsung paket rute Kota 50 km penuh warna.",
+"news.3_1_6.tramTouch":"Tombol sentuh Mundur (R) dan Pintu yang selalu terlihat kini hadir langsung di HUD utama trem (mengetuk indikator gigi dasbor juga mengalihkan R), memudahkan mundur di ponsel dengan satu ketukan.",
+"news.3_1_6.mapGpu":"Pipeline peta native & Android dibangun ulang dengan kompositor GPU OpenGL ES 3.0 sejati: ubin satelit GPU, transformasi peta perangkat keras, garis rute halus GPU, overlay BGRA tanpa salinan, dan nol gambar ulang DOM saat menggeser/zoom.",
+"news.3_1_6.city50":"Mengetuk Kota 50 km menjaga peta tetap terbuka dan langsung menampilkan seluruh kumpulan rute ~50 km di peta — masing-masing dengan warna cerah unik, garis tepi gelap, lencana bernomor, ketuk untuk memilih, dan bilah legenda ringkas."
 }

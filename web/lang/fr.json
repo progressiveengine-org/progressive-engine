@@ -3896,5 +3896,10 @@
 "news.3_1_5.reverse":"Les tramways peuvent désormais reculer sans changer de cabine : engagez la marche arrière (R) à l’arrêt jusqu’à 25 km/h avec détection d’obstacles arrière et feux de manœuvre.",
 "news.3_1_5.doors":"Système de portes amélioré avec détection réelle du côté du quai pour ne plus ouvrir du mauvais côté, signal sonore de fermeture, réouverture en cours de fermeture, portes pliantes N8C et commandes Gauche/Droite.",
 "news.3_1_5.interlock":"Verrouillage strict de traction et frein d’immobilisation : le tramway ne peut ni démarrer ni dériver en pente tant que les portes ne sont pas totalement fermées.",
-"news.3_1_5.driver":"Correction de la position du conducteur et de la caméra cockpit dans tous les véhicules 3D de la flotte (minibus D1, bus urbain, tracteur, camions, semi-remorque, grues et chariot élévateur) afin que le conducteur soit toujours assis dans la cabine derrière le vrai volant."
+"news.3_1_5.driver":"Correction de la position du conducteur et de la caméra cockpit dans tous les véhicules 3D de la flotte (minibus D1, bus urbain, tracteur, camions, semi-remorque, grues et chariot élévateur) afin que le conducteur soit toujours assis dans la cabine derrière le vrai volant.",
+"zone.viewOnMap":"Afficher sur la carte",
+"news.3_1_6.intro":"Boutons tactiles directs de marche arrière et de portes pour le tram, accélération GPU OpenGL ES 3.0 de la carte et affichage immédiat des itinéraires Ville 50 km en couleurs vives.",
+"news.3_1_6.tramTouch":"Des boutons dédiés Marche arrière (R) et Portes restent toujours visibles sur l'écran tactile du tramway (toucher l'indicateur de rapport bascule aussi la marche arrière) pour reculer en un geste sur smartphone.",
+"news.3_1_6.mapGpu":"Pipeline cartographique natif et Android reconstruit avec un véritable compositeur GPU OpenGL ES 3.0 : tuiles satellite sur GPU, transformation matérielle de la carte, tracés vectoriels anticrénelés, overlays BGRA sans copie et zéro repeinture DOM pendant les gestes.",
+"news.3_1_6.city50":"Cliquer sur Ville 50 km garde la carte dégagée et affiche immédiatement tout le lot d'itinéraires de ~50 km directement sur la carte, chacun dans sa propre couleur vive avec contour sombre, pastilles numérotées et légende flottante."
 }
