@@ -1059,6 +1059,87 @@ void paintPicker(const Ctx2D& g, double ratio, double W, double H) {
 
 // ---------------------------------------------------------------------------------- hit testing
 
+/**
+ * 3.1.3 perf: Populate `v.hits` directly from the laid-out Box tree in stacking order with ZERO
+ * canvas resize, ZERO software rasterization, and ZERO RGBA readback (replaces calling paint(..., 1)
+ * on every scroll/tap hit-test, which previously caused double full-screen repaints + reallocations).
+ */
+void rebuildHits() {
+  View& v = view();
+  v.hits.clear();
+  if (!v.boxes) return;
+  const double viewW = static_cast<double>(v.builtW);
+  const double viewH = static_cast<double>(v.builtH);
+  auto visible = [&](const Box& b) -> bool {
+    const double bw = b.isScroller() ? b.w : std::max(b.w, b.contentW + b.pad[1] + b.pad[3] + b.bord[1] + b.bord[3]);
+    const double bh = b.isScroller() ? b.h : std::max(b.h, b.contentH + b.pad[0] + b.pad[2] + b.bord[0] + b.bord[2]);
+    double x0 = b.ax - 4.0, y0 = b.ay - 4.0, x1 = b.ax + bw + 4.0, y1 = b.ay + bh + 4.0;
+    if (!b.m.identity()) {
+      double cx[4], cy[4];
+      b.m.apply(x0, y0, cx[0], cy[0]);
+      b.m.apply(x1, y0, cx[1], cy[1]);
+      b.m.apply(x1, y1, cx[2], cy[2]);
+      b.m.apply(x0, y1, cx[3], cy[3]);
+      x0 = std::min({cx[0], cx[1], cx[2], cx[3]});
+      x1 = std::max({cx[0], cx[1], cx[2], cx[3]});
+      y0 = std::min({cy[0], cy[1], cy[2], cy[3]});
+      y1 = std::max({cy[0], cy[1], cy[2], cy[3]});
+    }
+    if (x1 < 0 || y1 < 0 || x0 > viewW || y0 > viewH) return false;
+    for (const Box::Clip& c : b.clips) {
+      if (c.w <= 0 || c.h <= 0) return false;
+      if (c.m.identity()) {
+        if (x1 < c.x || y1 < c.y || x0 > c.x + c.w || y0 > c.y + c.h) return false;
+      }
+    }
+    return true;
+  };
+  auto pushSelf = [&](Box& b) {
+    if (b.kind == Box::Text || !b.st || !visible(b) || !b.node) return;
+    Hit h;
+    h.el = b.node;
+    h.x = b.ax;
+    h.y = b.ay;
+    h.w = b.w;
+    h.h = b.h;
+    if (!b.m.invert(h.inv)) h.inv = Affine();
+    h.clips = &b.clips;
+    h.pointer = b.st->pointerEvents && b.st->visible;
+    h.box = &b;
+    v.hits.push_back(h);
+  };
+  std::function<void(Box&, std::vector<Box*>&)> walkFlow = [&](Box& b, std::vector<Box*>& layers) {
+    for (auto& k : b.kids) {
+      if (Painter::layer(*k)) {
+        layers.push_back(k.get());
+        continue;
+      }
+      pushSelf(*k);
+      walkFlow(*k, layers);
+    }
+  };
+  std::function<void(Box&)> walkStack = [&](Box& ctx) {
+    pushSelf(ctx);
+    std::vector<Box*> layers;
+    walkFlow(ctx, layers);
+    std::stable_sort(layers.begin(), layers.end(), [](const Box* a, const Box* c) { return (a->st->zAuto ? 0 : a->st->zIndex) < (c->st->zAuto ? 0 : c->st->zIndex); });
+    for (Box* l : layers) walkStack(*l);
+  };
+  walkStack(*v.boxes);
+}
+
+/** True only when pressing `el` could visibly trigger a CSS :active button/control rule. */
+bool wantsActiveRepaint(int el) {
+  for (int cur = el; cur; cur = dom::tree::get(cur) ? dom::tree::get(cur)->parent : 0) {
+    const dom::tree::Node* n = dom::tree::get(cur);
+    if (!n) break;
+    const std::string t = lower(n->tag);
+    if (t == "canvas") return false;
+    if (t == "button" || t == "a" || t == "summary" || t == "input" || t == "select" || t == "label") return true;
+  }
+  return false;
+}
+
 const Hit* hitAt(double x, double y, bool any = false) {
   View& v = view();
   for (size_t i = v.hits.size(); i-- > 0;) {
@@ -1444,7 +1525,7 @@ Picture paint(int width, int height, double ratio) {
 
 int elementAt(double x, double y) {
   ensure();
-  if (view().hits.empty()) paint(static_cast<int>(std::lround(plat::innerWidth())), static_cast<int>(std::lround(plat::innerHeight())), 1);
+  if (view().hits.empty()) rebuildHits();
   return hitElement(x, y);
 }
 
@@ -1467,7 +1548,7 @@ bool find(const std::string& selector, const std::string& text, double& x, doubl
     double cx = b.ax + b.w / 2, cy = b.ay + b.h / 2;
     b.m.apply(b.ax + b.w / 2, b.ay + b.h / 2, cx, cy);
     // (it must be what a finger there would touch: not under something else, not clipped away)
-    if (view().hits.empty()) paint(v.builtW, v.builtH, 1);
+    if (view().hits.empty()) rebuildHits();
     const int at = hitElement(cx, cy);
     if (!at || !(at == n.h || dom::El::of(n.h).contains(dom::El::of(at)))) {
       // (out of sight in a box that scrolls: scrolled to, as a finger would – found when the page is laid out again)
@@ -1555,7 +1636,7 @@ bool pointer(const OverlayPointer& p, bool mouse) {
       v.held[p.id] = hd;
       return true;
     }
-    if (v.hits.empty()) paint(v.builtW, v.builtH, 1);
+    if (v.hits.empty()) rebuildHits();
     const int target = hitElement(p.x, p.y);
     if (!target) {
       // (a field that had the focus loses it when the view is touched)
@@ -1574,8 +1655,9 @@ bool pointer(const OverlayPointer& p, bool mouse) {
     const dom::tree::Node* tn = dom::tree::get(target);
     if (tn && lower(tn->tag) == "input" && lower(propOf(*tn, "type")) == "range" && propOf(*tn, "disabled") != "1") hd.range = target;
     v.held[p.id] = hd;
-    // Skip full-page CSS :active rebuild when touching a <canvas> (e.g. BigMap pan/pinch).
-    if (!tn || lower(tn->tag) != "canvas") v.dirty++;   // (:active)
+    // 3.1.3 perf: Only rebuild CSS :active when pressing an interactive button/control (skips full DOM
+    // copy + style + layout on every touch-scroll start or map canvas touch!).
+    if (wantsActiveRepaint(target)) v.dirty++;   // (:active)
     dom::Event e = pointerEvent("pointerdown", hd, p.x, p.y);
     dom::native::dispatch(dom::El::of(target), e);
     if (!mouse) {
@@ -1639,7 +1721,7 @@ bool pointer(const OverlayPointer& p, bool mouse) {
         hd.scrolling = true;
         dom::Event c = pointerEvent("pointercancel", hd, p.x, p.y);
         dom::native::dispatch(dom::El::of(hd.target), c);
-        v.dirty++;
+        if (wantsActiveRepaint(hd.target)) v.dirty++;
       }
     }
     if (hd.scrolling) {
@@ -1666,14 +1748,13 @@ bool pointer(const OverlayPointer& p, bool mouse) {
   // up or cancel
   const Held done = hd;
   v.held.erase(it);
-  const dom::tree::Node* doneNode = dom::tree::get(done.target);
-  const bool wasCanvas = doneNode && lower(doneNode->tag) == "canvas";
+  const bool activeDirty = wantsActiveRepaint(done.target);
   if (done.scrolling) {
-    if (!wasCanvas) v.dirty++;
+    if (activeDirty) v.dirty++;
     return true;
   }
   if (p.type == "cancel") {
-    if (!wasCanvas) v.dirty++;
+    if (activeDirty) v.dirty++;
     dom::Event e = pointerEvent("pointercancel", done, p.x, p.y);
     dom::native::dispatch(dom::El::of(done.target), e);
     return true;
@@ -1692,23 +1773,22 @@ bool pointer(const OverlayPointer& p, bool mouse) {
   }
   // the click: where it came down and where it went up, if that is still the page's (and the finger did not wander off)
   if (done.cancelled) {
-    if (!wasCanvas) v.dirty++;
+    if (activeDirty) v.dirty++;
     return true;
   }
   // (2.5, lane d: another button of the mouse – no click; the right one asks for the context menu)
   if (done.button != 0) {
-    if (!wasCanvas) v.dirty++;
+    if (activeDirty) v.dirty++;
     if (done.button == 2) {
       dom::Event c = pointerEvent("contextmenu", done, p.x, p.y);
       dom::native::dispatch(dom::El::of(done.target), c);
     }
     return true;
   }
-  // Hit-test BEFORE marking :active dirty so finger lift does not force a wasted ratio=1 full-page repaint before sdlOverlay().
   ensure();
-  if (v.hits.empty()) paint(v.builtW, v.builtH, 1);
+  if (v.hits.empty()) rebuildHits();
   const int upAt = hitElement(p.x, p.y);
-  if (!wasCanvas) v.dirty++;
+  if (activeDirty) v.dirty++;
   const int target = upAt ? commonAncestor(done.target, upAt) : 0;
   if (!target || target == dom::tree::html() || target == dom::tree::body()) return true;
   if (!dom::El::of(target).isConnected()) return true;
@@ -1734,7 +1814,7 @@ bool wheel(double x, double y, double dx, double dy) {
     v.dirty++;
     return true;
   }
-  if (v.hits.empty()) paint(v.builtW, v.builtH, 1);
+  if (v.hits.empty()) rebuildHits();
   const int target = hitElement(x, y);
   if (!target) return false;
   dom::Event e;

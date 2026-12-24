@@ -168,9 +168,16 @@ std::string intoDownloads(const plat::native::SavedFile& f) {
   if (thrown(env, "MediaStore.Downloads") || !downloads) return "";
   jobject collection = env->GetStaticObjectField(downloads, env->GetStaticFieldID(downloads, "EXTERNAL_CONTENT_URI", "Landroid/net/Uri;"));
   if (thrown(env, "EXTERNAL_CONTENT_URI") || !collection) return "";
-  jobject uri = env->CallObjectMethod(resolver, env->GetMethodID(env->GetObjectClass(resolver), "insert", "(Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;"),
-                                      collection, values);
-  if (thrown(env, "insert") || !uri) return "";
+  jmethodID insertMid = env->GetMethodID(env->GetObjectClass(resolver), "insert", "(Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;");
+  jobject uri = env->CallObjectMethod(resolver, insertMid, collection, values);
+  if (thrown(env, "insert") || !uri) {
+    // 3.1.3: Some Android 11-15 OEMs reject custom MIME types (e.g. application/gpx+xml) on MediaStore.Downloads.
+    // Retry with application/octet-stream so export & share always obtain a valid content:// URI.
+    env->CallVoidMethod(values, put, env->NewStringUTF("mime_type"), env->NewStringUTF("application/octet-stream"));
+    if (thrown(env, "ContentValues fallback")) return "";
+    uri = env->CallObjectMethod(resolver, insertMid, collection, values);
+    if (thrown(env, "insert fallback") || !uri) return "";
+  }
   const std::string address = utf8(env, static_cast<jstring>(env->CallObjectMethod(uri, env->GetMethodID(env->GetObjectClass(uri), "toString", "()Ljava/lang/String;"))));
   if (thrown(env, "toString")) return "";
   return writeTo(address, f.bytes) ? address : std::string();
@@ -184,17 +191,43 @@ bool shareAddress(const std::string& address, const std::string& mime, const std
   if (!frame.ok || !activity) return false;
   jobject uri = uriOf(env, address);
   if (!uri) return false;
+  // 3.1.3: Standardize custom MIME types like application/gpx+xml to "*/*" so messaging, mail,
+  // and navigation apps all appear in the Android share chooser instead of matching zero targets.
+  std::string shareMime = mime.empty() ? std::string("*/*") : mime;
+  if (shareMime.rfind("image/", 0) != 0 && shareMime.rfind("video/", 0) != 0 &&
+      shareMime.rfind("audio/", 0) != 0 && shareMime.rfind("text/", 0) != 0 &&
+      shareMime != "application/pdf" && shareMime != "application/json") {
+    shareMime = "*/*";
+  }
   jclass ic = env->FindClass("android/content/Intent");
   jobject send = env->NewObject(ic, env->GetMethodID(ic, "<init>", "(Ljava/lang/String;)V"), env->NewStringUTF("android.intent.action.SEND"));
-  env->CallObjectMethod(send, env->GetMethodID(ic, "setType", "(Ljava/lang/String;)Landroid/content/Intent;"), env->NewStringUTF(mime.empty() ? "application/octet-stream" : mime.c_str()));
+  env->CallObjectMethod(send, env->GetMethodID(ic, "setType", "(Ljava/lang/String;)Landroid/content/Intent;"), env->NewStringUTF(shareMime.c_str()));
   env->CallObjectMethod(send, env->GetMethodID(ic, "putExtra", "(Ljava/lang/String;Landroid/os/Parcelable;)Landroid/content/Intent;"), env->NewStringUTF("android.intent.extra.STREAM"), uri);
   env->CallObjectMethod(send, env->GetMethodID(ic, "putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;"), env->NewStringUTF("android.intent.extra.TITLE"), env->NewStringUTF(name.c_str()));
+  env->CallObjectMethod(send, env->GetMethodID(ic, "putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;"), env->NewStringUTF("android.intent.extra.SUBJECT"), env->NewStringUTF(name.c_str()));
+  // 3.1.3: Android 10+ requires ClipData on both the SEND intent and the chooser for FLAG_GRANT_READ_URI_PERMISSION.
+  jobject clip = nullptr;
+  if (jclass cdCls = env->FindClass("android/content/ClipData")) {
+    if (jmethodID newRaw = env->GetStaticMethodID(cdCls, "newRawUri", "(Ljava/lang/CharSequence;Landroid/net/Uri;)Landroid/content/ClipData;")) {
+      clip = env->CallStaticObjectMethod(cdCls, newRaw, env->NewStringUTF(name.c_str()), uri);
+    }
+    thrown(env, "ClipData.newRawUri");
+  }
+  jmethodID setClip = clip ? env->GetMethodID(ic, "setClipData", "(Landroid/content/ClipData;)V") : nullptr;
+  if (clip && setClip) {
+    env->CallVoidMethod(send, setClip, clip);
+    thrown(env, "send.setClipData");
+  }
   // (FLAG_GRANT_READ_URI_PERMISSION: the app chosen may read it)
   env->CallObjectMethod(send, env->GetMethodID(ic, "addFlags", "(I)Landroid/content/Intent;"), 1);
   if (thrown(env, "the share intent")) return false;
   jobject chooser = env->CallStaticObjectMethod(ic, env->GetStaticMethodID(ic, "createChooser", "(Landroid/content/Intent;Ljava/lang/CharSequence;)Landroid/content/Intent;"), send,
                                                 env->NewStringUTF(name.c_str()));
   if (thrown(env, "createChooser") || !chooser) return false;
+  if (clip && setClip) {
+    env->CallVoidMethod(chooser, setClip, clip);
+    thrown(env, "chooser.setClipData");
+  }
   // (FLAG_ACTIVITY_NEW_TASK is not needed: an activity starts it)
   env->CallObjectMethod(chooser, env->GetMethodID(ic, "addFlags", "(I)Landroid/content/Intent;"), 1);
   env->CallVoidMethod(activity, env->GetMethodID(env->GetObjectClass(activity), "startActivity", "(Landroid/content/Intent;)V"), chooser);

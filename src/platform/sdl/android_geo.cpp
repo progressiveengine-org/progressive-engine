@@ -242,9 +242,14 @@ std::optional<Fix> queryLocationManager(JNIEnv* env, jobject activity, int sdk) 
     if (!best) {
       best = cand;
     } else {
-      // Prefer a significantly fresher fix (> 60 s newer); otherwise prefer higher accuracy.
+      // 3.1.3: Prefer a fresher fix (> 3 s newer) whenever its accuracy is usable (<= 80 m or within 3x),
+      // so a stale pre-lockscreen fix never overrides fresh live GPS updates.
       const int64_t dt = cand.timeMs - best->timeMs;
-      if (dt > 60000 || (std::abs(dt) <= 60000 && cand.acc < best->acc)) best = cand;
+      if (dt > 3000) {
+        if (cand.acc <= 80.0 || cand.acc <= best->acc * 3.0) best = cand;
+      } else if (std::abs(dt) <= 3000 && cand.acc < best->acc) {
+        best = cand;
+      }
     }
   }
   return best;
@@ -506,7 +511,7 @@ int watchAndroidPosition(std::function<void(const plat::GeoPosition&)> ok, std::
     gWatches[id] = stopFlag;
   }
 
-  const int64_t reqIntervalMs = options.minTimeMs <= 0 ? 100 : static_cast<int64_t>(std::clamp(options.minTimeMs, 100.0, 30000.0));
+  const int64_t reqIntervalMs = options.minTimeMs <= 0 ? 50 : static_cast<int64_t>(std::clamp(options.minTimeMs, 50.0, 30000.0));
   const float reqDistM = static_cast<float>(std::max(0.0, options.minDistanceM));
 
   std::thread([ok = std::move(ok), fail = std::move(fail), stopFlag, needPrompt, promptedHere, reqIntervalMs, reqDistM]() {
@@ -553,6 +558,8 @@ int watchAndroidPosition(std::function<void(const plat::GeoPosition&)> ok, std::
 
     int sdk = 0;
     jobject wakePi = nullptr;
+    const int64_t wakeIntervalMs = reqIntervalMs <= 500 ? 0 : reqIntervalMs;
+    const float wakeDistM = reqIntervalMs <= 500 ? 0.0f : reqDistM;
     {
       JniFrame frame(env);
       if (frame.ok) {
@@ -560,7 +567,7 @@ int watchAndroidPosition(std::function<void(const plat::GeoPosition&)> ok, std::
           sdk = androidSdkInt(env);
           if (jobject localPi = makeWakePendingIntent(env, activity, sdk)) {
             wakePi = env->NewGlobalRef(localPi);
-            if (wakePi) startLocationWake(env, activity, sdk, wakePi, reqIntervalMs, reqDistM);
+            if (wakePi) startLocationWake(env, activity, sdk, wakePi, wakeIntervalMs, wakeDistM);
           }
         }
       }
@@ -568,19 +575,34 @@ int watchAndroidPosition(std::function<void(const plat::GeoPosition&)> ok, std::
 
     int64_t lastSentTime = -1;
     double lastLat = 0, lastLon = 0;
-    const int64_t sleepMs = std::clamp<int64_t>(reqIntervalMs, 100, 1000);
+    bool wasFocused = true;
+    auto lastLoopWall = std::chrono::system_clock::now();
+    const int64_t sleepMs = reqIntervalMs <= 500
+                                ? std::clamp<int64_t>(reqIntervalMs, 50, 500)
+                                : std::clamp<int64_t>(reqIntervalMs, 100, 1000);
     while (!stopFlag->load()) {
+      const auto nowWall = std::chrono::system_clock::now();
+      const double wallGapMs = std::chrono::duration<double, std::milli>(nowWall - lastLoopWall).count();
+      lastLoopWall = nowWall;
       std::optional<Fix> fix;
       {
         JniFrame frame(env);
         if (frame.ok) {
           if (jobject activity = static_cast<jobject>(SDL_GetAndroidActivity())) {
+            const bool focused = activityHasFocus(env, activity);
+            const bool resumed = (!wasFocused && focused) || (wallGapMs > 4000.0);
+            wasFocused = focused;
+            if (resumed && wakePi) {
+              // 3.1.3: Re-kick active GPS/Fused updates immediately after screen unlock or Doze resume.
+              startLocationWake(env, activity, sdk, wakePi, wakeIntervalMs, wakeDistM);
+            }
             fix = queryLocationManager(env, activity, sdk);
           }
         }
       }
       if (fix && !stopFlag->load()) {
-        const bool isNew = (fix->timeMs != lastSentTime) || (std::abs(fix->lat - lastLat) > 1e-7) || (std::abs(fix->lon - lastLon) > 1e-7) || (reqIntervalMs <= 250);
+        // 3.1.3: Never re-emit an unchanged stale cached fix; emit strictly when timestamp or position advances.
+        const bool isNew = (fix->timeMs != lastSentTime) || (std::abs(fix->lat - lastLat) > 1e-7) || (std::abs(fix->lon - lastLon) > 1e-7);
         if (isNew) {
           lastSentTime = fix->timeMs;
           lastLat = fix->lat;
