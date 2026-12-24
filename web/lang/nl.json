@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Gelede trams buigen nu realistisch mee in bochten en wissels: alle drie bakken, GPU-geskinde harmonica-balgen, draaistellen en wielen volgen het spoor op elke LOD.",
 "news.3_1_5.reverse":"Trams kunnen nu achteruitrijden zonder van cabine te wisselen: schakel bij stilstand naar R voor soepel rangeren tot 25 km/u met obstakelcontrole achter en rangeerverlichting.",
 "news.3_1_5.doors":"Vernieuwd deursysteem met echte perronherkenning zodat enkelzijdige haltes niet aan de verkeerde kant openen, plus sluitwaarschuwing, heropenen, N8C-vouwdeuren en handmatige L/R-knoppen.",
-"news.3_1_5.interlock":"Strikte rijblokkering en halterem: een tram kan niet optrekken of wegrollen op hellingen zolang een deur open is of sluit."
+"news.3_1_5.interlock":"Strikte rijblokkering en halterem: een tram kan niet optrekken of wegrollen op hellingen zolang een deur open is of sluit.",
+"news.3_1_5.driver":"Bestuurderspositie en cockpitcamera in alle 3D-vlootvoertuigen (D1-minibus, stadsbus, tractor, vrachtwagens, trekker, kranen en heftruck) gecorrigeerd zodat de bestuurder altijd netjes in de cabine achter het echte stuur zit."
 }

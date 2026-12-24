@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"A csuklós villamosok mostantól élethűen hajlanak ívekben és váltókon: mindhárom kocsiszekrény, a GPU-skinnelt csuklóharmonika, a forgóvázak és a kerekek pontosan követik a vágányt minden LOD-on.",
 "news.3_1_5.reverse":"A villamosok már vezetőállás-váltás nélkül is tudnak tolatni: álló helyzetben kapcsolja be az R fokozatot legfeljebb 25 km/h-val, hátsó akadályfigyeléssel.",
 "news.3_1_5.doors":"Fejlesztett ajtórendszer valós peronoldal-felismeréssel, zárási hangjelzéssel, újranyitással, N8C harmonikaajtókkal és kézi bal/jobb oldali vezérléssel.",
-"news.3_1_5.interlock":"Szigorú indításgátló és megállófék: a villamos nem indul el és lejtőn sem gurul meg nyitott vagy záródó ajtókkal."
+"news.3_1_5.interlock":"Szigorú indításgátló és megállófék: a villamos nem indul el és lejtőn sem gurul meg nyitott vagy záródó ajtókkal.",
+"news.3_1_5.driver":"Javítottuk a vezető üléshelyzetét és a belső kamerát minden 3D járműben (D1 kisbusz, városi busz, traktor, teherautók, nyerges vontató, daruk és targonca), így a vezető mindig a fülkében, a valódi kormány mögött ül."
 }

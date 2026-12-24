@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"I tram articolati ora si piegano realisticamente in curva e sugli scambi: tutte e tre le casse, i soffietti con skinning GPU, i carrelli sterzanti e le ruote seguono il binario in ogni LOD.",
 "news.3_1_5.reverse":"I tram possono ora procedere in retromarcia senza cambiare cabina: attiva la retromarcia (R) da fermo fino a 25 km/h con controllo ostacoli posteriore e luci di manovra.",
 "news.3_1_5.doors":"Sistema porte migliorato con riconoscimento reale della banchina per aprire solo il lato giusto, segnale acustico di chiusura, riapertura immediata, ante pieghevoli N8C e comandi Sx/Dx.",
-"news.3_1_5.interlock":"Blocco trazione rigoroso e freno di stazionamento: il tram non può partire né arretrare in pendenza finché le porte non sono completamente chiuse."
+"news.3_1_5.interlock":"Blocco trazione rigoroso e freno di stazionamento: il tram non può partire né arretrare in pendenza finché le porte non sono completamente chiuse.",
+"news.3_1_5.driver":"Corretta la posizione del conducente e della visuale cockpit su tutti i veicoli 3D della flotta (minibus D1, autobus urbano, trattore, camion, trattore stradale, gru e carrello elevatore), così il conducente siede sempre in cabina dietro il volante reale."
 }

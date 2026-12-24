@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Bondes articulados agora dobram de forma realista em curvas e desvios: todas as três seções, sanfonas com skinning na GPU, truques direcionais e rodas acompanham os trilhos em todos os LODs.",
 "news.3_1_5.reverse":"Bondes agora podem dar ré sem trocar de cabine: ative a marcha à ré (R) parado para manobrar suavemente até 25 km/h com detecção de obstáculos atrás e luzes de manobra.",
 "news.3_1_5.doors":"Sistema de portas aprimorado com leitura real da plataforma para não abrir no lado errado, aviso sonoro de fechamento, reabertura imediata, portas dobráveis N8C e comandos Esq./Dir.",
-"news.3_1_5.interlock":"Bloqueio rígido de tração e freio de parada: o bonde não acelera nem rola em ladeiras enquanto houver portas abertas ou fechando."
+"news.3_1_5.interlock":"Bloqueio rígido de tração e freio de parada: o bonde não acelera nem rola em ladeiras enquanto houver portas abertas ou fechando.",
+"news.3_1_5.driver":"Corrigida a posição do motorista e da câmera interna em todos os veículos 3D da frota (micro-ônibus D1, ônibus urbano, trator, caminhões, cavalo mecânico, guindastes e empilhadeira) para que o motorista fique sempre sentado dentro da cabine atrás do volante real."
 }

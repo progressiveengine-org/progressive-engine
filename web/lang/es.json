@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Los tranvías articulados ahora se doblan de forma realista en curvas y desvíos: las tres secciones, los fuelles plegados por GPU, los bogies y las ruedas siguen la vía exacta en todos los LOD.",
 "news.3_1_5.reverse":"Los tranvías ahora pueden circular marcha atrás sin cambiar de cabina: activa la marcha atrás (R) detenido hasta 25 km/h con control de obstáculos traseros y luces de maniobra.",
 "news.3_1_5.doors":"Sistema de puertas mejorado con detección real del andén para no abrir en el lado incorrecto, aviso sonoro de cierre, reapertura durante el cierre, hojas plegables N8C y mandos Izq./Der.",
-"news.3_1_5.interlock":"Bloqueo estricto de tracción y freno de parada: el tranvía no puede arrancar ni rodar en pendiente mientras haya puertas abiertas o cerrándose."
+"news.3_1_5.interlock":"Bloqueo estricto de tracción y freno de parada: el tranvía no puede arrancar ni rodar en pendiente mientras haya puertas abiertas o cerrándose.",
+"news.3_1_5.driver":"Corregida la posición del conductor y la cámara interior en todos los vehículos 3D de la flota (minibús D1, autobús urbano, tractor, camiones, tractocamión, grúas y carretilla elevadora) para que el conductor se siente siempre dentro de la cabina detrás del volante real."
 }

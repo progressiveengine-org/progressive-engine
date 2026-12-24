@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Tramvajet e artikuluar tani përkulen realisht në kthesa dhe ndërrues: të tre seksionet, fizarmonikat me GPU skinning, karrocat dhe rrotat ndjekin saktësisht shinat në çdo LOD.",
 "news.3_1_5.reverse":"Tramvajet tani mund të ecin prapa pa ndërruar kabinë: aktivizoni marsin prapa (R) në ndalim deri në 25 km/h me kontroll pengesash pas.",
 "news.3_1_5.doors":"Sistem i avancuar dyersh me përputhje reale të platformës që të mos hapen në anën e gabuar, sinjal paralajmërues mbylljeje, rihapje, dyer palosëse N8C dhe komanda Majtas/Djathtas.",
-"news.3_1_5.interlock":"Bllokim i fortë tërheqjeje dhe frenë ndalese: tramvaji nuk niset dhe nuk rrokulliset në pjerrësi ndërsa dyert janë të hapura ose duke u mbyllur."
+"news.3_1_5.interlock":"Bllokim i fortë tërheqjeje dhe frenë ndalese: tramvaji nuk niset dhe nuk rrokulliset në pjerrësi ndërsa dyert janë të hapura ose duke u mbyllur.",
+"news.3_1_5.driver":"U rregullua pozicioni i drejtuesit dhe kamera e kabinës në të gjitha automjetet 3D të flotës (minibus D1, autobus urban, traktor, kamionë, kokë tërheqëse, vinça dhe pirun) që drejtuesi të ulet gjithmonë brenda kabinës pas timonit real."
 }

@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Trem gandeng kini menekuk realistis di tikungan dan wesel: ketiga gerbong, sambungan akordeon GPU, bogie kemudi, dan roda mengikuti rel secara presisi di semua LOD.",
 "news.3_1_5.reverse":"Trem kini bisa mundur tanpa pindah kabin: aktifkan gigi mundur (R) saat berhenti hingga 25 km/jam dengan pemeriksaan rintangan belakang dan lampu langsir.",
 "news.3_1_5.doors":"Sistem pintu yang ditingkatkan mencocokkan sisi peron asli agar tidak terbuka di sisi salah, dilengkapi bunyi peringatan, buka ulang, pintu lipat N8C, dan kontrol Kiri/Kanan.",
-"news.3_1_5.interlock":"Kunci traksi pintu terbuka dan rem penahan: trem tidak dapat melaju maupun menggelinding di tanjakan selama pintu masih terbuka atau menutup."
+"news.3_1_5.interlock":"Kunci traksi pintu terbuka dan rem penahan: trem tidak dapat melaju maupun menggelinding di tanjakan selama pintu masih terbuka atau menutup.",
+"news.3_1_5.driver":"Memperbaiki posisi duduk pengemudi dan kamera kokpit di semua kendaraan armada 3D (minibus D1, bus kota, traktor, truk, truk gandeng, derek, dan forklift) agar pengemudi selalu duduk di dalam kabin di belakang setir asli."
 }

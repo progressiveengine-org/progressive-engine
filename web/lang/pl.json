@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Tramwaje przegubowe płynnie łamią się na łukach i rozjazdach: wszystkie trzy człony, harmonijki ze skinningiem GPU, skrętne wózki i koła dokładnie trzymają się toru na każdym LOD.",
 "news.3_1_5.reverse":"Tramwaje potrafią cofać bez zmiany kabiny: na postoju włącz bieg wsteczny (R), aby płynnie cofać po łukach do 25 km/h z kontrolą przeszkód z tyłu i światłami manewrowymi.",
 "news.3_1_5.doors":"Rozbudowano system drzwi o dopasowanie do rzeczywistych peronów, sygnał ostrzegawczy zamykania, ponowne otwarcie w trakcie zamykania, składane skrzydła N8C i sterowanie L/P.",
-"news.3_1_5.interlock":"Twarda blokada napędu i hamulec przystankowy: tramwaj nie ruszy ani nie stoczy się na spadku, dopóki drzwi są otwarte lub się zamykają."
+"news.3_1_5.interlock":"Twarda blokada napędu i hamulec przystankowy: tramwaj nie ruszy ani nie stoczy się na spadku, dopóki drzwi są otwarte lub się zamykają.",
+"news.3_1_5.driver":"Poprawiono pozycję kierowcy i kamerę z kokpitu we wszystkich pojazdach 3D floty (minibus D1, autobus miejski, ciągnik, ciężarówki, ciągnik siodłowy, dźwigi i wózek widłowy), dzięki czemu kierowca zawsze siedzi w kabinie za prawdziwą kierownicą."
 }

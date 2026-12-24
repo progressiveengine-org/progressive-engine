@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Körüklü tramvaylar artık viraj ve makaslarda gerçekçi bükülüyor: üç vagon bölümü, GPU kaplamalı körükler, dönen bojiler ve tekerlekler her LOD seviyesinde rayı tam izler.",
 "news.3_1_5.reverse":"Tramvaylar artık kabin değiştirmeden geri gidebiliyor: dururken R ile 25 km/sa sınırına kadar arka engel denetimli akıcı manevra sürüşü yapabilirsiniz.",
 "news.3_1_5.doors":"Gerçek peron eşleştirmesiyle tek taraflı duraklarda yanlış tarafı açmayan gelişmiş kapı sistemi, kapanma uyarı sesi, yeniden açma, katlanır N8C kanatları ve Sol/Sağ tuşları.",
-"news.3_1_5.interlock":"Sert kapı çekiş kilidi ve durak freni: kapılar açıkken veya kapanırken tramvay hareket etmez ve eğimde kaymaz."
+"news.3_1_5.interlock":"Sert kapı çekiş kilidi ve durak freni: kapılar açıkken veya kapanırken tramvay hareket etmez ve eğimde kaymaz.",
+"news.3_1_5.driver":"Tüm 3D filo araçlarında (D1 minibüs, şehir otobüsü, traktör, kamyonlar, çekici, vinçler ve forklift) sürücü oturuş konumu ve kokpit kamerası düzeltildi; sürücü artık her zaman gerçek direksiyonun arkasında kabin içinde oturur."
 }

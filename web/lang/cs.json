@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Kloubové tramvaje se nyní v obloucích a výhybkách přirozeně lámou: všechny tři články, měchy s GPU skinningem, otočné podvozky i kola kopírují kolej ve všech LOD.",
 "news.3_1_5.reverse":"Tramvaje nyní mohou couvat bez přechodu do druhé kabiny: v klidu přepněte zpátečku (R) až do 25 km/h s hlídáním překážek vzadu a posunovými světly.",
 "news.3_1_5.doors":"Vylepšený systém dveří rozpoznává skutečnou stranu nástupiště, přidává výstražný signál při zavírání, znovuotevření, skládací dveře N8C a ruční ovládání L/P.",
-"news.3_1_5.interlock":"Pevné blokování trakce a zastávková brzda: tramvaj se nerozjede ani neujede ze svahu, dokud nejsou všechny dveře zcela zavřené."
+"news.3_1_5.interlock":"Pevné blokování trakce a zastávková brzda: tramvaj se nerozjede ani neujede ze svahu, dokud nejsou všechny dveře zcela zavřené.",
+"news.3_1_5.driver":"Opravena poloha řidiče a pohled z kabiny u všech 3D vozidel vozového parku (minibus D1, městský autobus, traktor, nákladní vozy, tahač, jeřáby a vysokozdvižný vozík), takže řidič vždy sedí uvnitř kabiny za skutečným volantem."
 }

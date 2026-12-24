@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Les tramways articulés suivent désormais les courbes et aiguillages avec réalisme : les trois caisses, les soufflets plissés sur GPU, les bogies orientables et les roues épousent la voie sur tous les LOD.",
 "news.3_1_5.reverse":"Les tramways peuvent désormais reculer sans changer de cabine : engagez la marche arrière (R) à l’arrêt jusqu’à 25 km/h avec détection d’obstacles arrière et feux de manœuvre.",
 "news.3_1_5.doors":"Système de portes amélioré avec détection réelle du côté du quai pour ne plus ouvrir du mauvais côté, signal sonore de fermeture, réouverture en cours de fermeture, portes pliantes N8C et commandes Gauche/Droite.",
-"news.3_1_5.interlock":"Verrouillage strict de traction et frein d’immobilisation : le tramway ne peut ni démarrer ni dériver en pente tant que les portes ne sont pas totalement fermées."
+"news.3_1_5.interlock":"Verrouillage strict de traction et frein d’immobilisation : le tramway ne peut ni démarrer ni dériver en pente tant que les portes ne sont pas totalement fermées.",
+"news.3_1_5.driver":"Correction de la position du conducteur et de la caméra cockpit dans tous les véhicules 3D de la flotte (minibus D1, bus urbain, tracteur, camions, semi-remorque, grues et chariot élévateur) afin que le conducteur soit toujours assis dans la cabine derrière le vrai volant."
 }

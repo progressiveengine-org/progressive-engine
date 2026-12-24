@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Zglobni tramvaji sada se realistično savijaju u zavojima i na skretnicama: sva tri dijela, GPU harmonike, okretna postolja i kotači prate tračnice u svim LOD razinama.",
 "news.3_1_5.reverse":"Tramvaji sada mogu voziti unatrag bez promjene kabine: uključite R u mirovanju za glatku vožnju unatrag do 25 km/h uz provjeru prepreka straga.",
 "news.3_1_5.doors":"Unaprijeđen sustav vrata usklađen sa stvarnim peronima da se ne otvaraju na krivoj strani, uz zvučno upozorenje zatvaranja, ponovno otvaranje, sklopiva N8C vrata i ručne L/D tipke.",
-"news.3_1_5.interlock":"Stroga blokada pogona i stajališna kočnica: tramvaj ne može krenuti niti se otkotrljati na nagibu dok su vrata otvorena ili se zatvaraju."
+"news.3_1_5.interlock":"Stroga blokada pogona i stajališna kočnica: tramvaj ne može krenuti niti se otkotrljati na nagibu dok su vrata otvorena ili se zatvaraju.",
+"news.3_1_5.driver":"Ispravljen položaj vozača i kamera iz kabine na svim 3D vozilima flote (D1 minibus, gradski autobus, traktor, kamioni, tegljač, dizalice i viličar) tako da vozač uvijek sjedi u kabini iza pravog upravljača."
 }

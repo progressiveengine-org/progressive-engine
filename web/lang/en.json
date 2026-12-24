@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Articulated trams now bend realistically through curves and switches: all three sections, GPU-skinned pleated bellows, bogie steering, wheel rotation, and cab interiors follow the real track geometry across every LOD.",
 "news.3_1_5.reverse":"Trams can now drive in reverse without changing ends: toggle reverse shunting gear (R) while stopped to back smoothly through curves and switches up to 25 km/h with rear obstacle checks and shunting lamps.",
 "news.3_1_5.doors":"Upgraded tram door system with real platform-side matching so single-side stops never open on the wrong or both sides, plus door-closing warning chimes, re-open during closing, bi-fold N8C leaf hinges, and manual Left/Right controls.",
-"news.3_1_5.interlock":"Hard open-door traction interlock and stop holding brake: trams cannot pull away or roll on slopes while any door is open, opening, or closing, with clear cab desk, HUD, and audio warnings."
+"news.3_1_5.interlock":"Hard open-door traction interlock and stop holding brake: trams cannot pull away or roll on slopes while any door is open, opening, or closing, with clear cab desk, HUD, and audio warnings.",
+"news.3_1_5.driver":"Fixed driver seating and first-person cockpit camera alignment across all 3D fleet vehicles (D1 minibus, city bus, tractor, trucks, semi, cranes, and forklift) so drivers always sit inside the cabin behind the real steering wheel instead of on the hood or outside the cab."
 }

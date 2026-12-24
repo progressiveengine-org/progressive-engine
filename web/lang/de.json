@@ -3895,5 +3895,6 @@
 "news.3_1_5.articulation":"Gelenk-Straßenbahnen knicken nun realistisch in Kurven und Weichen ein: Alle drei Wagenteile, GPU-geskinnte Faltenbälge, Drehgestelllenkung, Raddrehung und Führerstand folgen in allen LODs exakt dem Gleis.",
 "news.3_1_5.reverse":"Straßenbahnen fahren jetzt rückwärts ohne Führerstandswechsel: Im Stand mit R in die Rangierfahrt bis 25 km/h schalten – inklusive Kurvenrücklauf, Hindernisprüfung hinten und Rangierlicht.",
 "news.3_1_5.doors":"Überarbeitetes Türsystem mit echtem Bahnsteigabgleich, sodass an einseitigen Haltestellen nur die richtige Seite öffnet – dazu Warnton beim Schließen, Wiederöffnen, N8C-Falttüren und manuelle Links-/Rechts-Steuerung.",
-"news.3_1_5.interlock":"Strikte Tür-Anfahrsperre mit Haltestellenbremse: Solange Türen offen sind oder schließen, fährt und rollt die Straßenbahn auch am Gefälle nicht los – mit Warnung auf Pult, HUD und per Warnton."
+"news.3_1_5.interlock":"Strikte Tür-Anfahrsperre mit Haltestellenbremse: Solange Türen offen sind oder schließen, fährt und rollt die Straßenbahn auch am Gefälle nicht los – mit Warnung auf Pult, HUD und per Warnton.",
+"news.3_1_5.driver":"Sitzposition des Fahrers und Cockpit-Kamera in allen 3D-Flottenfahrzeugen (D1-Kleinbus, Linienbus, Traktor, LKW, Sattelzugmaschine, Krane und Gabelstapler) korrigiert, sodass der Fahrer immer sauber in der Kabine hinter dem echten Lenkrad sitzt."
 }
