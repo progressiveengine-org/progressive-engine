@@ -333,6 +333,7 @@ if(PE_TESTS)
     portal_culler_test
     lod_streamer_test
     cover_probe_test
+    vertical_traversal_test
     atmosphere_test
     weather_test
     surface_fx_test
