@@ -328,7 +328,9 @@ if(PE_TESTS)
     spatial_bvh_test
     navmesh3d_test
     building_probe_test
+    portal_culler_test
     atmosphere_test
+    weather_test
     debug_draw_test
     net_primitives_test
     worldedit_test
