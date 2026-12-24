@@ -3820,7 +3820,7 @@
 "mapExport.activeBadge":"Aktywny",
 "mapExport.badgeMap":"{n} kafelków mapy",
 "mapExport.badgeTransit":"Transport",
-"mapExport.badgeSat":"{n} kafelków sat.",
+"mapExport.badgeSat":"{n} kafelków satelitarnych",
 "mapExport.viewArea":"Pokaż",
 "mapExport.useOffline":"Użyj offline",
 "mapExport.useOnline":"Wróć do online",
