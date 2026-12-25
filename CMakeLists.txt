@@ -337,6 +337,7 @@ if(PE_TESTS)
     atmosphere_test
     weather_test
     surface_fx_test
+    procedural_vfx_test
     debug_draw_test
     net_primitives_test
     worldedit_test
