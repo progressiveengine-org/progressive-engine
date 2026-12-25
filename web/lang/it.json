@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Pulsanti touch diretti per retromarcia e porte del tram, accelerazione GPU OpenGL ES 3.0 della mappa e visualizzazione immediata dei percorsi Città 50 km a colori vivaci.",
 "news.3_1_6.tramTouch":"I pulsanti dedicati Retromarcia (R) e Porte restano ora sempre visibili sull'HUD touch del tram (e toccare l'indicatore di marcia attiva R), rendendo immediata la retromarcia su smartphone.",
 "news.3_1_6.mapGpu":"Pipeline mappa nativa e Android ricostruita con un vero compositor GPU OpenGL ES 3.0: riquadri satellitari hardware, trasformazione GPU della mappa, percorsi vettoriali antialias, overlay BGRA zero-copy e zero ridisegni DOM durante i gesti.",
-"news.3_1_6.city50":"Premendo Città 50 km la mappa resta libera e mostra subito l'intero pacchetto di percorsi da ~50 km direttamente sulla mappa, ciascuno con un colore unico brillante, contorno scuro, badge numerati e legenda compatta."
+"news.3_1_6.city50":"Premendo Città 50 km la mappa resta libera e mostra subito l'intero pacchetto di percorsi da ~50 km direttamente sulla mappa, ciascuno con un colore unico brillante, contorno scuro, badge numerati e legenda compatta.",
+"perfLog.enable":"Log prestazioni (anonimi, opzionali)",
+"perfLog.note":"Disattivo per impostazione predefinita. Registra solo tempi anonimi di frame, mappa e percorsi per issue GitHub — mai dati di dispositivo, SO, GPU, GPS o indirizzi.",
+"perfLog.copy":"Copia per Issue",
+"perfLog.copied":"Log prestazioni copiato",
+"perfLog.export":"Condividi / Salva",
+"perfLog.exported":"Log prestazioni esportato",
+"perfLog.clear":"Cancella log",
+"perfLog.empty":"Nessun dato prestazioni ancora registrato."
 }

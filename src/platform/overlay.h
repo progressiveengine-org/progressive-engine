@@ -72,6 +72,25 @@ struct GpuMapFrame {
 /** True while an OpenGL ES 3.0 host window capable of rendering `sdlGpuUnderlayHook` is open. */
 inline bool sdlGpuUnderlaySupported = false;
 
+/**
+ * Optional anonymous host timing counters (populated only while `enabled == true`).
+ * Strictly numeric timings and counts only — contains zero device, OS, GPU, screen-size, or user identity data.
+ */
+struct SdlPerfCounters {
+  bool enabled = false;
+  double lastUnderlayMs = 0.0;
+  double lastOverlayPaintMs = 0.0;
+  double lastOverlayUploadMs = 0.0;
+  double lastBlitMs = 0.0;
+  uint64_t overlayUploads = 0;
+  uint64_t underlayTexUploads = 0;
+  uint64_t underlayTexEvictions = 0;
+  uint32_t underlayQuads = 0;
+  uint32_t underlayPolylines = 0;
+  uint32_t underlayCircles = 0;
+};
+inline SdlPerfCounters sdlPerfCounters;
+
 /** Returns the active GPU map underlay frame (or nullptr / inactive when not showing the fullscreen map). */
 inline std::function<const GpuMapFrame*()> sdlGpuUnderlayHook;
 

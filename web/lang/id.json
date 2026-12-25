@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Tombol mundur dan pintu trem langsung di ponsel, akselerasi GPU OpenGL ES 3.0 sejati untuk peta, dan tampilan langsung paket rute Kota 50 km penuh warna.",
 "news.3_1_6.tramTouch":"Tombol sentuh Mundur (R) dan Pintu yang selalu terlihat kini hadir langsung di HUD utama trem (mengetuk indikator gigi dasbor juga mengalihkan R), memudahkan mundur di ponsel dengan satu ketukan.",
 "news.3_1_6.mapGpu":"Pipeline peta native & Android dibangun ulang dengan kompositor GPU OpenGL ES 3.0 sejati: ubin satelit GPU, transformasi peta perangkat keras, garis rute halus GPU, overlay BGRA tanpa salinan, dan nol gambar ulang DOM saat menggeser/zoom.",
-"news.3_1_6.city50":"Mengetuk Kota 50 km menjaga peta tetap terbuka dan langsung menampilkan seluruh kumpulan rute ~50 km di peta — masing-masing dengan warna cerah unik, garis tepi gelap, lencana bernomor, ketuk untuk memilih, dan bilah legenda ringkas."
+"news.3_1_6.city50":"Mengetuk Kota 50 km menjaga peta tetap terbuka dan langsung menampilkan seluruh kumpulan rute ~50 km di peta — masing-masing dengan warna cerah unik, garis tepi gelap, lencana bernomor, ketuk untuk memilih, dan bilah legenda ringkas.",
+"perfLog.enable":"Log performa (anonim, opsional)",
+"perfLog.note":"Nonaktif secara default. Hanya mencatat waktu frame, peta, dan rute secara anonim untuk GitHub Issue — tidak pernah menyertakan data perangkat, OS, GPU, GPS, atau alamat.",
+"perfLog.copy":"Salin untuk Issue",
+"perfLog.copied":"Log performa disalin",
+"perfLog.export":"Bagikan / Simpan",
+"perfLog.exported":"Log performa diekspor",
+"perfLog.clear":"Hapus log",
+"perfLog.empty":"Belum ada sampel log performa."
 }

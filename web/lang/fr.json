@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Boutons tactiles directs de marche arrière et de portes pour le tram, accélération GPU OpenGL ES 3.0 de la carte et affichage immédiat des itinéraires Ville 50 km en couleurs vives.",
 "news.3_1_6.tramTouch":"Des boutons dédiés Marche arrière (R) et Portes restent toujours visibles sur l'écran tactile du tramway (toucher l'indicateur de rapport bascule aussi la marche arrière) pour reculer en un geste sur smartphone.",
 "news.3_1_6.mapGpu":"Pipeline cartographique natif et Android reconstruit avec un véritable compositeur GPU OpenGL ES 3.0 : tuiles satellite sur GPU, transformation matérielle de la carte, tracés vectoriels anticrénelés, overlays BGRA sans copie et zéro repeinture DOM pendant les gestes.",
-"news.3_1_6.city50":"Cliquer sur Ville 50 km garde la carte dégagée et affiche immédiatement tout le lot d'itinéraires de ~50 km directement sur la carte, chacun dans sa propre couleur vive avec contour sombre, pastilles numérotées et légende flottante."
+"news.3_1_6.city50":"Cliquer sur Ville 50 km garde la carte dégagée et affiche immédiatement tout le lot d'itinéraires de ~50 km directement sur la carte, chacun dans sa propre couleur vive avec contour sombre, pastilles numérotées et légende flottante.",
+"perfLog.enable":"Journaux de performance (anonymes, optionnels)",
+"perfLog.note":"Désactivé par défaut. Enregistre uniquement les temps anonymes d'image, de carte et d'itinéraire pour les tickets GitHub — jamais l'appareil, l'OS, le GPU, le GPS ni les adresses.",
+"perfLog.copy":"Copier pour Issue",
+"perfLog.copied":"Journal de performance copié",
+"perfLog.export":"Partager / Enregistrer",
+"perfLog.exported":"Journal de performance exporté",
+"perfLog.clear":"Effacer le journal",
+"perfLog.empty":"Aucun échantillon de performance pour l'instant."
 }

@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Directe smartphone-knoppen voor tram-achteruit en deuren, echte OpenGL ES 3.0 GPU-kaartversnelling en direct zichtbare veelkleurige Stad 50 km-routes.",
 "news.3_1_6.tramTouch":"Vaste, altijd zichtbare Achteruit- (R) en Deuren-knoppen staan nu direct op het tram-aanraakscherm (tikken op de versnellingsindicator schakelt ook R), zodat achteruitrijden op een telefoon met één tik werkt.",
 "news.3_1_6.mapGpu":"De native en Android-kaartpijplijn is herbouwd met een echte OpenGL ES 3.0 GPU-compositor: satelliettegels op GPU, hardware-transformaties, vloeiende GPU-routelijnen, zero-copy BGRA-overlays en nul DOM-hertekeningen tijdens gebaren.",
-"news.3_1_6.city50":"Op Stad 50 km tikken houdt de kaart vrij en toont direct alle voorgestelde ~50 km-routes op de kaart — elk in een eigen felle contrastkleur met donkere rand, genummerde badges en compacte zwevende legenda."
+"news.3_1_6.city50":"Op Stad 50 km tikken houdt de kaart vrij en toont direct alle voorgestelde ~50 km-routes op de kaart — elk in een eigen felle contrastkleur met donkere rand, genummerde badges en compacte zwevende legenda.",
+"perfLog.enable":"Prestatielogs (anoniem, optioneel)",
+"perfLog.note":"Standaard uit. Slaat alleen anonieme frame-, kaart- en routetijden op voor GitHub-issues — nooit apparaat-, OS-, GPU-, GPS- of adresgegevens.",
+"perfLog.copy":"Kopiëren voor Issue",
+"perfLog.copied":"Prestatielog gekopieerd",
+"perfLog.export":"Delen / Opslaan",
+"perfLog.exported":"Prestatielog geëxporteerd",
+"perfLog.clear":"Log wissen",
+"perfLog.empty":"Nog geen prestatiemetingen."
 }

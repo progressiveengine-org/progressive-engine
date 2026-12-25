@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Direct smartphone tram reverse & doors buttons, real OpenGL ES 3.0 GPU map acceleration, and instant multi-colored City 50 km route maps.",
 "news.3_1_6.tramTouch":"Dedicated always-visible Reverse (R) and Doors touch buttons now sit right on the main smartphone tram HUD (plus tapping the dashboard gear badge toggles reverse), so reversing a tram on mobile takes one clear tap.",
 "news.3_1_6.mapGpu":"Rebuilt the native & Android map pipeline with a real OpenGL ES 3.0 GPU compositor: hardware-textured satellite tile quads, GPU-transformed base maps, hardware-antialiased route polylines, zero-copy BGRA GPU-swizzled UI overlays, and zero DOM repaints during pan/pinch/tilt gestures.",
-"news.3_1_6.city50":"Clicking City 50 km now keeps the map unobstructed and immediately reveals the entire batch of proposed ~50 km routes directly on the map — each rendered in its own bright, high-contrast color with dark casing, numbered loop badges, tap-to-select routes, and a compact floating legend bar."
+"news.3_1_6.city50":"Clicking City 50 km now keeps the map unobstructed and immediately reveals the entire batch of proposed ~50 km routes directly on the map — each rendered in its own bright, high-contrast color with dark casing, numbered loop badges, tap-to-select routes, and a compact floating legend bar.",
+"perfLog.enable":"Performance logs (anonymous, opt-in)",
+"perfLog.note":"Off by default. Records only anonymous frame, map and route timings for GitHub issue reports — never device, OS, GPU, GPS, or address data.",
+"perfLog.copy":"Copy log for Issue",
+"perfLog.copied":"Performance log copied",
+"perfLog.export":"Share / Save log",
+"perfLog.exported":"Performance log exported",
+"perfLog.clear":"Clear log",
+"perfLog.empty":"No performance log samples yet."
 }

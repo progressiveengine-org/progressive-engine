@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Butoane directe de marșarier și uși pentru tramvai pe telefon, accelerare GPU reală OpenGL ES 3.0 pentru hartă și afișare imediată a rutelor Oraș 50 km în culori vii.",
 "news.3_1_6.tramTouch":"Butoanele tactile dedicate Marșarier (R) și Uși sunt acum vizibile permanent pe ecranul principal al tramvaiului (atingerea indicatorului de treaptă comută de asemenea R).",
 "news.3_1_6.mapGpu":"Pipeline-ul de hartă nativ și Android a fost reconstruit cu un compozitor GPU OpenGL ES 3.0 real: dale satelit pe GPU, transformări hardware, rute vectoriale antialias, overlay BGRA fără copiere și zero redesenări DOM în timpul gesturilor.",
-"news.3_1_6.city50":"Apăsarea Oraș 50 km lasă harta liberă și afișează imediat tot lotul de rute propuse de ~50 km direct pe hartă — fiecare într-o culoare unică intensă cu contur închis, insigne numerotate și legendă flotantă compactă."
+"news.3_1_6.city50":"Apăsarea Oraș 50 km lasă harta liberă și afișează imediat tot lotul de rute propuse de ~50 km direct pe hartă — fiecare într-o culoare unică intensă cu contur închis, insigne numerotate și legendă flotantă compactă.",
+"perfLog.enable":"Jurnale de performanță (anonime, opțional)",
+"perfLog.note":"Dezactivat implicit. Înregistrează doar timpi anonimi pentru cadre, hartă și rute pentru GitHub Issues — niciodată date despre dispozitiv, OS, GPU, GPS sau adrese.",
+"perfLog.copy":"Copiază pentru Issue",
+"perfLog.copied":"Jurnalul de performanță a fost copiat",
+"perfLog.export":"Partajează / Salvează",
+"perfLog.exported":"Jurnalul de performanță a fost exportat",
+"perfLog.clear":"Șterge jurnalul",
+"perfLog.empty":"Nu există încă eșantioane de performanță."
 }

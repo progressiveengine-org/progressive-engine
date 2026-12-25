@@ -682,6 +682,7 @@ Host::GpuTexEntry* ensureMapTexture(Host& h, const GpuMapQuad& q) {
   entry.version = q.version;
   entry.bgra = isBgra;
   entry.lastUsed = ++h.mapTexTick;
+  if (sdlPerfCounters.enabled) sdlPerfCounters.underlayTexUploads++;
 
   // Keep LRU GPU texture pool bounded so satellite panning across whole countries stays lean on mobile GPUs.
   while (h.mapTexPool.size() > 180) {
@@ -693,6 +694,7 @@ Host::GpuTexEntry* ensureMapTexture(Host& h, const GpuMapQuad& q) {
     if (oldest == h.mapTexPool.end()) break;
     if (oldest->second.tex) glDeleteTextures(1, &oldest->second.tex);
     h.mapTexPool.erase(oldest);
+    if (sdlPerfCounters.enabled) sdlPerfCounters.underlayTexEvictions++;
   }
   return &entry;
 }
@@ -702,6 +704,7 @@ bool drawGpuMap(int width, int height) {
   if (!sdlGpuUnderlayHook) return false;
   const GpuMapFrame* frame = sdlGpuUnderlayHook();
   if (!frame || !frame->active || frame->cssWidth <= 1.0f || frame->cssHeight <= 1.0f) return false;
+  const uint64_t tStart = sdlPerfCounters.enabled ? SDL_GetPerformanceCounter() : 0;
   Host& h = host();
   const float cssW = frame->cssWidth;
   const float cssH = frame->cssHeight;
@@ -1031,13 +1034,26 @@ bool drawGpuMap(int width, int height) {
     }
   }
 
+  if (sdlPerfCounters.enabled) {
+    const double freq = static_cast<double>(SDL_GetPerformanceFrequency());
+    sdlPerfCounters.lastUnderlayMs = freq > 0.0 ? static_cast<double>(SDL_GetPerformanceCounter() - tStart) * 1000.0 / freq : 0.0;
+    sdlPerfCounters.underlayQuads = static_cast<uint32_t>(frame->quads.size());
+    sdlPerfCounters.underlayPolylines = static_cast<uint32_t>(frame->polylines.size());
+    sdlPerfCounters.underlayCircles = static_cast<uint32_t>(frame->circles.size());
+  }
   return true;
 }
 
 /** the overlay (platform/overlay.h) over the whole window, premultiplied */
 void drawOverlay(int width, int height) {
   Host& h = host();
+  const uint64_t tPaint0 = sdlPerfCounters.enabled ? SDL_GetPerformanceCounter() : 0;
   const OverlayImage img = sdlOverlay();
+  if (sdlPerfCounters.enabled) {
+    const double freq = static_cast<double>(SDL_GetPerformanceFrequency());
+    sdlPerfCounters.lastOverlayPaintMs = freq > 0.0 ? static_cast<double>(SDL_GetPerformanceCounter() - tPaint0) * 1000.0 / freq : 0.0;
+    sdlPerfCounters.lastOverlayUploadMs = 0.0;
+  }
   if (!img.rgba || img.width <= 0 || img.height <= 0) return;
   if (!h.program) {
     const char* vs =
@@ -1081,6 +1097,7 @@ void drawOverlay(int width, int height) {
   glBindTexture(GL_TEXTURE_2D, h.texture);
   glBindSampler(0, 0);
   if (img.version != h.overlayVersion || img.width != h.overlayW || img.height != h.overlayH) {
+    const uint64_t tUp0 = sdlPerfCounters.enabled ? SDL_GetPerformanceCounter() : 0;
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
@@ -1089,6 +1106,11 @@ void drawOverlay(int width, int height) {
     h.overlayVersion = img.version;
     h.overlayW = img.width;
     h.overlayH = img.height;
+    if (sdlPerfCounters.enabled) {
+      const double freq = static_cast<double>(SDL_GetPerformanceFrequency());
+      sdlPerfCounters.lastOverlayUploadMs = freq > 0.0 ? static_cast<double>(SDL_GetPerformanceCounter() - tUp0) * 1000.0 / freq : 0.0;
+      sdlPerfCounters.overlayUploads++;
+    }
   }
   glViewport(0, 0, width, height);
   glDisable(GL_DEPTH_TEST);
@@ -1118,8 +1140,13 @@ void present() {
   s.save();
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
   glDisable(GL_SCISSOR_TEST);
+  if (sdlPerfCounters.enabled) {
+    sdlPerfCounters.lastUnderlayMs = 0.0;
+    sdlPerfCounters.lastBlitMs = 0.0;
+  }
   const bool drewGpuMap = drawGpuMap(pw, ph);
   if (!drewGpuMap) {
+    const uint64_t tBlit0 = sdlPerfCounters.enabled ? SDL_GetPerformanceCounter() : 0;
     if (fbo && bw > 0 && bh > 0) {
       // (the canvas stretched to the window, as a browser shows a canvas whose buffer is smaller than its box)
       glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo);
@@ -1128,6 +1155,10 @@ void present() {
       glClearColor(0.086f, 0.125f, 0.169f, 1);   // (the page's colour, #16202b)
       glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
       glClear(GL_COLOR_BUFFER_BIT);
+    }
+    if (sdlPerfCounters.enabled) {
+      const double freq = static_cast<double>(SDL_GetPerformanceFrequency());
+      sdlPerfCounters.lastBlitMs = freq > 0.0 ? static_cast<double>(SDL_GetPerformanceCounter() - tBlit0) * 1000.0 / freq : 0.0;
     }
   }
   drawOverlay(pw, ph);

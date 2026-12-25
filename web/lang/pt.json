@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Botões táteis diretos de marcha à ré e portas para o bonde, aceleração GPU OpenGL ES 3.0 do mapa e exibição imediata das rotas Cidade 50 km em cores vibrantes.",
 "news.3_1_6.tramTouch":"Botões dedicados de Ré (R) e Portas agora ficam sempre visíveis na tela principal do bonde (tocar no indicador de marcha também alterna R), tornando fácil dar ré no celular.",
 "news.3_1_6.mapGpu":"Pipeline de mapa nativo e Android reconstruído com compositor GPU OpenGL ES 3.0 real: blocos de satélite na GPU, transformação por hardware, linhas de rota suavizadas, overlay BGRA sem cópia e zero redesenhos DOM durante gestos.",
-"news.3_1_6.city50":"Ao tocar em Cidade 50 km, o mapa permanece visível e exibe imediatamente todo o conjunto de rotas de ~50 km no mapa, cada uma com sua própria cor brilhante, contorno escuro, selos numerados e legenda flutuante."
+"news.3_1_6.city50":"Ao tocar em Cidade 50 km, o mapa permanece visível e exibe imediatamente todo o conjunto de rotas de ~50 km no mapa, cada uma com sua própria cor brilhante, contorno escuro, selos numerados e legenda flutuante.",
+"perfLog.enable":"Registos de desempenho (anónimos, opcional)",
+"perfLog.note":"Desativado por predefinição. Grava apenas tempos anónimos de fotogramas, mapa e rotas para issues do GitHub — nunca dados do dispositivo, SO, GPU, GPS ou moradas.",
+"perfLog.copy":"Copiar para Issue",
+"perfLog.copied":"Registo de desempenho copiado",
+"perfLog.export":"Partilhar / Guardar",
+"perfLog.exported":"Registo de desempenho exportado",
+"perfLog.clear":"Limpar registo",
+"perfLog.empty":"Ainda sem amostras de desempenho."
 }

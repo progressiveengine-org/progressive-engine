@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Přímá dotyková tlačítka zpátečky a dveří tramvaje na mobilu, skutečná GPU akcelerace mapy OpenGL ES 3.0 a okamžité barevné trasy Město 50 km.",
 "news.3_1_6.tramTouch":"Vyhrazená, vždy viditelná tlačítka Zpátečka (R) a Dveře jsou nyní přímo na hlavním dotykovém HUD tramvaje (klepnutí na ukazatel stupně také přepíná R).",
 "news.3_1_6.mapGpu":"Nativní a Android mapová pipeline byla přestavěna na skutečný OpenGL ES 3.0 GPU kompozitor: hardwarové satelitní dlaždice, GPU transformace mapy, vyhlazené trasy, zero-copy BGRA overlay a nulové překreslování DOM při gestech.",
-"news.3_1_6.city50":"Kliknutí na Město 50 km ponechá mapu volnou a ihned zobrazí celou sadu navržených ~50km tras — každou v jedinečné jasné barvě s tmavým okrajem, číslovanými štítky a kompaktní plovoucí legendou."
+"news.3_1_6.city50":"Kliknutí na Město 50 km ponechá mapu volnou a ihned zobrazí celou sadu navržených ~50km tras — každou v jedinečné jasné barvě s tmavým okrajem, číslovanými štítky a kompaktní plovoucí legendou.",
+"perfLog.enable":"Logy výkonu (anonymní, volitelné)",
+"perfLog.note":"Ve výchozím stavu vypnuto. Zaznamenává pouze anonymní časy snímků, mapy a tras pro GitHub Issue — nikdy údaje o zařízení, OS, GPU, GPS ani adresách.",
+"perfLog.copy":"Kopírovat pro Issue",
+"perfLog.copied":"Log výkonu zkopírován",
+"perfLog.export":"Sdílet / Uložit",
+"perfLog.exported":"Log výkonu exportován",
+"perfLog.clear":"Vymazat log",
+"perfLog.empty":"Zatím žádné záznamy výkonu."
 }

@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Widoczne przyciski cofania i drzwi tramwaju na smartfonie, prawdziwa akceleracja GPU OpenGL ES 3.0 mapy i natychmiastowy zestaw kolorowych tras Miasto 50 km.",
 "news.3_1_6.tramTouch":"Dedykowane, zawsze widoczne przyciski Wsteczny (R) i Drzwi znajdują się teraz bezpośrednio na ekranie dotykowym tramwaju (dotknięcie wskaźnika biegu także przełącza R).",
 "news.3_1_6.mapGpu":"Przebudowano potok mapy na Androidzie i PC z prawdziwym kompozytorem GPU OpenGL ES 3.0: sprzętowe kafelki satelitarne, transformacje mapy na GPU, wygładzane linie tras, nakładki BGRA zero-copy i zero przerysowań DOM podczas gestów.",
-"news.3_1_6.city50":"Kliknięcie Miasto 50 km nie zasłania mapy i od razu pokazuje cały pakiet proponowanych tras ~50 km — każdą w unikalnym, jaskrawym kolorze z ciemną obwódką, numerowanymi znacznikami i kompaktową legendą."
+"news.3_1_6.city50":"Kliknięcie Miasto 50 km nie zasłania mapy i od razu pokazuje cały pakiet proponowanych tras ~50 km — każdą w unikalnym, jaskrawym kolorze z ciemną obwódką, numerowanymi znacznikami i kompaktową legendą.",
+"perfLog.enable":"Logi wydajności (anonimowe, opcjonalne)",
+"perfLog.note":"Domyślnie wyłączone. Zapisuje tylko anonimowe czasy klatek, mapy i tras do zgłoszeń GitHub — nigdy danych urządzenia, systemu, GPU, GPS ani adresów.",
+"perfLog.copy":"Kopiuj do Issue",
+"perfLog.copied":"Skopiowano log wydajności",
+"perfLog.export":"Udostępnij / Zapisz",
+"perfLog.exported":"Wyeksportowano log wydajności",
+"perfLog.clear":"Wyczyść log",
+"perfLog.empty":"Brak jeszcze próbek wydajności."
 }

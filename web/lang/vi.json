@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Nút lùi tàu điện và cửa trực tiếp trên điện thoại, tăng tốc GPU OpenGL ES 3.0 thực sự cho bản đồ và hiển thị ngay gói tuyến Thành phố 50 km nhiều màu nổi bật.",
 "news.3_1_6.tramTouch":"Các nút cảm ứng Lùi (R) và Cửa luôn hiển thị trực tiếp trên màn hình lái tàu điện (chạm vào chỉ báo số trên bảng điều khiển cũng bật/tắt R), giúp lùi tàu trên điện thoại chỉ bằng một chạm.",
 "news.3_1_6.mapGpu":"Xây dựng lại luồng bản đồ Android & máy tính bằng bộ tổng hợp GPU OpenGL ES 3.0 thực thụ: ô vệ tinh trên GPU, xoay/thu phóng/nghiêng phần cứng, đường tuyến khử răng cưa GPU, lớp phủ BGRA không sao chép và không vẽ lại DOM khi thao tác.",
-"news.3_1_6.city50":"Nhấn Thành phố 50 km giữ nguyên bản đồ thoáng và lập tức hiển thị toàn bộ các tuyến ~50 km đề xuất ngay trên bản đồ — mỗi tuyến có màu sáng riêng biệt với viền tối, huy hiệu đánh số, chạm chọn trực tiếp và thanh chú giải nổi gọn gàng."
+"news.3_1_6.city50":"Nhấn Thành phố 50 km giữ nguyên bản đồ thoáng và lập tức hiển thị toàn bộ các tuyến ~50 km đề xuất ngay trên bản đồ — mỗi tuyến có màu sáng riêng biệt với viền tối, huy hiệu đánh số, chạm chọn trực tiếp và thanh chú giải nổi gọn gàng.",
+"perfLog.enable":"Nhật ký hiệu năng (ẩn danh, tùy chọn)",
+"perfLog.note":"Tắt theo mặc định. Chỉ ghi thời gian khung hình, bản đồ và lộ trình ẩn danh cho GitHub Issue — không bao giờ lưu dữ liệu thiết bị, HĐH, GPU, GPS hay địa chỉ.",
+"perfLog.copy":"Sao chép cho Issue",
+"perfLog.copied":"Đã sao chép nhật ký hiệu năng",
+"perfLog.export":"Chia sẻ / Lưu",
+"perfLog.exported":"Đã xuất nhật ký hiệu năng",
+"perfLog.clear":"Xóa nhật ký",
+"perfLog.empty":"Chưa có dữ liệu hiệu năng."
 }

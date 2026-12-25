@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Akıllı telefonda doğrudan tramvay geri vites ve kapı düğmeleri, gerçek OpenGL ES 3.0 GPU harita hızlandırması ve anında çok renkli Şehir 50 km rotaları.",
 "news.3_1_6.tramTouch":"Özel ve her zaman görünür Geri (R) ve Kapılar dokunmatik düğmeleri artık doğrudan ana tramvay HUD ekranında (gösterge panelindeki vites simgesine dokunmak da R'yi açıp kapatır).",
 "news.3_1_6.mapGpu":"Yerel ve Android harita hattı gerçek bir OpenGL ES 3.0 GPU birleştirici ile yenilendi: GPU uydu kareleri, donanım harita dönüşümü, kenar yumuşatmalı rota çizgileri, sıfır kopyalı BGRA katmanı ve hareketlerde sıfır DOM yeniden çizimi.",
-"news.3_1_6.city50":"Şehir 50 km'ye dokunmak haritayı kapatmaz ve önerilen ~50 km'lik tüm rota paketini anında harita üzerinde gösterir — her rota koyu kenarlıklı benzersiz parlak rengi, numaralı rozeti ve kompakt yüzen açıklamasıyla."
+"news.3_1_6.city50":"Şehir 50 km'ye dokunmak haritayı kapatmaz ve önerilen ~50 km'lik tüm rota paketini anında harita üzerinde gösterir — her rota koyu kenarlıklı benzersiz parlak rengi, numaralı rozeti ve kompakt yüzen açıklamasıyla.",
+"perfLog.enable":"Performans günlükleri (anonim, isteğe bağlı)",
+"perfLog.note":"Varsayılan olarak kapalıdır. GitHub sorun bildirimleri için yalnızca anonim kare, harita ve rota sürelerini kaydeder — asla cihaz, OS, GPU, GPS veya adres verisi içermez.",
+"perfLog.copy":"Issue için kopyala",
+"perfLog.copied":"Performans günlüğü kopyalandı",
+"perfLog.export":"Paylaş / Kaydet",
+"perfLog.exported":"Performans günlüğü dışa aktarıldı",
+"perfLog.clear":"Günlüğü temizle",
+"perfLog.empty":"Henüz performans kaydı yok."
 }

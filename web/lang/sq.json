@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Butona të drejtpërdrejtë për marshin prapa dhe dyert e tramvajit në telefon, përshpejtim i vërtetë GPU OpenGL ES 3.0 për hartën dhe shfaqje e menjëhershme e rrugëve shumëngjyrëshe Qyteti 50 km.",
 "news.3_1_6.tramTouch":"Butonat e dedikuar dhe gjithmonë të dukshëm Prapa (R) dhe Dyert tani ndodhen drejtpërdrejt në ekranin kryesor me prekje të tramvajit (prekja e treguesit të marshit gjithashtu ndërron R).",
 "news.3_1_6.mapGpu":"Sistemi i hartës për Android dhe desktop u rindërtua me një kompozitor të vërtetë GPU OpenGL ES 3.0: pllaka satelitore në GPU, transformime harduerike të hartës, vija rrugësh të lëmuara, shtresë BGRA pa kopjim dhe zero ririndërtime DOM gjatë gjesteve.",
-"news.3_1_6.city50":"Klikimi i Qyteti 50 km e mban hartën të lirë dhe shfaq menjëherë të gjithë grupin e rrugëve ~50 km të propozuara — secila me ngjyrë unike të ndezur me kontur të errët, numra dhe legjendë kompakte lundruese."
+"news.3_1_6.city50":"Klikimi i Qyteti 50 km e mban hartën të lirë dhe shfaq menjëherë të gjithë grupin e rrugëve ~50 km të propozuara — secila me ngjyrë unike të ndezur me kontur të errët, numra dhe legjendë kompakte lundruese.",
+"perfLog.enable":"Regjistra të performancës (anonim, opsional)",
+"perfLog.note":"Çaktivizuar si parazgjedhje. Regjistron vetëm kohët anonime të kuadrove, hartës dhe rrugëve për GitHub Issues — kurrë të dhëna pajisjeje, OS, GPU, GPS ose adresa.",
+"perfLog.copy":"Kopjo për Issue",
+"perfLog.copied":"Regjistri i performancës u kopjua",
+"perfLog.export":"Ndaj / Ruaj",
+"perfLog.exported":"Regjistri i performancës u eksportua",
+"perfLog.clear":"Pastro regjistrin",
+"perfLog.empty":"Ende nuk ka të dhëna performance."
 }

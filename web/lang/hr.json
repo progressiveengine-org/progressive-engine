@@ -3901,5 +3901,13 @@
 "news.3_1_6.intro":"Izravni gumbi za vožnju unatrag i vrata tramvaja na mobitelu, pravo OpenGL ES 3.0 GPU ubrzanje karte i trenutačni prikaz šarenih ruta Grad 50 km.",
 "news.3_1_6.tramTouch":"Namjenski, uvijek vidljivi dodirni gumbi Rikverc (R) i Vrata sada su izravno na glavnom zaslonu tramvaja (dodir na prikaz stupnja također prebacuje R).",
 "news.3_1_6.mapGpu":"Nativni i Android cjevovod karte obnovljen je pravim OpenGL ES 3.0 GPU kompozitorom: hardverske satelitske pločice, GPU transformacije karte, zaglađene linije ruta, zero-copy BGRA sloj i nula DOM ponovnog crtanja tijekom gesti.",
-"news.3_1_6.city50":"Pritiskom na Grad 50 km karta ostaje slobodna i odmah prikazuje cijeli paket predloženih ruta od ~50 km — svaku u jedinstvenoj žarkoj boji s tamnim obrubom, numeriranim oznakama i kompaktnom lebdećom legendom."
+"news.3_1_6.city50":"Pritiskom na Grad 50 km karta ostaje slobodna i odmah prikazuje cijeli paket predloženih ruta od ~50 km — svaku u jedinstvenoj žarkoj boji s tamnim obrubom, numeriranim oznakama i kompaktnom lebdećom legendom.",
+"perfLog.enable":"Zapisnici performansi (anonimni, opcija)",
+"perfLog.note":"Isključeno prema zadanim postavkama. Bilježi samo anonimna vremena kadrova, karte i ruta za GitHub Issue — nikada podatke o uređaju, OS-u, GPU-u, GPS-u ili adresama.",
+"perfLog.copy":"Kopiraj za Issue",
+"perfLog.copied":"Zapisnik performansi kopiran",
+"perfLog.export":"Podijeli / Spremi",
+"perfLog.exported":"Zapisnik performansi spremljen",
+"perfLog.clear":"Očisti zapisnik",
+"perfLog.empty":"Još nema uzoraka performansi."
 }
