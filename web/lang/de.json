@@ -3909,5 +3909,9 @@
 "perfLog.export":"Log teilen / speichern",
 "perfLog.exported":"Leistungsprotokoll exportiert",
 "perfLog.clear":"Log löschen",
-"perfLog.empty":"Noch keine Messwerte im Protokoll."
+"perfLog.empty":"Noch keine Messwerte im Protokoll.",
+"news.3_1_7.intro":"Sichtbare Straßenbahn-Beiwagen mit dynamischer Kupplung, zuverlässige Routenplanung ab Zuhause auch in Sackgassen und optionale anonyme Performance-Logs.",
+"news.3_1_7.tramTrailer":"Straßenbahn-Beiwagen bleiben nun auch bei aktiven 3D-GLB-Triebwagen sichtbar — samt dynamischer Scharfenberg-Kuppelstange, verglasten Stirnseiten in KVG-Optik, hinterer Linienanzeige, synchronen Bahnsteigtüren und passender Außenkamera.",
+"news.3_1_7.homeRoutes":"Routenplanungsfehler bei Start ab Zuhause in Sackgassen, nahe isolierter Einfahrten/Höfe sowie bei aktiven Sicherheits-, Steigungs- oder Chill-Rückwegen behoben; Stadt 50 km ignoriert zudem falsche gleichnamige Stadtpolygone.",
+"news.3_1_7.perfLog":"Optionales anonymes Performance-Log unter Einstellungen -> Anzeige ergänzt (standardmäßig aus; keinerlei Geräte-, OS-, GPU-, IP-, GPS- oder Adressdaten) mit Kopieren für GitHub-Issues und .md-Export zum Debuggen von Karten-Rucklern."
 }

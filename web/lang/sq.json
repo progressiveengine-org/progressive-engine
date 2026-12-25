@@ -3909,5 +3909,9 @@
 "perfLog.export":"Ndaj / Ruaj",
 "perfLog.exported":"Regjistri i performancës u eksportua",
 "perfLog.clear":"Pastro regjistrin",
-"perfLog.empty":"Ende nuk ka të dhëna performance."
+"perfLog.empty":"Ende nuk ka të dhëna performance.",
+"news.3_1_7.intro":"Rimorkio tramvaji të dukshme me lidhëse dinamike, planifikim i besueshëm nga shtëpia në rrugë pa krye dhe regjistra anonimë opsionalë të performancës.",
+"news.3_1_7.tramTrailer":"Rimorkiot e tramvajit (Beiwagen) tani mbeten të dukshme me vagonët motorikë 3D GLB, me shufër lidhëse dinamike Scharfenberg, skaje me xham, tabelë të pasme linje, dyer të sinkronizuara nga platforma dhe kamerë më të gjerë.",
+"news.3_1_7.homeRoutes":"U rregulluan dështimet e planifikimit kur niset nga shtëpia në një rrugë pa krye, pranë oborreve të izoluara ose me opsionet e sigurisë së biçikletës, pjerrësive dhe kthimit të qetë; Qyteti 50 km anashkalon edhe poligonet e gabuara me të njëjtin emër.",
+"news.3_1_7.perfLog":"U shtua një regjistër anonim opsional i performancës te Cilësimet -> Ekrani (i çaktivizuar si parazgjedhje; pa të dhëna pajisjeje, OS, GPU, IP, GPS apo adrese) me butonat Kopjo për Issue dhe Ruaj .md."
 }

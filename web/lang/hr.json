@@ -3909,5 +3909,9 @@
 "perfLog.export":"Podijeli / Spremi",
 "perfLog.exported":"Zapisnik performansi spremljen",
 "perfLog.clear":"Očisti zapisnik",
-"perfLog.empty":"Još nema uzoraka performansi."
+"perfLog.empty":"Još nema uzoraka performansi.",
+"news.3_1_7.intro":"Vidljive tramvajske prikolice s dinamičkom spojnicom, pouzdano planiranje ruta od kuće iz slijepih ulica i neobavezni anonimni zapisi performansi.",
+"news.3_1_7.tramTrailer":"Tramvajske prikolice (Beiwagen) sada ostaju vidljive uz 3D GLB motorna kola, s dinamičkom Scharfenberg spojnicom, ostakljenim čelima u boji flote, stražnjim prikazom linije, sinkroniziranim vratima uz peron i širom vanjskom kamerom.",
+"news.3_1_7.homeRoutes":"Ispravljeni problemi planiranja ruta pri polasku od kuće iz slijepih ulica, pokraj izoliranih prilaza ili uz uključene opcije sigurnosti bicikla, uspona i laganog povratka; Grad 50 km također preskače pogrešne istoimene poligone.",
+"news.3_1_7.perfLog":"Dodan je neobavezni anonimni zapis performansi u Postavke -> Prikaz (isključen po zadanim postavkama; bez podataka o uređaju, OS-u, GPU-u, IP-u, GPS-u ili adresama) s gumbima Kopiraj za Issue i Spremi .md."
 }

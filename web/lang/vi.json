@@ -3909,5 +3909,9 @@
 "perfLog.export":"Chia sẻ / Lưu",
 "perfLog.exported":"Đã xuất nhật ký hiệu năng",
 "perfLog.clear":"Xóa nhật ký",
-"perfLog.empty":"Chưa có dữ liệu hiệu năng."
+"perfLog.empty":"Chưa có dữ liệu hiệu năng.",
+"news.3_1_7.intro":"Toa kéo tàu điện hiển thị rõ với khớp nối động, lập lộ trình từ nhà trong ngõ cụt ổn định hơn và nhật ký hiệu năng ẩn danh tùy chọn.",
+"news.3_1_7.tramTrailer":"Toa kéo tàu điện (Beiwagen) nay luôn hiển thị cùng đầu máy 3D GLB với thanh nối Scharfenberg động, hai đầu có kính đồng bộ màu sơn, bảng tuyến phía sau, cửa mở đúng phía sân ga và góc camera ngoài rộng hơn.",
+"news.3_1_7.homeRoutes":"Khắc phục lỗi không tìm được tuyến khi xuất phát từ nhà trong đường cụt, gần lối vào biệt lập hoặc khi bật tùy chọn an toàn xe đạp, độ dốc và về nhà thư giãn; Thành phố 50 km cũng bỏ qua đa giác thành phố trùng tên bị lệch.",
+"news.3_1_7.perfLog":"Thêm nhật ký hiệu năng ẩn danh tùy chọn trong Cài đặt -> Hiển thị (mặc định tắt; không lưu dữ liệu thiết bị, OS, GPU, IP, GPS hay địa chỉ) kèm nút Sao chép cho Issue và Lưu .md."
 }

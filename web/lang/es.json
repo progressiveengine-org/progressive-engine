@@ -3909,5 +3909,9 @@
 "perfLog.export":"Compartir / Guardar",
 "perfLog.exported":"Registro de rendimiento exportado",
 "perfLog.clear":"Borrar registro",
-"perfLog.empty":"Aún no hay muestras de rendimiento."
+"perfLog.empty":"Aún no hay muestras de rendimiento.",
+"news.3_1_7.intro":"Remolques de tranvía visibles con enganche dinámico, planificación fiable desde casa en calles sin salida y registros de rendimiento anónimos opcionales.",
+"news.3_1_7.tramTrailer":"Los remolques de tranvía (Beiwagen) ahora siguen siendo visibles junto a las unidades 3D GLB, con enganche Scharfenberg dinámico, frentes acristalados, indicador trasero de línea, puertas sincronizadas al andén y cámara trasera más amplia.",
+"news.3_1_7.homeRoutes":"Corregidos los fallos al planificar rutas desde casa en calles sin salida, junto a accesos aislados o con opciones de seguridad ciclista, desnivel y regreso relajado; Ciudad 50 km también descarta polígonos homónimos lejanos.",
+"news.3_1_7.perfLog":"Añadido un registro de rendimiento anónimo opcional en Ajustes -> Pantalla (desactivado por defecto; sin datos de dispositivo, SO, GPU, IP, GPS ni direcciones) con copia para Issue y guardado .md."
 }

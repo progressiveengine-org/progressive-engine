@@ -3909,5 +3909,9 @@
 "perfLog.export":"Delen / Opslaan",
 "perfLog.exported":"Prestatielog geëxporteerd",
 "perfLog.clear":"Log wissen",
-"perfLog.empty":"Nog geen prestatiemetingen."
+"perfLog.empty":"Nog geen prestatiemetingen.",
+"news.3_1_7.intro":"Zichtbare tram-bijwagens met dynamische koppeling, betrouwbare routeplanning vanaf thuis in doodlopende straten en optionele anonieme prestatielogs.",
+"news.3_1_7.tramTrailer":"Tram-bijwagens (Beiwagen) blijven nu zichtbaar achter 3D GLB-motorwagens, met dynamische Scharfenberg-koppelstang, beglaasde kopwanden in huisstijl, achterste lijndisplay, gesynchroniseerde perrondeuren en ruimere achtervolgingscamera.",
+"news.3_1_7.homeRoutes":"Fouten bij routeplanning vanaf thuis in doodlopende straten, bij geïsoleerde opritten of met veilige fiets-, helling- en chill-terugwegopties verholpen; Stad 50 km slaat ook verkeerde gelijknamige stadspolygonen over.",
+"news.3_1_7.perfLog":"Optioneel anoniem prestatielogboek toegevoegd in Instellingen -> Weergave (standaard uit; geen apparaat-, OS-, GPU-, IP-, GPS- of adresgegevens) met knoppen Kopiëren voor Issue en .md opslaan."
 }

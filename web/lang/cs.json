@@ -3909,5 +3909,9 @@
 "perfLog.export":"Sdílet / Uložit",
 "perfLog.exported":"Log výkonu exportován",
 "perfLog.clear":"Vymazat log",
-"perfLog.empty":"Zatím žádné záznamy výkonu."
+"perfLog.empty":"Zatím žádné záznamy výkonu.",
+"news.3_1_7.intro":"Viditelné vlečné vozy tramvaje s dynamickým spřáhlem, spolehlivé plánování tras z domova ve slepých ulicích a volitelné anonymní logy výkonu.",
+"news.3_1_7.tramTrailer":"Vlečné vozy tramvaje (Beiwagen) nyní zůstávají viditelné i s 3D GLB motorovými vozy, s dynamickou spojkou Scharfenberg, prosklenými čely v nátěru, zadním displejem linky, synchronizovanými dveřmi u nástupiště a širší externí kamerou.",
+"news.3_1_7.homeRoutes":"Opraveny chyby plánování tras při startu z domova ve slepé ulici, u izolovaných vjezdů nebo při zapnutých volbách bezpečnosti kola, stoupání a klidného návratu; Město 50 km také přeskakuje chybné stejnojmenné polygony.",
+"news.3_1_7.perfLog":"V Nastavení -> Zobrazení přidán volitelný anonymní log výkonu (ve výchozím stavu vypnutý; bez údajů o zařízení, OS, GPU, IP, GPS či adresách) s tlačítky Kopírovat pro Issue a Uložit .md."
 }

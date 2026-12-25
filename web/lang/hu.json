@@ -3909,5 +3909,9 @@
 "perfLog.export":"Megosztás / Mentés",
 "perfLog.exported":"Teljesítménynapló exportálva",
 "perfLog.clear":"Napló törlése",
-"perfLog.empty":"Még nincsenek teljesítménymérések."
+"perfLog.empty":"Még nincsenek teljesítménymérések.",
+"news.3_1_7.intro":"Látható villamos-pótkocsik dinamikus kapcsolórúddal, megbízható otthoni útvonaltervezés zsákutcákból is és opcionális anonim teljesítménynaplók.",
+"news.3_1_7.tramTrailer":"A villamos-pótkocsik (Beiwagen) mostantól a 3D GLB motorkocsik mellett is láthatók maradnak dinamikus Scharfenberg-kapcsolóval, üvegezett homlokfalakkal, hátsó viszonylatjelzővel, peronoldali ajtókkal és tágabb külső kamerával.",
+"news.3_1_7.homeRoutes":"Javítva az otthoni útvonaltervezés zsákutcákból, elszigetelt udvarok mellől, valamint aktív kerékpáros biztonsági, emelkedő- és nyugodt visszaút-beállításokkal; a Város 50 km a téves azonos nevű várospoligonokat is kiszűri.",
+"news.3_1_7.perfLog":"Opcionális anonim teljesítménynapló került a Beállítások -> Megjelenítés menübe (alapból kikapcsolva; eszköz-, OS-, GPU-, IP-, GPS- és címadatok nélkül), Issue-másolás és .md mentés gombokkal."
 }

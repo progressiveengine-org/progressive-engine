@@ -3909,5 +3909,9 @@
 "perfLog.export":"Partager / Enregistrer",
 "perfLog.exported":"Journal de performance exporté",
 "perfLog.clear":"Effacer le journal",
-"perfLog.empty":"Aucun échantillon de performance pour l'instant."
+"perfLog.empty":"Aucun échantillon de performance pour l'instant.",
+"news.3_1_7.intro":"Remorques de tramway visibles avec attelage dynamique, planification fiable depuis le domicile en impasse et journaux de performances anonymes optionnels.",
+"news.3_1_7.tramTrailer":"Les remorques de tramway (Beiwagen) restent désormais visibles avec les motrices 3D GLB, avec barre d'attelage Scharfenberg dynamique, faces vitrées assorties, girouette arrière, portes synchronisées côté quai et caméra externe reculée.",
+"news.3_1_7.homeRoutes":"Correction des échecs de calcul d'itinéraire au départ du domicile dans une impasse, près d'allées isolées ou avec les options vélo sûr, dénivelé et retour calme ; Ville 50 km ignore aussi les polygones homonymes erronés.",
+"news.3_1_7.perfLog":"Ajout d'un journal de performances anonyme optionnel dans Paramètres -> Affichage (désactivé par défaut, aucune donnée d'appareil, OS, GPU, IP, GPS ou adresse) avec copie pour Issue et export .md."
 }

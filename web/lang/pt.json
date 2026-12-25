@@ -3909,5 +3909,9 @@
 "perfLog.export":"Partilhar / Guardar",
 "perfLog.exported":"Registo de desempenho exportado",
 "perfLog.clear":"Limpar registo",
-"perfLog.empty":"Ainda sem amostras de desempenho."
+"perfLog.empty":"Ainda sem amostras de desempenho.",
+"news.3_1_7.intro":"Reboques de elétrico visíveis com engate dinâmico, planeamento fiável a partir de casa em ruas sem saída e registos de desempenho anónimos opcionais.",
+"news.3_1_7.tramTrailer":"Os reboques de elétrico (Beiwagen) permanecem agora visíveis junto às unidades 3D GLB, com barra de engate Scharfenberg dinâmica, extremidades envidraçadas, painel traseiro de linha, portas sincronizadas do lado da plataforma e câmara externa mais ampla.",
+"news.3_1_7.homeRoutes":"Corrigidas falhas ao planear rotas a partir de casa em ruas sem saída, perto de acessos isolados ou com opções de segurança para bicicleta, subidas e regresso calmo; Cidade 50 km também ignora polígonos homónimos errados.",
+"news.3_1_7.perfLog":"Adicionado registo de desempenho anónimo opcional em Definições -> Ecrã (desativado por defeito; sem dados de dispositivo, SO, GPU, IP, GPS ou moradas) com botões Copiar para Issue e Guardar .md."
 }
