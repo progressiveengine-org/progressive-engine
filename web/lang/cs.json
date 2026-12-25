@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Volitelné zahrnutí slepých ulic se symbolem otočení, mobilní výběr překrývajících se tras a sjízdné pěší cesty OSM pro kolo v mapě i v unikátním pokrytí.",
 "news.3_1_8.deadEnds":"Plánovače tras mohou volitelně zajíždět do slepých ulic, na konci se otočit a započítat je do unikátních ulic s výrazným jantarovým symbolem otočení na 2D i GPU mapě.",
 "news.3_1_8.trackPicker":"Vylepšený výběr tras na mobilu: sdílené úseky se rozestupují do paralelních pruhů, klepnutí na překryv otevře výběrové okno a lišta přidává Předchozí/Další, režim Jen tato a svislý seznam.",
-"news.3_1_8.bikeFootpaths":"Přidány sjízdné pěší stezky, parkové cesty, pěší zóny a cyklostezky OSM (bez schodů, chodníků a zákazů) se zelenou přerušovanou čarou, cyklonavigací a započítáním do unikátního pokrytí."
+"news.3_1_8.bikeFootpaths":"Přidány sjízdné pěší stezky, parkové cesty, pěší zóny a cyklostezky OSM (bez schodů, chodníků a zákazů) se zelenou přerušovanou čarou, cyklonavigací a započítáním do unikátního pokrytí.",
+"zone.deadEndsShort":"Slepé ulice",
+"zone.deadEndsOn":"ZAP",
+"zone.deadEndsOff":"VYP",
+"mapBuilding":"Budova",
+"mapAddressLoading":"Hledání adresy…",
+"mapCopyAddress":"Kopírovat adresu",
+"news.3_1_9.intro":"Výrazný výchozí přepínač slepých ulic, zobrazení adresy budovy po klepnutí na mapě, chytrá kamera v hlavním menu a 3D GLB tramvajový vlečný vůz.",
+"news.3_1_9.deadEnds":"Zahrnutí slepých ulic je nyní výchozí a snadno dostupné přes výrazná jantarová tlačítka v liště Město 50 km i na kartách Zóna a Trasa.",
+"news.3_1_9.buildingAddress":"Klepnutím na libovolný dům na mapě se zvýrazní jeho obrys, zobrazí přesná ulice a číslo popisné (z lokálních dat s online zálohou) a tlačítko pro kopírování.",
+"news.3_1_9.menuCamera":"Kamera v hlavním menu nyní v 3D respektuje budovy, přístřešky i stromy a volí volný výhled, aby tramvaje například na Baunatal ZOB zůstaly vždy v záběru.",
+"news.3_1_9.tramTrailerGlb":"Vymodelován byl 3D GLB nízkopodlažní tramvajový vlečný vůz ve stylu DUEWAG NGT 6C s posuvnými dveřmi, otočnými podvozky, interiérem a živým LED panelem."
 }

@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"U dönüşü simgesiyle isteğe bağlı çıkmaz sokak rotalaması, akıllı telefonda çakışan rota seçimi ve haritada bisikletle geçilebilir OSM yaya yolları.",
 "news.3_1_8.deadEnds":"Rota planlayıcılar artık isteğe bağlı olarak çıkmaz sokaklara girip uçta U dönüşü yapabilir, bunları benzersiz sokak kapsamına sayabilir ve 2D ile GPU haritalarında amber U dönüşü simgesiyle işaretleyebilir.",
 "news.3_1_8.trackPicker":"Telefonda çoklu rota seçimi geliştirildi: ortak kesimler paralel şeritlere ayrılır, çakışmaya dokunmak hızlı seçim penceresi açar ve alt çubuk Önceki/Sonraki, Solo modu ve dikey liste sunar.",
-"news.3_1_8.bikeFootpaths":"Bisikletle geçilebilen OSM yaya yolları, park patikaları, yaya bölgeleri ve bisiklet yolları (merdiven, kaldırım ve yasaklar hariç) yeşil kesikli çizgiyle haritaya ve benzersiz kapsama eklendi."
+"news.3_1_8.bikeFootpaths":"Bisikletle geçilebilen OSM yaya yolları, park patikaları, yaya bölgeleri ve bisiklet yolları (merdiven, kaldırım ve yasaklar hariç) yeşil kesikli çizgiyle haritaya ve benzersiz kapsama eklendi.",
+"zone.deadEndsShort":"Çıkmazlar",
+"zone.deadEndsOn":"AÇIK",
+"zone.deadEndsOff":"KAPALI",
+"mapBuilding":"Bina",
+"mapAddressLoading":"Adres aranıyor…",
+"mapCopyAddress":"Adresi kopyala",
+"news.3_1_9.intro":"Varsayılan açık ve belirgin çıkmaz sokak düğmesi, haritada binaya dokunarak adres alma, engellerden kaçınan ana menü kamerası ve 3D GLB tramvay römorku.",
+"news.3_1_9.deadEnds":"Çıkmaz sokakları dâhil etme artık varsayılan olarak açık ve Şehir 50 km çubuğu ile Bölge ve Rota sekmelerinde belirgin kehribar düğmelerle hemen değiştirilebilir.",
+"news.3_1_9.buildingAddress":"Haritada herhangi bir binaya dokunmak binayı vurgular, sokak ve kapı numarasını (yerel veri ve çevrimiçi yedek ile) gösterir ve tek dokunuşla kopyalama düğmesi sunar.",
+"news.3_1_9.menuCamera":"Ana menü kamerası artık 3B binaları, sundurmaları ve ağaçları algılayıp kaçınır; Baunatal ZOB gibi duraklardaki tramvaylar her zaman net görünür.",
+"news.3_1_9.tramTrailerGlb":"DUEWAG NGT 6C tasarımına uyumlu alçak tabanlı 3D GLB tramvay römorku (Beiwagen) modellendi: kayar kapılar, yönlenen bojiler, yolcu salonu ve canlı LED tabelalar."
 }

@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Opcjonalne uwzględnianie ślepych uliczek z symbolem zawracania, wygodny wybór nakładających się tras na smartfonie oraz przejezdne rowerem ścieżki piesze OSM na mapie i w unikalnym pokryciu.",
 "news.3_1_8.deadEnds":"Planery tras mogą opcjonalnie wjeżdżać w ślepe uliczki, zawracać na ich końcu i zaliczać je do unikalnych ulic, oznaczając każdy punkt zawracania wyraźnym bursztynowym symbolem U-turn na mapie 2D i GPU.",
 "news.3_1_8.trackPicker":"Ulepszono wybór tras na smartfonie: wspólne odcinki rozsuwają się równolegle, dotknięcie nakładania otwiera wygodną listę wyboru, a dolny pasek ma przyciski Poprzednia/Następna, tryb Tylko ta i pionową listę.",
-"news.3_1_8.bikeFootpaths":"Dodano przejezdne rowerem ścieżki piesze, parkowe, deptaki i drogi rowerowe OSM (bez schodów, chodników i zakazów) rysowane zieloną przerywaną linią oraz wliczane w unikalne pokrycie."
+"news.3_1_8.bikeFootpaths":"Dodano przejezdne rowerem ścieżki piesze, parkowe, deptaki i drogi rowerowe OSM (bez schodów, chodników i zakazów) rysowane zieloną przerywaną linią oraz wliczane w unikalne pokrycie.",
+"zone.deadEndsShort":"Ślepe ulice",
+"zone.deadEndsOn":"WŁ",
+"zone.deadEndsOff":"WYŁ",
+"mapBuilding":"Budynek",
+"mapAddressLoading":"Szukanie adresu…",
+"mapCopyAddress":"Kopiuj adres",
+"news.3_1_9.intro":"Wyraźny domyślnie włączony przycisk ślepych ulic, adres budynku po kliknięciu na mapie, inteligentna kamera menu głównego i przyczepa tramwajowa 3D GLB.",
+"news.3_1_9.deadEnds":"Uwzględnianie ślepych ulic jest teraz domyślnie włączone i łatwo dostępne dzięki wyraźnym bursztynowym przyciskom na pasku Miasto 50 km oraz w zakładkach Strefa i Trasa.",
+"news.3_1_9.buildingAddress":"Kliknięcie dowolnego budynku na mapie podświetla jego obrys, pokazuje dokładną ulicę i numer domu (z lokalnej bazy z zapasowym geokodowaniem online) oraz przycisk kopiowania.",
+"news.3_1_9.menuCamera":"Kamera w menu głównym omija teraz w 3D budynki, wiaty i drzewa, dzięki czemu tramwaje m.in. na Baunatal ZOB są zawsze dobrze widoczne.",
+"news.3_1_9.tramTrailerGlb":"Wymodelowano niskopodłogową przyczepę tramwajową 3D GLB (Beiwagen) w stylu DUEWAG NGT 6C z animowanymi drzwiami odskokowo-przesuwnymi, skrętnymi wózkami, wnętrzem i żywymi tablicami LED."
 }

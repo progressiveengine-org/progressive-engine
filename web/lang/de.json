@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Optionale Sackgassen-Einbindung mit Wendesymbol, smartphonefreundliche Auswahl überlappender Routen und radtaugliche OSM-Fußwege auf Karte und in der Abdeckung.",
 "news.3_1_8.deadEnds":"Routen- und Zonenplaner können nun optional Sackgassen einbeziehen, sauber am Ende wenden, sie als einzigartige Straßen zählen und jeden Wendepunkt mit einem klaren gelben U-Turn-Symbol auf 2D- und GPU-Karte markieren.",
 "news.3_1_8.trackPicker":"Bessere Mehrfach-Routen-Bedienung am Smartphone: gemeinsame Abschnitte fächern sich wie parallele Linien auf, ein Tipp auf Überschneidungen öffnet ein Auswahlmenü, dazu kommen Vor/Zurück-Schaltflächen, Einzeln-Modus und eine vertikale Liste.",
-"news.3_1_8.bikeFootpaths":"Radtaugliche OSM-Fußwege, Parkwege, Fußgängerzonen und Radwege (ohne Treppen, Gehwege und Fahrradverbote) werden nun grün gestrichelt auf der Karte angezeigt, beim Rad-/E-Bike-Routing genutzt und als einzigartige Strecken gezählt."
+"news.3_1_8.bikeFootpaths":"Radtaugliche OSM-Fußwege, Parkwege, Fußgängerzonen und Radwege (ohne Treppen, Gehwege und Fahrradverbote) werden nun grün gestrichelt auf der Karte angezeigt, beim Rad-/E-Bike-Routing genutzt und als einzigartige Strecken gezählt.",
+"zone.deadEndsShort":"Sackgassen",
+"zone.deadEndsOn":"AN",
+"zone.deadEndsOff":"AUS",
+"mapBuilding":"Gebäude",
+"mapAddressLoading":"Adresse wird gesucht…",
+"mapCopyAddress":"Adresse kopieren",
+"news.3_1_9.intro":"Auffälliger Standard-Schalter für Sackgassen, Hausadressen per Tipp auf Gebäude, hindernisbewusste Hauptmenü-Kamera und ein eigener 3D-GLB-Straßenbahn-Beiwagen.",
+"news.3_1_9.deadEnds":"Das Einbeziehen von Sackgassen ist jetzt standardmäßig aktiv und über markante bernsteinfarbene Schnellschalter in der Stadt-50-km-Leiste, im Zonen-Tab und im Routen-Tab sofort umschaltbar.",
+"news.3_1_9.buildingAddress":"Ein Tipp auf ein Gebäude auf der Karte hebt dessen Grundriss hervor, zeigt sofort Straße und Hausnummer (lokales Adressverzeichnis mit Online-Rückwärtssuche als Fallback) und bietet einen Kopier-Button.",
+"news.3_1_9.menuCamera":"Die Hauptmenü-Kamera umkreist Fahrzeuge nicht mehr blind durch Häuser und Bäume, sondern prüft Gebäude, Überdachungen und Baumkronen in 3D, damit Straßenbahnen etwa am Baunataler ZOB stets frei im Bild bleiben.",
+"news.3_1_9.tramTrailerGlb":"Ein passender 3D-GLB-Niederflur-Beiwagen im Stil der DriveSim-Transit-DUEWAG-NGT6C-Bahnen wurde modelliert – mit animierten Schiebetüren, lenkbaren Drehgestellen, Innenraum und dynamischer LED-Zielanzeige."
 }

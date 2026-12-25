@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Opsi rute jalan buntu dengan simbol putar balik, pemilihan rute bertumpuk ramah ponsel, dan jalur pejalan kaki OSM yang bisa dilalui sepeda di peta serta cakupan unik.",
 "news.3_1_8.deadEnds":"Perencana rute kini dapat menyertakan jalan buntu secara opsional, berputar balik di ujungnya, menghitungnya sebagai jalan unik, dan menandainya dengan ikon putar balik kuning pada peta 2D dan GPU.",
 "news.3_1_8.trackPicker":"Pemilihan banyak rute di ponsel ditingkatkan: segmen bersama dipisah menjadi pita paralel, ketuk area bertumpuk membuka pemilih cepat, ditambah tombol Sebelumnya/Berikutnya, mode Solo, dan daftar vertikal.",
-"news.3_1_8.bikeFootpaths":"Menambahkan jalur pejalan kaki, jalan taman, zona pejalan kaki, dan jalur sepeda OSM yang layak sepeda (tanpa tangga, trotoar, atau larangan sepeda) dengan garis putus hijau dan hitungan cakupan unik."
+"news.3_1_8.bikeFootpaths":"Menambahkan jalur pejalan kaki, jalan taman, zona pejalan kaki, dan jalur sepeda OSM yang layak sepeda (tanpa tangga, trotoar, atau larangan sepeda) dengan garis putus hijau dan hitungan cakupan unik.",
+"zone.deadEndsShort":"Jalan buntu",
+"zone.deadEndsOn":"AKTIF",
+"zone.deadEndsOff":"MATI",
+"mapBuilding":"Bangunan",
+"mapAddressLoading":"Mencari alamat…",
+"mapCopyAddress":"Salin alamat",
+"news.3_1_9.intro":"Tombol jalan buntu yang menonjol dan aktif otomatis, alamat bangunan saat mengetuk peta, kamera menu utama anti-halangan, dan trailer trem 3D GLB.",
+"news.3_1_9.deadEnds":"Cakupan jalan buntu kini aktif secara default dengan tombol kuning-amber yang mencolok di bilah Kota 50 km, tab Zona, dan tab Rute.",
+"news.3_1_9.buildingAddress":"Mengetuk bangunan mana pun di peta kini menyorot bentuknya, menampilkan nama jalan dan nomor rumah (dari data lokal dengan cadangan online), serta tombol salin.",
+"news.3_1_9.menuCamera":"Kamera menu utama kini menghindari bangunan, kanopi, dan pohon secara 3D agar trem di halte seperti Baunatal ZOB selalu terlihat jelas.",
+"news.3_1_9.tramTrailerGlb":"Trailer trem lantai rendah 3D GLB bergaya DUEWAG NGT 6C telah dimodelkan lengkap dengan pintu geser animasi, bogie kemudi, interior penumpang, dan papan LED langsung."
 }

@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Inclusion optionnelle des impasses avec symbole de demi-tour, sélection mobile des trajets superposés et chemins piétons cyclables OSM sur la carte et dans la couverture unique.",
 "news.3_1_8.deadEnds":"Les planificateurs peuvent désormais inclure les impasses, faire demi-tour proprement au bout et les compter dans les rues uniques, avec un badge de demi-tour ambré distinct sur les cartes 2D et GPU.",
 "news.3_1_8.trackPicker":"Sélection multi-trajets améliorée sur smartphone : les tronçons partagés s'écartent en bandes parallèles, toucher un chevauchement ouvre un sélecteur dédié, avec boutons Précédent/Suivant, mode Seul et liste verticale.",
-"news.3_1_8.bikeFootpaths":"Ajout des chemins piétons, allées de parcs, zones piétonnes et pistes cyclables OSM praticables à vélo (hors escaliers, trottoirs et voies interdites) en pointillés émeraude, routables à vélo et comptés dans la couverture unique."
+"news.3_1_8.bikeFootpaths":"Ajout des chemins piétons, allées de parcs, zones piétonnes et pistes cyclables OSM praticables à vélo (hors escaliers, trottoirs et voies interdites) en pointillés émeraude, routables à vélo et comptés dans la couverture unique.",
+"zone.deadEndsShort":"Impasses",
+"zone.deadEndsOn":"OUI",
+"zone.deadEndsOff":"NON",
+"mapBuilding":"Bâtiment",
+"mapAddressLoading":"Recherche de l’adresse…",
+"mapCopyAddress":"Copier l’adresse",
+"news.3_1_9.intro":"Bouton d’impasses bien visible activé par défaut, adresse d’un bâtiment au clic sur la carte, caméra de menu principal évitant les obstacles et remorque de tramway 3D GLB.",
+"news.3_1_9.deadEnds":"L’inclusion des impasses est désormais activée par défaut via des boutons ambre très visibles dans la barre Ville 50 km, l’onglet Zone et l’onglet Itinéraire.",
+"news.3_1_9.buildingAddress":"Toucher un bâtiment sur la carte met en évidence son empreinte et affiche la rue et le numéro exacts (depuis l’index local avec géocodage inverse en ligne en secours) ainsi qu’un bouton Copier.",
+"news.3_1_9.menuCamera":"La caméra du menu principal évite désormais en 3D les bâtiments, auvents et arbres afin que les tramways à Baunatal ZOB restent toujours parfaitement visibles.",
+"news.3_1_9.tramTrailerGlb":"Une remorque de tramway à plancher bas 3D GLB assortie aux rames DUEWAG NGT 6C a été modélisée, avec portes coulissantes animées, bogies directeurs, intérieur et girouettes LED dynamiques."
 }

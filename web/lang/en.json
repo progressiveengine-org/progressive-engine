@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Optional dead-end routing with U-turn turnaround markers, smartphone-friendly overlapping track selection, and bikeable OSM footpaths in the map and unique coverage.",
 "news.3_1_8.deadEnds":"Route planners can now optionally include dead-end streets and cul-de-sacs, turning around cleanly at their tips and counting them toward unique street coverage, marked with a distinct amber U-turn badge on both 2D and GPU maps.",
 "news.3_1_8.trackPicker":"Upgraded multi-route map usability on smartphones: shared overlapping corridors fan out like parallel metro lines, tapping an overlap opens a thumb-friendly route picker, and the floating bar adds a Prev/Next stepper, 1-tap Solo isolation, and a vertical list drawer.",
-"news.3_1_8.bikeFootpaths":"Added bikeable OSM footpaths, park paths, pedestrian zones, and cycleways (excluding steps, sidewalks, and bicycle-prohibited ways) with dashed emerald map rendering, bicycle/e-bike routing, and full inclusion in unique-street coverage stats."
+"news.3_1_8.bikeFootpaths":"Added bikeable OSM footpaths, park paths, pedestrian zones, and cycleways (excluding steps, sidewalks, and bicycle-prohibited ways) with dashed emerald map rendering, bicycle/e-bike routing, and full inclusion in unique-street coverage stats.",
+"zone.deadEndsShort":"Dead-ends",
+"zone.deadEndsOn":"ON",
+"zone.deadEndsOff":"OFF",
+"mapBuilding":"Building",
+"mapAddressLoading":"Looking up address…",
+"mapCopyAddress":"Copy address",
+"news.3_1_9.intro":"Prominent default-on dead-end routing, tap-a-building address lookup on the map, obstacle-aware main-menu camera, and a dedicated 3D GLB tram trailer.",
+"news.3_1_9.deadEnds":"Dead-end street coverage is now enabled by default and exposed via prominent amber toggle pills in the City 50 km floating bar, Zone panel, and Route tab.",
+"news.3_1_9.buildingAddress":"Tapping any building on the map now highlights its footprint and displays its exact street and house number (from local map addresses with online reverse-geocoding fallback) plus a one-tap Copy button.",
+"news.3_1_9.menuCamera":"Replaced blind circular main-menu orbiting with a 3D obstacle-aware showcase camera that avoids buildings, canopies, and trees so trams at stations like Baunatal ZOB stay clearly framed.",
+"news.3_1_9.tramTrailerGlb":"Modeled a matching 3D GLB low-floor tram trailer car (Beiwagen) in the DriveSim Transit DUEWAG NGT 6C style with animated sliding doors, steering bogies, low-floor salon interior, and live LED destination displays."
 }

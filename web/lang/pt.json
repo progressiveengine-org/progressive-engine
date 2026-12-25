@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Inclusão opcional de ruas sem saída com símbolo de retorno, seleção móvel de trilhas sobrepostas e caminhos pedonais cicláveis do OSM no mapa e na cobertura única.",
 "news.3_1_8.deadEnds":"Os planeadores podem incluir ruas sem saída, fazer retorno no fim e contá-las como ruas únicas, exibindo um símbolo âmbar de retorno em U nos mapas 2D e GPU.",
 "news.3_1_8.trackPicker":"Seleção multi-rotas melhorada no telemóvel: trechos partilhados separam-se em faixas paralelas, tocar numa sobreposição abre um seletor rápido e a barra inclui Anterior/Seguinte, modo Solo e lista vertical.",
-"news.3_1_8.bikeFootpaths":"Adicionados caminhos pedonais, trilhos de parque, zonas pedonais e ciclovias OSM cicláveis (excluindo escadas, passeios e proibições) com linha verde tracejada e inclusão na cobertura única."
+"news.3_1_8.bikeFootpaths":"Adicionados caminhos pedonais, trilhos de parque, zonas pedonais e ciclovias OSM cicláveis (excluindo escadas, passeios e proibições) com linha verde tracejada e inclusão na cobertura única.",
+"zone.deadEndsShort":"Sem saída",
+"zone.deadEndsOn":"SIM",
+"zone.deadEndsOff":"NÃO",
+"mapBuilding":"Edifício",
+"mapAddressLoading":"A procurar endereço…",
+"mapCopyAddress":"Copiar endereço",
+"news.3_1_9.intro":"Botão destacado de ruas sem saída ativo por padrão, endereço de edifícios ao tocar no mapa, câmara inteligente no menu principal e reboque de elétrico 3D GLB.",
+"news.3_1_9.deadEnds":"A inclusão de ruas sem saída agora vem ativa por padrão com botões âmbar bem visíveis na barra Cidade 50 km e nos separadores Zona e Rota.",
+"news.3_1_9.buildingAddress":"Tocar em qualquer edifício no mapa destaca o seu contorno, mostra a rua e o número exatos (de dados locais com alternativa online) e um botão Copiar.",
+"news.3_1_9.menuCamera":"A câmara do menu principal agora evita edifícios, coberturas e árvores em 3D para manter os elétricos em paragens como Baunatal ZOB sempre bem visíveis.",
+"news.3_1_9.tramTrailerGlb":"Foi modelado um reboque de elétrico de piso baixo 3D GLB no estilo do DUEWAG NGT 6C, com portas deslizantes animadas, bogies direcionais, interior e painéis LED ao vivo."
 }

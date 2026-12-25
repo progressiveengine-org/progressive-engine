@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Inclusione opzionale di vicoli ciechi con simbolo di inversione a U, scelta mobile dei percorsi sovrapposti e sentieri pedonali ciclabili OSM sulla mappa e nella copertura unica.",
 "news.3_1_8.deadEnds":"I pianificatori possono includere vicoli ciechi, invertire la marcia in fondo e contarli tra le strade uniche, mostrando un chiaro badge ambra di inversione a U su mappe 2D e GPU.",
 "news.3_1_8.trackPicker":"Selezione multi-percorso migliorata su smartphone: i tratti condivisi si separano in bande parallele, toccare una sovrapposizione apre un selettore rapido e la barra aggiunge Precedente/Successivo, modalità Solo e lista verticale.",
-"news.3_1_8.bikeFootpaths":"Aggiunti percorsi pedonali, viali nei parchi, aree pedonali e piste ciclabili OSM percorribili in bici (escluse scale, marciapiedi e divieti) con tratteggio verde smeraldo e inclusione nella copertura unica."
+"news.3_1_8.bikeFootpaths":"Aggiunti percorsi pedonali, viali nei parchi, aree pedonali e piste ciclabili OSM percorribili in bici (escluse scale, marciapiedi e divieti) con tratteggio verde smeraldo e inclusione nella copertura unica.",
+"zone.deadEndsShort":"Vicoli ciechi",
+"zone.deadEndsOn":"ON",
+"zone.deadEndsOff":"OFF",
+"mapBuilding":"Edificio",
+"mapAddressLoading":"Ricerca indirizzo…",
+"mapCopyAddress":"Copia indirizzo",
+"news.3_1_9.intro":"Pulsante ben visibile per i vicoli ciechi attivo di serie, indirizzo degli edifici al tocco sulla mappa, telecamera menu intelligente e rimorchio tram 3D GLB.",
+"news.3_1_9.deadEnds":"L’inclusione dei vicoli ciechi è ora attiva per impostazione predefinita con pulsanti ambra ben evidenti nella barra Città 50 km e nelle schede Zona e Percorso.",
+"news.3_1_9.buildingAddress":"Toccando un edificio sulla mappa ne viene evidenziata la sagoma, viene mostrato l’indirizzo con numero civico (da archivio locale con riserva online) e un pulsante Copia.",
+"news.3_1_9.menuCamera":"La telecamera del menu principale ora evita edifici, pensiline e alberi in 3D così i tram in stazioni come Baunatal ZOB restano sempre ben visibili.",
+"news.3_1_9.tramTrailerGlb":"È stato modellato un rimorchio tram a pianale ribassato 3D GLB nello stile del DUEWAG NGT 6C con porte scorrevoli animate, carrelli sterzanti, interni e display LED dinamici."
 }

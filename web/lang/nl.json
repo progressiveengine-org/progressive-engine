@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Optioneel doodlopende straten met keersymbool, smartphonevriendelijke keuze bij overlappende routes en fietsbare OSM-voetpaden op de kaart en in unieke dekking.",
 "news.3_1_8.deadEnds":"Routeplanners kunnen optioneel doodlopende straten meenemen, aan het einde keren en ze als unieke straten tellen, gemarkeerd met een duidelijk geel U-bochtsymbool op 2D- en GPU-kaarten.",
 "news.3_1_8.trackPicker":"Verbeterde routekeuze op smartphones: gedeelde stukken waaieren parallel uit, tikken op overlap opent een keuzemenu en de balk biedt Vorige/Volgende, Solo-modus en een verticale lijst.",
-"news.3_1_8.bikeFootpaths":"Fietsbare OSM-voetpaden, parkpaden, voetgangerszones en fietspaden (zonder trappen, stoepen of fietsverboden) toegevoegd met groene stippellijnen, fietsrouting en opname in unieke dekking."
+"news.3_1_8.bikeFootpaths":"Fietsbare OSM-voetpaden, parkpaden, voetgangerszones en fietspaden (zonder trappen, stoepen of fietsverboden) toegevoegd met groene stippellijnen, fietsrouting en opname in unieke dekking.",
+"zone.deadEndsShort":"Doodlopend",
+"zone.deadEndsOn":"AAN",
+"zone.deadEndsOff":"UIT",
+"mapBuilding":"Gebouw",
+"mapAddressLoading":"Adres opzoeken…",
+"mapCopyAddress":"Adres kopiëren",
+"news.3_1_9.intro":"Opvallende standaard-aan knop voor doodlopende straten, gebouw-adres bij tik op de kaart, obstakelbewuste hoofdmenucamera en 3D GLB-tramaanhanger.",
+"news.3_1_9.deadEnds":"Doodlopende straten meenemen staat nu standaard aan en is direct schakelbaar via opvallende amberkleurige knoppen in de Stad 50 km-balk, Zone-tab en Routetab.",
+"news.3_1_9.buildingAddress":"Tikken op een gebouw op de kaart licht de omtrek op, toont straat en huisnummer (uit lokale adresdata met online terugval) en biedt een kopieerknop.",
+"news.3_1_9.menuCamera":"De hoofdmenucamera ontwijkt nu gebouwen, luifels en bomen in 3D zodat trams bij haltes zoals Baunatal ZOB altijd vrij in beeld blijven.",
+"news.3_1_9.tramTrailerGlb":"Een bijpassende 3D GLB-lagevloer-tramaanhanger (Beiwagen) in DUEWAG NGT 6C-stijl is gemodelleerd met schuifdeuren, sturende draaistellen, interieur en live LED-displays."
 }

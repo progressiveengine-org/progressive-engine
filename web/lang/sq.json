@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Përfshirje opsionale e rrugëve qorre me simbol kthimi U, zgjedhje e lehtë në telefon e itinerareve të mbivendosura dhe shtigje këmbësorësh OSM të kalueshme me biçikletë.",
 "news.3_1_8.deadEnds":"Planifikuesit mund të përfshijnë opsionalisht rrugët qorre, të kthehen në fund dhe t'i numërojnë si rrugë unike, me një simbol të qartë kthimi U në hartat 2D dhe GPU.",
 "news.3_1_8.trackPicker":"Përmirësim i zgjedhjes së itinerareve në celular: segmentet e përbashkëta ndahen paralelisht, prekja e mbivendosjes hap një zgjedhës të shpejtë dhe shiriti shton Para/Pas, modalitetin Solo dhe listë vertikale.",
-"news.3_1_8.bikeFootpaths":"U shtuan shtigje këmbësorësh, rrugë parkesh, zona këmbësorësh dhe pista biçikletash OSM të kalueshme me biçikletë (pa shkallë, trotuare dhe ndalime) me vija të gjelbra të ndërprera dhe mbulim unik."
+"news.3_1_8.bikeFootpaths":"U shtuan shtigje këmbësorësh, rrugë parkesh, zona këmbësorësh dhe pista biçikletash OSM të kalueshme me biçikletë (pa shkallë, trotuare dhe ndalime) me vija të gjelbra të ndërprera dhe mbulim unik.",
+"zone.deadEndsShort":"Rrugë qorre",
+"zone.deadEndsOn":"AKTIV",
+"zone.deadEndsOff":"FIKUR",
+"mapBuilding":"Ndërtesë",
+"mapAddressLoading":"Po kërkohet adresa…",
+"mapCopyAddress":"Kopjo adresën",
+"news.3_1_9.intro":"Buton i dukshëm për rrugët qorre aktiv si parazgjedhje, adresa e ndërtesës me prekje në hartë, kamerë inteligjente në menunë kryesore dhe rimorkio tramvaji 3D GLB.",
+"news.3_1_9.deadEnds":"Përfshirja e rrugëve qorre tani është aktive si parazgjedhje me butona të dallueshëm qelibar në shiritin Qyteti 50 km dhe në skedat Zona dhe Rruga.",
+"news.3_1_9.buildingAddress":"Prekja e çdo ndërtese në hartë thekson konturin e saj, shfaq rrugën dhe numrin e saktë (nga baza lokale me rezervë online) dhe një buton kopjimi.",
+"news.3_1_9.menuCamera":"Kamera e menusë kryesore tani shmang në 3D ndërtesat, strehët dhe pemët, kështu që tramvajet në stacione si Baunatal ZOB mbeten gjithmonë qartë në pamje.",
+"news.3_1_9.tramTrailerGlb":"U modelua një rimorkio tramvaji me dysheme të ulët 3D GLB në stilin DUEWAG NGT 6C me dyer rrëshqitëse, karroca drejtuese, interior dhe tabela LED dinamike."
 }

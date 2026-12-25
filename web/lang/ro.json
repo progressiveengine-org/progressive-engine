@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Includere opțională a străzilor înfundate cu simbol de întoarcere, selecție mobilă pentru trasee suprapuse și poteci pietonale OSM ciclabilizate pe hartă și în acoperirea unică.",
 "news.3_1_8.deadEnds":"Planificatoarele pot include opțional străzile înfundate, întorcând la capăt și contorizându-le ca străzi unice, marcate cu un simbol chihlimbariu de întoarcere în U pe hărțile 2D și GPU.",
 "news.3_1_8.trackPicker":"Selecție îmbunătățită pe telefon: segmentele comune se separă în benzi paralele, atingerea unei suprapuneri deschide un selector rapid, iar bara adaugă Anterior/Următor, mod Solo și listă verticală.",
-"news.3_1_8.bikeFootpaths":"S-au adăugat poteci pietonale, alei din parcuri, zone pietonale și piste de biciclete OSM practicabile cu bicicleta (fără scări, trotuare sau interdicții) cu linie verde punctată și contorizare în acoperirea unică."
+"news.3_1_8.bikeFootpaths":"S-au adăugat poteci pietonale, alei din parcuri, zone pietonale și piste de biciclete OSM practicabile cu bicicleta (fără scări, trotuare sau interdicții) cu linie verde punctată și contorizare în acoperirea unică.",
+"zone.deadEndsShort":"Fundături",
+"zone.deadEndsOn":"PORNIT",
+"zone.deadEndsOff":"OPRIT",
+"mapBuilding":"Clădire",
+"mapAddressLoading":"Se caută adresa…",
+"mapCopyAddress":"Copiază adresa",
+"news.3_1_9.intro":"Buton vizibil pentru străzi înfundate activ implicit, adresa clădirii la atingere pe hartă, cameră inteligentă în meniul principal și remorcă de tramvai 3D GLB.",
+"news.3_1_9.deadEnds":"Includerea străzilor înfundate este acum activată implicit și disponibilă prin butoane chihlimbarii clare în bara Oraș 50 km și în filele Zonă și Traseu.",
+"news.3_1_9.buildingAddress":"Atingerea oricărei clădiri pe hartă evidențiază conturul acesteia, afișează strada și numărul exact (din baza locală cu rezervă online) și oferă un buton de copiere.",
+"news.3_1_9.menuCamera":"Camera din meniul principal evită acum în 3D clădirile, copertinele și copacii, astfel încât tramvaiele din stații precum Baunatal ZOB să rămână mereu vizibile.",
+"news.3_1_9.tramTrailerGlb":"A fost modelată o remorcă de tramvai 3D GLB cu podea joasă în stilul DUEWAG NGT 6C, cu uși glisante animate, boghiuri direcționale, interior și afișaje LED live."
 }

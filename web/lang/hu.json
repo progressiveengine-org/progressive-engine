@@ -3923,5 +3923,16 @@
 "news.3_1_8.intro":"Opcionális zsákutcák megfordulási jellel, okostelefon-barát útvonalválasztás átfedéseknél, és kerékpározható OSM gyalogutak a térképen és az egyedi lefedettségben.",
 "news.3_1_8.deadEnds":"Az útvonaltervezők opcionálisan bevonhatják a zsákutcákat, a végükön megfordulva és egyedi utcaként számolva őket, egyértelmű borostyán U-forduló jelzéssel a 2D és GPU térképen.",
 "news.3_1_8.trackPicker":"Fejlettebb útvonalválasztás mobilon: a közös szakaszok párhuzamos sávokra nyílnak szét, átfedésre koppintva gyors választó nyílik, a sávban pedig Előző/Következő, Csak ez mód és függőleges lista található.",
-"news.3_1_8.bikeFootpaths":"Kerékpárral járható OSM gyalogutak, parki ösvények, sétálóutcák és kerékpárutak (lépcsők, járdák és tiltások nélkül) zöld szaggatott vonallal, kerékpáros tervezéssel és egyedi lefedettséggel."
+"news.3_1_8.bikeFootpaths":"Kerékpárral járható OSM gyalogutak, parki ösvények, sétálóutcák és kerékpárutak (lépcsők, járdák és tiltások nélkül) zöld szaggatott vonallal, kerékpáros tervezéssel és egyedi lefedettséggel.",
+"zone.deadEndsShort":"Zsákutcák",
+"zone.deadEndsOn":"BE",
+"zone.deadEndsOff":"KI",
+"mapBuilding":"Épület",
+"mapAddressLoading":"Cím keresése…",
+"mapCopyAddress":"Cím másolása",
+"news.3_1_9.intro":"Alapértelmezett, jól látható zsákutca-kapcsoló, épületcím koppintásra a térképen, akadálykerülő főmenü-kamera és 3D GLB villamos-pótkocsi.",
+"news.3_1_9.deadEnds":"A zsákutcák bevonása mostantól alapértelmezetten aktív, és feltűnő borostyán gyorskapcsolót kapott a Város 50 km sávban, a Zóna és az Útvonal lapon.",
+"news.3_1_9.buildingAddress":"A térképen egy épületre koppintva kiemelődik az alaprajza, megjelenik a pontos utca és házszám (helyi adatbázisból vagy online tartalékkal) és másolás gomb.",
+"news.3_1_9.menuCamera":"A főmenü kamerája mostantól 3D-ben kerüli az épületeket, előtetőket és fákat, így a villamosok például a Baunatal ZOB megállóban végig jól láthatók maradnak.",
+"news.3_1_9.tramTrailerGlb":"Elkészült a DUEWAG NGT 6C stílusához illeszkedő 3D GLB alacsonypadlós villamos-pótkocsi mozgó tolóajtókkal, forgóvázakkal, utastérrel és élő LED-kijelzőkkel."
 }
