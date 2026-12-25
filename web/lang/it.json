@@ -3913,5 +3913,5 @@
 "news.3_1_7.intro":"Rimorchi tram visibili con aggancio dinamico, pianificazione affidabile da casa anche in strade chiuse e log prestazionali anonimi opzionali.",
 "news.3_1_7.tramTrailer":"I rimorchi del tram (Beiwagen) restano ora visibili dietro le motrici 3D GLB con barra di aggancio Scharfenberg dinamica, testate vetrate in livrea, display posteriore di linea, porte sincronizzate lato banchina e inquadratura esterna più ampia.",
 "news.3_1_7.homeRoutes":"Risolti gli errori di calcolo percorso partendo da casa in vicoli ciechi, vicino a cortili isolati o con opzioni bici sicura, salite e rientro chill; Città 50 km ignora anche poligoni omonimi errati.",
-"news.3_1_7.perfLog":"Aggiunto un log prestazionale anonimo opzionale in Impostazioni -> Schermo (disattivo di default; zero dati su dispositivo, OS, GPU, IP, GPS o indirizzi) con pulsanti Copia per Issue e Salva .md."
+"news.3_1_7.perfLog":"Aggiunto un log prestazionale anonimo opzionale in Impostazioni → Schermo (disattivo di default; zero dati su dispositivo, OS, GPU, IP, GPS o indirizzi) con pulsanti Copia per Issue e Salva .md."
 }

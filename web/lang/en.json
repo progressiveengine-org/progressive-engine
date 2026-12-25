@@ -3913,5 +3913,5 @@
 "news.3_1_7.intro":"Visible tram Beiwagen trailers with dynamic couplers, reliable home-start route planning from dead-ends, and opt-in anonymous performance logs.",
 "news.3_1_7.tramTrailer":"Tram trailer cars (Beiwagen) now stay visible alongside 3D GLB motor units with a dynamic Scharfenberg coupler bar, glazed livery ends, rear line display, synchronized platform-side doors, and wider third-person chase camera framing.",
 "news.3_1_7.homeRoutes":"Fixed route planning failures when starting from a home on a dead-end street, near isolated driveways/courtyards, or with cycling safety, hill, and chill return preferences active; City 50 km also skips mismatched homonym city polygons.",
-"news.3_1_7.perfLog":"Added an opt-in anonymous performance log in Settings -> Display (off by default, zero device, OS, GPU, IP, GPS, or address data) with one-tap Copy for Issue and Save/Share .md buttons for diagnosing map lag."
+"news.3_1_7.perfLog":"Added an opt-in anonymous performance log in Settings → Display (off by default, zero device, OS, GPU, IP, GPS, or address data) with one-tap Copy for Issue and Save/Share .md buttons for diagnosing map lag."
 }

@@ -3913,5 +3913,5 @@
 "news.3_1_7.intro":"Dinamik kavramalı görünür tramvay römorkları, çıkmaz sokaklardaki evlerden güvenilir rota planlama ve isteğe bağlı anonim performans günlükleri.",
 "news.3_1_7.tramTrailer":"Tramvay römorkları (Beiwagen) artık 3D GLB motorlu araçlarla birlikte görünür kalır: dinamik Scharfenberg bağlantı çubuğu, camlı ve boyalı uçlar, arka hat tabelası, peron tarafı senkron kapılar ve daha geniş dış kamera.",
 "news.3_1_7.homeRoutes":"Çıkmaz sokaktaki evden, izole avlu/girişlerin yanından veya bisiklet güvenliği, yokuş ve sakin dönüş ayarları açıkken başlayan rota planlama hataları giderildi; Şehir 50 km yanlış eş adlı şehir poligonlarını da atlar.",
-"news.3_1_7.perfLog":"Ayarlar -> Ekran altına isteğe bağlı anonim performans günlüğü eklendi (varsayılan kapalı; cihaz, işletim sistemi, GPU, IP, GPS veya adres verisi içermez) — Issue için kopyala ve .md kaydet düğmeleriyle."
+"news.3_1_7.perfLog":"Ayarlar → Ekran altına isteğe bağlı anonim performans günlüğü eklendi (varsayılan kapalı; cihaz, işletim sistemi, GPU, IP, GPS veya adres verisi içermez) — Issue için kopyala ve .md kaydet düğmeleriyle."
 }
