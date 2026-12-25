@@ -336,6 +336,7 @@ if(PE_TESTS)
     vertical_traversal_test
     atmosphere_test
     weather_test
+    biomes_test
     surface_fx_test
     procedural_vfx_test
     debug_draw_test
