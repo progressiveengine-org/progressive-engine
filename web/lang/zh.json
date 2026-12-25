@@ -3933,6 +3933,6 @@
 "news.3_1_9.intro":"默认开启且更醒目的尽头路开关、点击地图建筑显示门牌地址、避障主菜单镜头以及同风格 3D GLB 有轨电车拖车。",
 "news.3_1_9.deadEnds":"尽头路覆盖现已默认开启，并在「城市 50 公里」浮动栏、区域页与路线页提供醒目的琥珀色快捷开关。",
 "news.3_1_9.buildingAddress":"点击地图上的任意建筑即可高亮其轮廓并显示精确街道和门牌号（本地地址库结合在线逆地理编码），附带一键复制按钮。",
-"news.3_1_9.menuCamera":"主菜单镜头现具备 3D 避障能力，会自动避开建筑、雨棚和树木，确保停在巴乌纳塔尔 ZOB 等站点的电车始终清晰居中。",
-"news.3_1_9.tramTrailerGlb":"按 DUEWAG NGT 6C 风格新建了低地板 3D GLB 电车拖车（Beiwagen），带有可动塞拉门、转向架、客室座椅与实时 LED 路线牌。"
+"news.3_1_9.menuCamera":"主菜单镜头现具备 3D 避障能力，会自动避开建筑、雨棚和树木，确保停在 Baunatal ZOB 等站点的电车始终清晰居中。",
+"news.3_1_9.tramTrailerGlb":"按 DriveSim Transit DUEWAG NGT 6C 风格新建了低地板 3D GLB 电车拖车（Beiwagen），带有可动塞拉门、转向架、客室座椅与实时 LED 路线牌。"
 }

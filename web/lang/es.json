@@ -3934,5 +3934,5 @@
 "news.3_1_9.deadEnds":"La inclusión de calles sin salida ahora viene activada por defecto con botones ámbar bien visibles en la barra Ciudad 50 km y en las pestañas Zona y Ruta.",
 "news.3_1_9.buildingAddress":"Al tocar cualquier edificio del mapa se resalta su silueta, se muestra la calle y el número exacto (desde los datos locales o geocodificación inversa en línea) y un botón para copiar.",
 "news.3_1_9.menuCamera":"La cámara del menú principal ahora evita edificios, marquesinas y árboles en 3D para mantener siempre bien encuadrados los tranvías en paradas como Baunatal ZOB.",
-"news.3_1_9.tramTrailerGlb":"Se ha modelado un remolque de tranvía de piso bajo en 3D GLB con el mismo estilo que el DUEWAG NGT 6C, con puertas correderas animadas, bogies direccionales, interior y paneles LED en vivo."
+"news.3_1_9.tramTrailerGlb":"Se ha modelado un remolque de tranvía de piso bajo en 3D GLB con el mismo estilo DriveSim Transit DUEWAG NGT 6C, con puertas correderas animadas, bogies direccionales, interior y paneles LED en vivo."
 }
