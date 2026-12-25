@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Remorques de tramway visibles avec attelage dynamique, planification fiable depuis le domicile en impasse et journaux de performances anonymes optionnels.",
 "news.3_1_7.tramTrailer":"Les remorques de tramway (Beiwagen) restent désormais visibles avec les motrices 3D GLB, avec barre d'attelage Scharfenberg dynamique, faces vitrées assorties, girouette arrière, portes synchronisées côté quai et caméra externe reculée.",
 "news.3_1_7.homeRoutes":"Correction des échecs de calcul d'itinéraire au départ du domicile dans une impasse, près d'allées isolées ou avec les options vélo sûr, dénivelé et retour calme ; Ville 50 km ignore aussi les polygones homonymes erronés.",
-"news.3_1_7.perfLog":"Ajout d'un journal de performances anonyme optionnel dans Paramètres → Affichage (désactivé par défaut, aucune donnée d'appareil, OS, GPU, IP, GPS ou adresse) avec copie pour Issue et export .md."
+"news.3_1_7.perfLog":"Ajout d'un journal de performances anonyme optionnel dans Paramètres → Affichage (désactivé par défaut, aucune donnée d'appareil, OS, GPU, IP, GPS ou adresse) avec copie pour Issue et export .md.",
+"tourIncludeDeadEnds":"Inclure les impasses (avec demi-tour)",
+"zone.includeDeadEnds":"Impasses (avec demi-tour)",
+"batch.overlapTitle":"{n} trajets se superposent ici",
+"batch.soloOn":"Seul",
+"batch.soloOff":"Focus",
+"batch.listToggle":"Liste des trajets",
+"news.3_1_8.intro":"Inclusion optionnelle des impasses avec symbole de demi-tour, sélection mobile des trajets superposés et chemins piétons cyclables OSM sur la carte et dans la couverture unique.",
+"news.3_1_8.deadEnds":"Les planificateurs peuvent désormais inclure les impasses, faire demi-tour proprement au bout et les compter dans les rues uniques, avec un badge de demi-tour ambré distinct sur les cartes 2D et GPU.",
+"news.3_1_8.trackPicker":"Sélection multi-trajets améliorée sur smartphone : les tronçons partagés s'écartent en bandes parallèles, toucher un chevauchement ouvre un sélecteur dédié, avec boutons Précédent/Suivant, mode Seul et liste verticale.",
+"news.3_1_8.bikeFootpaths":"Ajout des chemins piétons, allées de parcs, zones piétonnes et pistes cyclables OSM praticables à vélo (hors escaliers, trottoirs et voies interdites) en pointillés émeraude, routables à vélo et comptés dans la couverture unique."
 }

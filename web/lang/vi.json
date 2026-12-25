@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Toa kéo tàu điện hiển thị rõ với khớp nối động, lập lộ trình từ nhà trong ngõ cụt ổn định hơn và nhật ký hiệu năng ẩn danh tùy chọn.",
 "news.3_1_7.tramTrailer":"Toa kéo tàu điện (Beiwagen) nay luôn hiển thị cùng đầu máy 3D GLB với thanh nối Scharfenberg động, hai đầu có kính đồng bộ màu sơn, bảng tuyến phía sau, cửa mở đúng phía sân ga và góc camera ngoài rộng hơn.",
 "news.3_1_7.homeRoutes":"Khắc phục lỗi không tìm được tuyến khi xuất phát từ nhà trong đường cụt, gần lối vào biệt lập hoặc khi bật tùy chọn an toàn xe đạp, độ dốc và về nhà thư giãn; Thành phố 50 km cũng bỏ qua đa giác thành phố trùng tên bị lệch.",
-"news.3_1_7.perfLog":"Thêm nhật ký hiệu năng ẩn danh tùy chọn trong Cài đặt → Hiển thị (mặc định tắt; không lưu dữ liệu thiết bị, OS, GPU, IP, GPS hay địa chỉ) kèm nút Sao chép cho Issue và Lưu .md."
+"news.3_1_7.perfLog":"Thêm nhật ký hiệu năng ẩn danh tùy chọn trong Cài đặt → Hiển thị (mặc định tắt; không lưu dữ liệu thiết bị, OS, GPU, IP, GPS hay địa chỉ) kèm nút Sao chép cho Issue và Lưu .md.",
+"tourIncludeDeadEnds":"Gồm cả đường cụt (có quay đầu)",
+"zone.includeDeadEnds":"Đường cụt (có quay đầu)",
+"batch.overlapTitle":"Có {n} tuyến trùng nhau tại đây",
+"batch.soloOn":"Chỉ tuyến này",
+"batch.soloOff":"Tập trung",
+"batch.listToggle":"Danh sách tuyến",
+"news.3_1_8.intro":"Tùy chọn đi vào đường cụt với biểu tượng quay đầu, chọn tuyến chồng lấp tiện lợi trên điện thoại và lối đi bộ OSM đi được xe đạp trên bản đồ.",
+"news.3_1_8.deadEnds":"Bộ lập kế hoạch nay có thể tùy chọn đi vào đường cụt, quay đầu gọn ở cuối đường và tính vào độ phủ duy nhất, kèm biểu tượng quay đầu màu hổ phách trên bản đồ 2D và GPU.",
+"news.3_1_8.trackPicker":"Cải thiện chọn nhiều tuyến trên điện thoại: đoạn trùng nhau tách thành dải song song, chạm chỗ chồng lấp mở bảng chọn nhanh, thanh dưới có nút Trước/Sau, chế độ Riêng lẻ và danh sách dọc.",
+"news.3_1_8.bikeFootpaths":"Thêm lối đi bộ, đường công viên, phố đi bộ và đường xe đạp OSM đi được bằng xe đạp (loại trừ cầu thang, vỉa hè và đường cấm) hiển thị nét đứt xanh lục và tính vào độ phủ duy nhất."
 }

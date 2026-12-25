@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Remorci de tramvai vizibile cu cuplă dinamică, planificare fiabilă de acasă din fundături și jurnale anonime opționale de performanță.",
 "news.3_1_7.tramTrailer":"Remorcile de tramvai (Beiwagen) rămân acum vizibile alături de vagoanele motor 3D GLB, cu bară de cuplare Scharfenberg dinamică, capete vitrate în livrea, afișaj spate de linie, uși sincronizate spre peron și cameră externă mai largă.",
 "news.3_1_7.homeRoutes":"Au fost remediate eșecurile de planificare a rutelor la pornirea de acasă pe străzi înfundate, lângă curți izolate sau cu opțiuni de siguranță bicicletă, pante și retur relaxat; Oraș 50 km ignoră și poligoanele omonime greșite.",
-"news.3_1_7.perfLog":"A fost adăugat un jurnal anonim opțional de performanță în Setări → Afișaj (oprit implicit; fără date despre dispozitiv, OS, GPU, IP, GPS sau adrese) cu butoane Copiază pentru Issue și Salvează .md."
+"news.3_1_7.perfLog":"A fost adăugat un jurnal anonim opțional de performanță în Setări → Afișaj (oprit implicit; fără date despre dispozitiv, OS, GPU, IP, GPS sau adrese) cu butoane Copiază pentru Issue și Salvează .md.",
+"tourIncludeDeadEnds":"Include străzi înfundate (cu întoarcere)",
+"zone.includeDeadEnds":"Străzi înfundate (cu întoarcere)",
+"batch.overlapTitle":"{n} trasee se suprapun aici",
+"batch.soloOn":"Doar acesta",
+"batch.soloOff":"Focus",
+"batch.listToggle":"Listă trasee",
+"news.3_1_8.intro":"Includere opțională a străzilor înfundate cu simbol de întoarcere, selecție mobilă pentru trasee suprapuse și poteci pietonale OSM ciclabilizate pe hartă și în acoperirea unică.",
+"news.3_1_8.deadEnds":"Planificatoarele pot include opțional străzile înfundate, întorcând la capăt și contorizându-le ca străzi unice, marcate cu un simbol chihlimbariu de întoarcere în U pe hărțile 2D și GPU.",
+"news.3_1_8.trackPicker":"Selecție îmbunătățită pe telefon: segmentele comune se separă în benzi paralele, atingerea unei suprapuneri deschide un selector rapid, iar bara adaugă Anterior/Următor, mod Solo și listă verticală.",
+"news.3_1_8.bikeFootpaths":"S-au adăugat poteci pietonale, alei din parcuri, zone pietonale și piste de biciclete OSM practicabile cu bicicleta (fără scări, trotuare sau interdicții) cu linie verde punctată și contorizare în acoperirea unică."
 }

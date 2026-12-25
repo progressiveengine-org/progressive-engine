@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Sichtbare Straßenbahn-Beiwagen mit dynamischer Kupplung, zuverlässige Routenplanung ab Zuhause auch in Sackgassen und optionale anonyme Performance-Logs.",
 "news.3_1_7.tramTrailer":"Straßenbahn-Beiwagen bleiben nun auch bei aktiven 3D-GLB-Triebwagen sichtbar — samt dynamischer Scharfenberg-Kuppelstange, verglasten Stirnseiten in KVG-Optik, hinterer Linienanzeige, synchronen Bahnsteigtüren und passender Außenkamera.",
 "news.3_1_7.homeRoutes":"Routenplanungsfehler bei Start ab Zuhause in Sackgassen, nahe isolierter Einfahrten/Höfe sowie bei aktiven Sicherheits-, Steigungs- oder Chill-Rückwegen behoben; Stadt 50 km ignoriert zudem falsche gleichnamige Stadtpolygone.",
-"news.3_1_7.perfLog":"Optionales anonymes Performance-Log unter Einstellungen → Anzeige ergänzt (standardmäßig aus; keinerlei Geräte-, OS-, GPU-, IP-, GPS- oder Adressdaten) mit Kopieren für GitHub-Issues und .md-Export zum Debuggen von Karten-Rucklern."
+"news.3_1_7.perfLog":"Optionales anonymes Performance-Log unter Einstellungen → Anzeige ergänzt (standardmäßig aus; keinerlei Geräte-, OS-, GPU-, IP-, GPS- oder Adressdaten) mit Kopieren für GitHub-Issues und .md-Export zum Debuggen von Karten-Rucklern.",
+"tourIncludeDeadEnds":"Sackgassen einbeziehen (mit Wendepunkt)",
+"zone.includeDeadEnds":"Sackgassen (mit Wendepunkt)",
+"batch.overlapTitle":"{n} Routen überschneiden sich hier",
+"batch.soloOn":"Einzeln",
+"batch.soloOff":"Fokus",
+"batch.listToggle":"Routenliste umschalten",
+"news.3_1_8.intro":"Optionale Sackgassen-Einbindung mit Wendesymbol, smartphonefreundliche Auswahl überlappender Routen und radtaugliche OSM-Fußwege auf Karte und in der Abdeckung.",
+"news.3_1_8.deadEnds":"Routen- und Zonenplaner können nun optional Sackgassen einbeziehen, sauber am Ende wenden, sie als einzigartige Straßen zählen und jeden Wendepunkt mit einem klaren gelben U-Turn-Symbol auf 2D- und GPU-Karte markieren.",
+"news.3_1_8.trackPicker":"Bessere Mehrfach-Routen-Bedienung am Smartphone: gemeinsame Abschnitte fächern sich wie parallele Linien auf, ein Tipp auf Überschneidungen öffnet ein Auswahlmenü, dazu kommen Vor/Zurück-Schaltflächen, Einzeln-Modus und eine vertikale Liste.",
+"news.3_1_8.bikeFootpaths":"Radtaugliche OSM-Fußwege, Parkwege, Fußgängerzonen und Radwege (ohne Treppen, Gehwege und Fahrradverbote) werden nun grün gestrichelt auf der Karte angezeigt, beim Rad-/E-Bike-Routing genutzt und als einzigartige Strecken gezählt."
 }

@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Zichtbare tram-bijwagens met dynamische koppeling, betrouwbare routeplanning vanaf thuis in doodlopende straten en optionele anonieme prestatielogs.",
 "news.3_1_7.tramTrailer":"Tram-bijwagens (Beiwagen) blijven nu zichtbaar achter 3D GLB-motorwagens, met dynamische Scharfenberg-koppelstang, beglaasde kopwanden in huisstijl, achterste lijndisplay, gesynchroniseerde perrondeuren en ruimere achtervolgingscamera.",
 "news.3_1_7.homeRoutes":"Fouten bij routeplanning vanaf thuis in doodlopende straten, bij geïsoleerde opritten of met veilige fiets-, helling- en chill-terugwegopties verholpen; Stad 50 km slaat ook verkeerde gelijknamige stadspolygonen over.",
-"news.3_1_7.perfLog":"Optioneel anoniem prestatielogboek toegevoegd in Instellingen → Weergave (standaard uit; geen apparaat-, OS-, GPU-, IP-, GPS- of adresgegevens) met knoppen Kopiëren voor Issue en .md opslaan."
+"news.3_1_7.perfLog":"Optioneel anoniem prestatielogboek toegevoegd in Instellingen → Weergave (standaard uit; geen apparaat-, OS-, GPU-, IP-, GPS- of adresgegevens) met knoppen Kopiëren voor Issue en .md opslaan.",
+"tourIncludeDeadEnds":"Doodlopende straten opnemen (met keren)",
+"zone.includeDeadEnds":"Doodlopende straten (met keren)",
+"batch.overlapTitle":"{n} routes overlappen hier",
+"batch.soloOn":"Alleen deze",
+"batch.soloOff":"Focus",
+"batch.listToggle":"Routelijst tonen",
+"news.3_1_8.intro":"Optioneel doodlopende straten met keersymbool, smartphonevriendelijke keuze bij overlappende routes en fietsbare OSM-voetpaden op de kaart en in unieke dekking.",
+"news.3_1_8.deadEnds":"Routeplanners kunnen optioneel doodlopende straten meenemen, aan het einde keren en ze als unieke straten tellen, gemarkeerd met een duidelijk geel U-bochtsymbool op 2D- en GPU-kaarten.",
+"news.3_1_8.trackPicker":"Verbeterde routekeuze op smartphones: gedeelde stukken waaieren parallel uit, tikken op overlap opent een keuzemenu en de balk biedt Vorige/Volgende, Solo-modus en een verticale lijst.",
+"news.3_1_8.bikeFootpaths":"Fietsbare OSM-voetpaden, parkpaden, voetgangerszones en fietspaden (zonder trappen, stoepen of fietsverboden) toegevoegd met groene stippellijnen, fietsrouting en opname in unieke dekking."
 }

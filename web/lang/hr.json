@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Vidljive tramvajske prikolice s dinamičkom spojnicom, pouzdano planiranje ruta od kuće iz slijepih ulica i neobavezni anonimni zapisi performansi.",
 "news.3_1_7.tramTrailer":"Tramvajske prikolice (Beiwagen) sada ostaju vidljive uz 3D GLB motorna kola, s dinamičkom Scharfenberg spojnicom, ostakljenim čelima u boji flote, stražnjim prikazom linije, sinkroniziranim vratima uz peron i širom vanjskom kamerom.",
 "news.3_1_7.homeRoutes":"Ispravljeni problemi planiranja ruta pri polasku od kuće iz slijepih ulica, pokraj izoliranih prilaza ili uz uključene opcije sigurnosti bicikla, uspona i laganog povratka; Grad 50 km također preskače pogrešne istoimene poligone.",
-"news.3_1_7.perfLog":"Dodan je neobavezni anonimni zapis performansi u Postavke → Prikaz (isključen po zadanim postavkama; bez podataka o uređaju, OS-u, GPU-u, IP-u, GPS-u ili adresama) s gumbima Kopiraj za Issue i Spremi .md."
+"news.3_1_7.perfLog":"Dodan je neobavezni anonimni zapis performansi u Postavke → Prikaz (isključen po zadanim postavkama; bez podataka o uređaju, OS-u, GPU-u, IP-u, GPS-u ili adresama) s gumbima Kopiraj za Issue i Spremi .md.",
+"tourIncludeDeadEnds":"Uključi slijepe ulice (s okretanjem)",
+"zone.includeDeadEnds":"Slijepe ulice (s okretanjem)",
+"batch.overlapTitle":"Ovdje se preklapa {n} ruta",
+"batch.soloOn":"Samo ova",
+"batch.soloOff":"Fokus",
+"batch.listToggle":"Popis ruta",
+"news.3_1_8.intro":"Opcionalno uključivanje slijepih ulica sa simbolom polukružnog okretanja, bolji odabir preklopljenih ruta na mobitelu i biciklistički prohodne OSM pješačke staze na karti i u jedinstvenoj pokrivenosti.",
+"news.3_1_8.deadEnds":"Planeri ruta sada mogu opcijski ući u slijepe ulice, okrenuti se na kraju i ubrojiti ih u jedinstvene ulice uz jasan jantarni simbol okretanja na 2D i GPU karti.",
+"news.3_1_8.trackPicker":"Poboljšan odabir ruta na pametnom telefonu: zajednički dijelovi razmiču se u paralelne trake, dodir na preklapanje otvara izbornik ruta, a traka dodaje Prethodna/Sljedeća, Samo ova i okomiti popis.",
+"news.3_1_8.bikeFootpaths":"Dodane biciklom prohodne OSM pješačke i parkovne staze, pješačke zone i biciklističke staze (bez stepenica, pločnika i zabrana) sa zelenom isprekidanom linijom i ubrojavanjem u jedinstvenu pokrivenost."
 }

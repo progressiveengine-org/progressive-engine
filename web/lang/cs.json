@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Viditelné vlečné vozy tramvaje s dynamickým spřáhlem, spolehlivé plánování tras z domova ve slepých ulicích a volitelné anonymní logy výkonu.",
 "news.3_1_7.tramTrailer":"Vlečné vozy tramvaje (Beiwagen) nyní zůstávají viditelné i s 3D GLB motorovými vozy, s dynamickou spojkou Scharfenberg, prosklenými čely v nátěru, zadním displejem linky, synchronizovanými dveřmi u nástupiště a širší externí kamerou.",
 "news.3_1_7.homeRoutes":"Opraveny chyby plánování tras při startu z domova ve slepé ulici, u izolovaných vjezdů nebo při zapnutých volbách bezpečnosti kola, stoupání a klidného návratu; Město 50 km také přeskakuje chybné stejnojmenné polygony.",
-"news.3_1_7.perfLog":"V Nastavení → Zobrazení přidán volitelný anonymní log výkonu (ve výchozím stavu vypnutý; bez údajů o zařízení, OS, GPU, IP, GPS či adresách) s tlačítky Kopírovat pro Issue a Uložit .md."
+"news.3_1_7.perfLog":"V Nastavení → Zobrazení přidán volitelný anonymní log výkonu (ve výchozím stavu vypnutý; bez údajů o zařízení, OS, GPU, IP, GPS či adresách) s tlačítky Kopírovat pro Issue a Uložit .md.",
+"tourIncludeDeadEnds":"Zahrnout slepé ulice (s otočením)",
+"zone.includeDeadEnds":"Slepé ulice (s otočením)",
+"batch.overlapTitle":"Zde se překrývá {n} tras",
+"batch.soloOn":"Jen tato",
+"batch.soloOff":"Zaměřit",
+"batch.listToggle":"Seznam tras",
+"news.3_1_8.intro":"Volitelné zahrnutí slepých ulic se symbolem otočení, mobilní výběr překrývajících se tras a sjízdné pěší cesty OSM pro kolo v mapě i v unikátním pokrytí.",
+"news.3_1_8.deadEnds":"Plánovače tras mohou volitelně zajíždět do slepých ulic, na konci se otočit a započítat je do unikátních ulic s výrazným jantarovým symbolem otočení na 2D i GPU mapě.",
+"news.3_1_8.trackPicker":"Vylepšený výběr tras na mobilu: sdílené úseky se rozestupují do paralelních pruhů, klepnutí na překryv otevře výběrové okno a lišta přidává Předchozí/Další, režim Jen tato a svislý seznam.",
+"news.3_1_8.bikeFootpaths":"Přidány sjízdné pěší stezky, parkové cesty, pěší zóny a cyklostezky OSM (bez schodů, chodníků a zákazů) se zelenou přerušovanou čarou, cyklonavigací a započítáním do unikátního pokrytí."
 }

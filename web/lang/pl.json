@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Widoczne wagony doczepne tramwaju z dynamicznym sprzęgiem, niezawodne planowanie tras spod domu w ślepych uliczkach i opcjonalne anonimowe logi wydajności.",
 "news.3_1_7.tramTrailer":"Wagony doczepne tramwaju (Beiwagen) pozostają teraz widoczne wraz z modelami 3D GLB, z dynamicznym sprzęgiem Scharfenberga, przeszklonymi ścianami czołowymi, tylną tablicą linii, zsynchronizowanymi drzwiami od peronu i szerszą kamerą zewnętrzną.",
 "news.3_1_7.homeRoutes":"Naprawiono błędy wyznaczania tras przy starcie z domu przy ślepej ulicy, obok odizolowanych podwórek lub przy aktywnych opcjach bezpieczeństwa roweru, podjazdów i spokojnego powrotu; Miasto 50 km pomija błędne poligony o tej samej nazwie.",
-"news.3_1_7.perfLog":"Dodano opcjonalny anonimowy log wydajności w Ustawienia → Wyświetlanie (domyślnie wyłączony; bez danych o telefonie, OS, GPU, IP, GPS ani adresach) z przyciskami Kopiuj do Issue i Zapisz .md."
+"news.3_1_7.perfLog":"Dodano opcjonalny anonimowy log wydajności w Ustawienia → Wyświetlanie (domyślnie wyłączony; bez danych o telefonie, OS, GPU, IP, GPS ani adresach) z przyciskami Kopiuj do Issue i Zapisz .md.",
+"tourIncludeDeadEnds":"Uwzględniaj ślepe uliczki (z zawracaniem)",
+"zone.includeDeadEnds":"Ślepe uliczki (z zawracaniem)",
+"batch.overlapTitle":"Tutaj nakłada się {n} tras",
+"batch.soloOn":"Tylko ta",
+"batch.soloOff":"Skupienie",
+"batch.listToggle":"Lista tras",
+"news.3_1_8.intro":"Opcjonalne uwzględnianie ślepych uliczek z symbolem zawracania, wygodny wybór nakładających się tras na smartfonie oraz przejezdne rowerem ścieżki piesze OSM na mapie i w unikalnym pokryciu.",
+"news.3_1_8.deadEnds":"Planery tras mogą opcjonalnie wjeżdżać w ślepe uliczki, zawracać na ich końcu i zaliczać je do unikalnych ulic, oznaczając każdy punkt zawracania wyraźnym bursztynowym symbolem U-turn na mapie 2D i GPU.",
+"news.3_1_8.trackPicker":"Ulepszono wybór tras na smartfonie: wspólne odcinki rozsuwają się równolegle, dotknięcie nakładania otwiera wygodną listę wyboru, a dolny pasek ma przyciski Poprzednia/Następna, tryb Tylko ta i pionową listę.",
+"news.3_1_8.bikeFootpaths":"Dodano przejezdne rowerem ścieżki piesze, parkowe, deptaki i drogi rowerowe OSM (bez schodów, chodników i zakazów) rysowane zieloną przerywaną linią oraz wliczane w unikalne pokrycie."
 }

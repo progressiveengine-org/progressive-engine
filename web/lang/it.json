@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Rimorchi tram visibili con aggancio dinamico, pianificazione affidabile da casa anche in strade chiuse e log prestazionali anonimi opzionali.",
 "news.3_1_7.tramTrailer":"I rimorchi del tram (Beiwagen) restano ora visibili dietro le motrici 3D GLB con barra di aggancio Scharfenberg dinamica, testate vetrate in livrea, display posteriore di linea, porte sincronizzate lato banchina e inquadratura esterna più ampia.",
 "news.3_1_7.homeRoutes":"Risolti gli errori di calcolo percorso partendo da casa in vicoli ciechi, vicino a cortili isolati o con opzioni bici sicura, salite e rientro chill; Città 50 km ignora anche poligoni omonimi errati.",
-"news.3_1_7.perfLog":"Aggiunto un log prestazionale anonimo opzionale in Impostazioni → Schermo (disattivo di default; zero dati su dispositivo, OS, GPU, IP, GPS o indirizzi) con pulsanti Copia per Issue e Salva .md."
+"news.3_1_7.perfLog":"Aggiunto un log prestazionale anonimo opzionale in Impostazioni → Schermo (disattivo di default; zero dati su dispositivo, OS, GPU, IP, GPS o indirizzi) con pulsanti Copia per Issue e Salva .md.",
+"tourIncludeDeadEnds":"Includi strade senza uscita (con inversione)",
+"zone.includeDeadEnds":"Strade senza uscita (con inversione)",
+"batch.overlapTitle":"Qui si sovrappongono {n} percorsi",
+"batch.soloOn":"Solo questo",
+"batch.soloOff":"Focus",
+"batch.listToggle":"Elenco percorsi",
+"news.3_1_8.intro":"Inclusione opzionale di vicoli ciechi con simbolo di inversione a U, scelta mobile dei percorsi sovrapposti e sentieri pedonali ciclabili OSM sulla mappa e nella copertura unica.",
+"news.3_1_8.deadEnds":"I pianificatori possono includere vicoli ciechi, invertire la marcia in fondo e contarli tra le strade uniche, mostrando un chiaro badge ambra di inversione a U su mappe 2D e GPU.",
+"news.3_1_8.trackPicker":"Selezione multi-percorso migliorata su smartphone: i tratti condivisi si separano in bande parallele, toccare una sovrapposizione apre un selettore rapido e la barra aggiunge Precedente/Successivo, modalità Solo e lista verticale.",
+"news.3_1_8.bikeFootpaths":"Aggiunti percorsi pedonali, viali nei parchi, aree pedonali e piste ciclabili OSM percorribili in bici (escluse scale, marciapiedi e divieti) con tratteggio verde smeraldo e inclusione nella copertura unica."
 }

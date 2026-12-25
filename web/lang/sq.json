@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Rimorkio tramvaji të dukshme me lidhëse dinamike, planifikim i besueshëm nga shtëpia në rrugë pa krye dhe regjistra anonimë opsionalë të performancës.",
 "news.3_1_7.tramTrailer":"Rimorkiot e tramvajit (Beiwagen) tani mbeten të dukshme me vagonët motorikë 3D GLB, me shufër lidhëse dinamike Scharfenberg, skaje me xham, tabelë të pasme linje, dyer të sinkronizuara nga platforma dhe kamerë më të gjerë.",
 "news.3_1_7.homeRoutes":"U rregulluan dështimet e planifikimit kur niset nga shtëpia në një rrugë pa krye, pranë oborreve të izoluara ose me opsionet e sigurisë së biçikletës, pjerrësive dhe kthimit të qetë; Qyteti 50 km anashkalon edhe poligonet e gabuara me të njëjtin emër.",
-"news.3_1_7.perfLog":"U shtua një regjistër anonim opsional i performancës te Cilësimet → Ekrani (i çaktivizuar si parazgjedhje; pa të dhëna pajisjeje, OS, GPU, IP, GPS apo adrese) me butonat Kopjo për Issue dhe Ruaj .md."
+"news.3_1_7.perfLog":"U shtua një regjistër anonim opsional i performancës te Cilësimet → Ekrani (i çaktivizuar si parazgjedhje; pa të dhëna pajisjeje, OS, GPU, IP, GPS apo adrese) me butonat Kopjo për Issue dhe Ruaj .md.",
+"tourIncludeDeadEnds":"Përfshi rrugët qorre (me kthim U)",
+"zone.includeDeadEnds":"Rrugë qorre (me kthim U)",
+"batch.overlapTitle":"Këtu mbivendosen {n} itinerare",
+"batch.soloOn":"Vetëm kjo",
+"batch.soloOff":"Fokus",
+"batch.listToggle":"Lista e itinerareve",
+"news.3_1_8.intro":"Përfshirje opsionale e rrugëve qorre me simbol kthimi U, zgjedhje e lehtë në telefon e itinerareve të mbivendosura dhe shtigje këmbësorësh OSM të kalueshme me biçikletë.",
+"news.3_1_8.deadEnds":"Planifikuesit mund të përfshijnë opsionalisht rrugët qorre, të kthehen në fund dhe t'i numërojnë si rrugë unike, me një simbol të qartë kthimi U në hartat 2D dhe GPU.",
+"news.3_1_8.trackPicker":"Përmirësim i zgjedhjes së itinerareve në celular: segmentet e përbashkëta ndahen paralelisht, prekja e mbivendosjes hap një zgjedhës të shpejtë dhe shiriti shton Para/Pas, modalitetin Solo dhe listë vertikale.",
+"news.3_1_8.bikeFootpaths":"U shtuan shtigje këmbësorësh, rrugë parkesh, zona këmbësorësh dhe pista biçikletash OSM të kalueshme me biçikletë (pa shkallë, trotuare dhe ndalime) me vija të gjelbra të ndërprera dhe mbulim unik."
 }

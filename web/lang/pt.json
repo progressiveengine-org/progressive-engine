@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Reboques de elétrico visíveis com engate dinâmico, planeamento fiável a partir de casa em ruas sem saída e registos de desempenho anónimos opcionais.",
 "news.3_1_7.tramTrailer":"Os reboques de elétrico (Beiwagen) permanecem agora visíveis junto às unidades 3D GLB, com barra de engate Scharfenberg dinâmica, extremidades envidraçadas, painel traseiro de linha, portas sincronizadas do lado da plataforma e câmara externa mais ampla.",
 "news.3_1_7.homeRoutes":"Corrigidas falhas ao planear rotas a partir de casa em ruas sem saída, perto de acessos isolados ou com opções de segurança para bicicleta, subidas e regresso calmo; Cidade 50 km também ignora polígonos homónimos errados.",
-"news.3_1_7.perfLog":"Adicionado registo de desempenho anónimo opcional em Definições → Ecrã (desativado por defeito; sem dados de dispositivo, SO, GPU, IP, GPS ou moradas) com botões Copiar para Issue e Guardar .md."
+"news.3_1_7.perfLog":"Adicionado registo de desempenho anónimo opcional em Definições → Ecrã (desativado por defeito; sem dados de dispositivo, SO, GPU, IP, GPS ou moradas) com botões Copiar para Issue e Guardar .md.",
+"tourIncludeDeadEnds":"Incluir ruas sem saída (com retorno)",
+"zone.includeDeadEnds":"Ruas sem saída (com retorno)",
+"batch.overlapTitle":"{n} rotas sobrepõem-se aqui",
+"batch.soloOn":"Apenas esta",
+"batch.soloOff":"Foco",
+"batch.listToggle":"Lista de rotas",
+"news.3_1_8.intro":"Inclusão opcional de ruas sem saída com símbolo de retorno, seleção móvel de trilhas sobrepostas e caminhos pedonais cicláveis do OSM no mapa e na cobertura única.",
+"news.3_1_8.deadEnds":"Os planeadores podem incluir ruas sem saída, fazer retorno no fim e contá-las como ruas únicas, exibindo um símbolo âmbar de retorno em U nos mapas 2D e GPU.",
+"news.3_1_8.trackPicker":"Seleção multi-rotas melhorada no telemóvel: trechos partilhados separam-se em faixas paralelas, tocar numa sobreposição abre um seletor rápido e a barra inclui Anterior/Seguinte, modo Solo e lista vertical.",
+"news.3_1_8.bikeFootpaths":"Adicionados caminhos pedonais, trilhos de parque, zonas pedonais e ciclovias OSM cicláveis (excluindo escadas, passeios e proibições) com linha verde tracejada e inclusão na cobertura única."
 }

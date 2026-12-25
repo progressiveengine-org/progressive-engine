@@ -3913,5 +3913,15 @@
 "news.3_1_7.intro":"Kereta gandeng trem terlihat dengan kopler dinamis, perencanaan rute dari rumah di jalan buntu lebih andal, dan log performa anonim opsional.",
 "news.3_1_7.tramTrailer":"Gerbong gandeng trem (Beiwagen) kini tetap terlihat bersama unit motor 3D GLB, lengkap dengan batang kopler Scharfenberg dinamis, ujung berkaca sesuai livery, papan rute belakang, pintu sisi peron sinkron, dan kamera luar lebih lebar.",
 "news.3_1_7.homeRoutes":"Memperbaiki kegagalan perencanaan rute saat mulai dari rumah di jalan buntu, dekat halaman terisolasi, atau saat opsi keamanan sepeda, tanjakan, dan pulang santai aktif; Kota 50 km juga melewati poligon kota senama yang salah.",
-"news.3_1_7.perfLog":"Menambahkan log performa anonim opsional di Pengaturan → Tampilan (mati secara default; tanpa data perangkat, OS, GPU, IP, GPS, atau alamat) dengan tombol Salin untuk Issue dan Simpan .md."
+"news.3_1_7.perfLog":"Menambahkan log performa anonim opsional di Pengaturan → Tampilan (mati secara default; tanpa data perangkat, OS, GPU, IP, GPS, atau alamat) dengan tombol Salin untuk Issue dan Simpan .md.",
+"tourIncludeDeadEnds":"Sertakan jalan buntu (dengan putar balik)",
+"zone.includeDeadEnds":"Jalan buntu (dengan putar balik)",
+"batch.overlapTitle":"{n} rute bertumpuk di sini",
+"batch.soloOn":"Hanya ini",
+"batch.soloOff":"Fokus",
+"batch.listToggle":"Daftar rute",
+"news.3_1_8.intro":"Opsi rute jalan buntu dengan simbol putar balik, pemilihan rute bertumpuk ramah ponsel, dan jalur pejalan kaki OSM yang bisa dilalui sepeda di peta serta cakupan unik.",
+"news.3_1_8.deadEnds":"Perencana rute kini dapat menyertakan jalan buntu secara opsional, berputar balik di ujungnya, menghitungnya sebagai jalan unik, dan menandainya dengan ikon putar balik kuning pada peta 2D dan GPU.",
+"news.3_1_8.trackPicker":"Pemilihan banyak rute di ponsel ditingkatkan: segmen bersama dipisah menjadi pita paralel, ketuk area bertumpuk membuka pemilih cepat, ditambah tombol Sebelumnya/Berikutnya, mode Solo, dan daftar vertikal.",
+"news.3_1_8.bikeFootpaths":"Menambahkan jalur pejalan kaki, jalan taman, zona pejalan kaki, dan jalur sepeda OSM yang layak sepeda (tanpa tangga, trotoar, atau larangan sepeda) dengan garis putus hijau dan hitungan cakupan unik."
 }
