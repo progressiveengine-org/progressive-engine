@@ -380,7 +380,8 @@ if(PE_TESTS)
     far_test
     gpx_tracker_test
     pe_geo_mesh_test
-    pe_camera_vfx_spatial_test)
+    pe_camera_vfx_spatial_test
+    pe_input_net_sync_test)
   foreach(t ${PE_TEST_TARGETS})
     add_executable(${t} "${CMAKE_CURRENT_SOURCE_DIR}/tests/${t}.cpp")
     target_compile_definitions(${t} PRIVATE "FS_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
