@@ -38,6 +38,9 @@ class EditCamera {
   static constexpr double kEyeHeight = 1.7;
   static constexpr double kDefaultMinDist = 4.0;
   static constexpr double kDefaultMaxDist = 1500.0;
+  static constexpr double EYE_HEIGHT = kEyeHeight;
+  static constexpr double MIN_DIST = kDefaultMinDist;
+  static constexpr double MAX_DIST = kDefaultMaxDist;
 
   /** Active mode string: `"top"`, `"orbit"`, `"fly"`, or `"walk"`. */
   [[nodiscard]] const char* mode() const noexcept {

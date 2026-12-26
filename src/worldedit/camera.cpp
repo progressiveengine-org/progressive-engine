@@ -4,48 +4,41 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <string>
 
 namespace fs::worldedit {
 
 namespace {
 constexpr double kPi = 3.14159265358979323846;
-constexpr double kMinPitch = 0.08;
-constexpr double kMaxPitch = 1.54;
-constexpr double kFlyMinPitch = -1.2;
-constexpr double kFlyMaxPitch = 1.3;
+constexpr double kMinPitch = 0.12;
+constexpr double kMaxPitch = 1.5;
+constexpr double kFlyMinPitch = -1.3;
+constexpr double kFlyMaxPitch = 1.5;
 }  // namespace
 
 void EditCamera::setMode(const char* name) {
-  if (!name) return;
-  const bool wantTop = std::strcmp(name, "top") == 0;
-  const bool wantFly = std::strcmp(name, "fly") == 0;
-  const bool wantWalk = std::strcmp(name, "walk") == 0;
-  const bool wantFree = wantFly || wantWalk;
-  const bool wasFree = (fly || walk) && !top;
-
-  if (wantFree && !wasFree) {
-    double ex = 0.0, ey = 0.0, ez = 0.0;
-    eye(ex, ey, ez);
-    top = false;
-    fly = true;
-    walk = wantWalk;
-    setEye(ex, ey, ez, yaw, wantWalk ? 0.0 : std::clamp(pitch, kFlyMinPitch, kFlyMaxPitch));
-    return;
-  }
-
-  top = wantTop;
-  fly = wantFree;
-  walk = wantWalk;
-  if (!fly) {
-    pitch = std::clamp(pitch, kMinPitch, kMaxPitch);
-    dist = std::clamp(dist, minDist, maxDist);
+  const std::string to = name ? name : "";
+  double ex = 0.0, ey = 0.0, ez = 0.0;
+  eye(ex, ey, ez);
+  const bool wasFree = fly || walk;
+  top = (to == "top");
+  walk = (to == "walk");
+  fly = (to == "fly") || walk;
+  if (fly) {
+    if (!wasFree) dist = std::clamp(dist, std::max(minDist, 8.0), std::min(maxDist, 30.0));
+    setEye(ex, ey, ez, yaw, pitch);
+  } else if (wasFree) {
+    pitch = std::clamp(pitch, 0.35, 1.35);
+    dist = std::clamp(dist * 3.0, std::max(minDist, 12.0), std::min(maxDist, 250.0));
   }
 }
 
 void EditCamera::setEye(double ex, double ey, double ez, double yawTo, double pitchDown) {
   yaw = yawTo;
-  pitch = (fly && !top) ? std::clamp(pitchDown, kFlyMinPitch, kFlyMaxPitch)
-                        : std::clamp(pitchDown, kMinPitch, kMaxPitch);
+  if (!top) {
+    pitch = (fly || walk) ? std::clamp(pitchDown, kFlyMinPitch, kFlyMaxPitch)
+                          : std::clamp(pitchDown, kMinPitch, kMaxPitch);
+  }
   const double p = pitchNow();
   const double flat = dist * std::cos(p);
   x = ex - std::sin(yaw) * flat;
@@ -57,15 +50,23 @@ void EditCamera::lookAt(double px, double py, double pz, double ex, double ey, d
   x = px;
   y = py;
   z = pz;
-  const double dx = ex - px;
-  const double dy = ey - py;
-  const double dz = ez - pz;
-  const double d = std::sqrt(dx * dx + dy * dy + dz * dz);
-  if (d > 1e-6) {
+  const double dx = px - ex;
+  const double dy = py - ey;
+  const double dz = pz - ez;
+  const double flat = std::hypot(dx, dz);
+  const double d = std::hypot(flat, dy);
+  if (d > 2.0 && d < 600.0 && dy < -0.5) {
+    dist = std::clamp(d, std::max(minDist, 12.0), std::min(maxDist, 250.0));
+    yaw = std::atan2(-dx, -dz);
+    pitch = std::clamp(std::atan2(-dy, flat), 0.35, 1.35);
+  } else if (minDist < 1.0 && d > 1e-6) {
     dist = std::clamp(d, minDist, maxDist);
-    yaw = std::atan2(dx, dz);
-    const double flat = std::hypot(dx, dz);
-    pitch = std::clamp(std::atan2(dy, flat), kMinPitch, kMaxPitch);
+    yaw = std::atan2(-dx, -dz);
+    pitch = std::clamp(std::atan2(-dy, flat), kMinPitch, kMaxPitch);
+  } else {
+    dist = 60.0;
+    yaw = 0.6;
+    pitch = 0.9;
   }
 }
 
@@ -78,7 +79,7 @@ void EditCamera::setTop(bool on) {
 }
 
 void EditCamera::drag(double dx, double dy, double aspect) {
-  (void)aspect;
+  const double a = (aspect > 0.0 && std::isfinite(aspect)) ? aspect : 1.0;
   if (top) {
     pan(dx, dy);
     return;
@@ -86,16 +87,28 @@ void EditCamera::drag(double dx, double dy, double aspect) {
   if (fly) {
     double ex = 0.0, ey = 0.0, ez = 0.0;
     eye(ex, ey, ez);
-    const double nextYaw = yaw - dx * 2.2;
-    const double nextPitch = std::clamp(pitch + dy * 1.8, kFlyMinPitch, kFlyMaxPitch);
-    setEye(ex, ey, ez, nextYaw, nextPitch);
+    setEye(ex, ey, ez, yaw + dx * 1.8 * a, pitch - dy * 1.6);
     return;
   }
-  yaw -= dx * 2.6;
-  pitch = std::clamp(pitch + dy * 2.2, kMinPitch, kMaxPitch);
+  yaw -= dx * 3.2 * a;
+  pitch = std::clamp(pitch + dy * 2.4, kMinPitch, kMaxPitch);
 }
 
 void EditCamera::pan(double dx, double dy) {
+  if (fly && !top) {
+    const double reach = walk ? 14.0 : std::max(6.0, dist);
+    const double rx = std::cos(yaw);
+    const double rz = -std::sin(yaw);
+    x -= rx * dx * reach;
+    z -= rz * dx * reach;
+    if (walk) {
+      x += -std::sin(yaw) * dy * reach;
+      z += -std::cos(yaw) * dy * reach;
+    } else {
+      y += dy * reach;
+    }
+    return;
+  }
   const double span = 2.0 * dist * std::tan(fov() * 0.5 * kPi / 180.0);
   const double fwd = dy * span / std::max(0.35, std::sin(pitchNow()));
   const double right = -dx * span;
