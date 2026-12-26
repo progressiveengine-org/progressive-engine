@@ -96,6 +96,7 @@ void testTrailers() {
   trailer.coupleBehind(truck);
   assert(trailer.coupled);
   assert(near(trailer.articulation, 0.0, 1e-5));
+  const double startTrailerZ = trailer.z;
 
   DriverInput in;
   in.ignition = true;
@@ -106,7 +107,7 @@ void testTrailers() {
     trailer.step(1.0 / 60.0, truck, in);
   }
   assert(truck.speed > 3.0);
-  assert(trailer.z < 0.0);
+  assert(trailer.z < startTrailerZ - 1.0);
 
   SemiTrailer semi(SEMI_TRAILER, ground);
   semi.coupleBehind(truck);
