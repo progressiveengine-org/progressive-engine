@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// LINK: geo reality engine spatial core platform
+// LINK: geo reality engine spatial net core platform i18n
 /**
  * Standalone unit tests for Progressive Engine's migrated geodetic (`pe_geo`),
  * procedural geometry (`engine/earcut.h`, `engine/meshacc.h`), streaming archive
@@ -18,6 +18,7 @@
 #include "engine/meshacc.h"
 #include "geo/proj.h"
 #include "geo/utm.h"
+#include "net/client.h"
 #include "spatial/seggrid.h"
 #include "spatial/sparse.h"
 
@@ -153,6 +154,16 @@ int main() {
     check(cell != nullptr && cell->codes.size() == 1u && cell->codes[0] == 12345, "SegGrid inserts and queries cell");
     sg.removeBox(0.0, 0.0, 50.0, 10.0, 12345);
     check(sg.cellAt(10.0, 5.0) == nullptr, "SegGrid erases emptied cells on removeBox");
+  }
+
+  // 6. net/client URL normalisation & token validation
+  {
+    check(net::validToken("abc12345_token-01") && !net::validToken("short") && !net::validToken("bad space token"),
+          "net::validToken validates token format");
+    const auto u1 = net::normaliseServerUrl("https://example.org/");
+    const auto u2 = net::normaliseServerUrl("localhost:8080");
+    check(u1.has_value() && *u1 == "https://example.org" && u2.has_value() && *u2 == "http://localhost:8080",
+          "net::normaliseServerUrl normalizes HTTPS and localhost addresses");
   }
 
   std::printf("pe_geo_mesh_test: ok (%d checks)\n", gChecks);

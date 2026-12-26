@@ -248,12 +248,12 @@ target_link_libraries(pe_i18n PUBLIC pe_core pe_platform)
 target_link_libraries(pe_audio PUBLIC pe_core pe_platform)
 target_link_libraries(pe_input PUBLIC pe_core pe_platform)
 target_link_libraries(pe_spatial PUBLIC pe_core pe_engine)
-target_link_libraries(pe_net PUBLIC pe_core pe_platform)
+target_link_libraries(pe_net PUBLIC pe_core pe_platform pe_i18n)
 target_link_libraries(pe_worldedit PUBLIC pe_core pe_platform pe_engine pe_spatial)
 target_link_libraries(pe_physics PUBLIC pe_core)
 target_link_libraries(pe_water PUBLIC pe_core pe_platform pe_engine)
-target_link_libraries(pe_geo PUBLIC pe_core)
-target_link_libraries(pe_reality PUBLIC pe_core pe_platform pe_geo)
+target_link_libraries(pe_geo PUBLIC pe_core pe_platform)
+target_link_libraries(pe_reality PUBLIC pe_core pe_platform pe_engine pe_geo)
 if(WIN32)
   target_link_libraries(pe_net PUBLIC ws2_32)
 endif()
@@ -373,6 +373,7 @@ if(PE_TESTS)
     sierra_water_gpu_test
     aerial_test
     far_test
+    gpx_tracker_test
     pe_geo_mesh_test)
   foreach(t ${PE_TEST_TARGETS})
     add_executable(${t} "${CMAKE_CURRENT_SOURCE_DIR}/tests/${t}.cpp")
