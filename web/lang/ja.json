@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"袋小路の組み込みを初期状態でオンにし、「市内50km」バー・ゾーンタブ・ルートタブに目立つアンバー色の切替ボタンを配置しました。",
 "news.3_1_9.buildingAddress":"地図上の建物をタップすると輪郭が強調表示され、通り名と番地（ローカル住所とオンライン逆ジオコーディング対応）およびコピーボタンが表示されます。",
 "news.3_1_9.menuCamera":"メインメニューのカメラが3Dで建物・屋根・樹木を検知して回避するようになり、Baunatal ZOBなどに停車中の路面電車が常に美しく映ります。",
-"news.3_1_9.tramTrailerGlb":"DriveSim Transit DUEWAG NGT 6Cと同じデザイン言語で低床3D GLB付随車（Beiwagen）をモデリング。スライドドア、操舵台車、客室インテリア、動的LED行先表示を備えています。"
+"news.3_1_9.tramTrailerGlb":"DriveSim Transit DUEWAG NGT 6Cと同じデザイン言語で低床3D GLB付随車（Beiwagen）をモデリング。スライドドア、操舵台車、客室インテリア、動的LED行先表示を備えています。",
+"batch.alreadyGenerated":"作成済み · {days}ルート · {km}",
+"batch.reopenBtn":"ルート ({n})",
+"batch.deadEndsInstant":"袋小路を即座に更新しました",
+"batch.deadEndsUpdating":"袋小路を更新中…",
+"planStage.net":"道路ネットワークを読み込み中…",
+"planStage.boundary":"市区町村の境界を取得中…",
+"planStage.osm":"歩道・自転車道を読み込み中…",
+"planStage.routing":"ルート #{cur} / ~{est}",
+"planStage.mopup":"残りの道路をカバー中 (#{cur})…",
+"planStage.deadends":"袋小路を更新中 (#{cur}/{est})…",
+"planStage.tourGraph":"道路網を解析中…",
+"planStage.tourOptimizing":"ユニークルートを最適化中…"
 }

@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"L’inclusione dei vicoli ciechi è ora attiva per impostazione predefinita con pulsanti ambra ben evidenti nella barra Città 50 km e nelle schede Zona e Percorso.",
 "news.3_1_9.buildingAddress":"Toccando un edificio sulla mappa ne viene evidenziata la sagoma, viene mostrato l’indirizzo con numero civico (da archivio locale con riserva online) e un pulsante Copia.",
 "news.3_1_9.menuCamera":"La telecamera del menu principale ora evita edifici, pensiline e alberi in 3D così i tram in stazioni come Baunatal ZOB restano sempre ben visibili.",
-"news.3_1_9.tramTrailerGlb":"È stato modellato un rimorchio tram a pianale ribassato 3D GLB nello stile DriveSim Transit DUEWAG NGT 6C con porte scorrevoli animate, carrelli sterzanti, interni e display LED dinamici."
+"news.3_1_9.tramTrailerGlb":"È stato modellato un rimorchio tram a pianale ribassato 3D GLB nello stile DriveSim Transit DUEWAG NGT 6C con porte scorrevoli animate, carrelli sterzanti, interni e display LED dinamici.",
+"batch.alreadyGenerated":"Già generato · {days} percorsi · {km}",
+"batch.reopenBtn":"Percorsi ({n})",
+"batch.deadEndsInstant":"Strade senza uscita aggiornate all'istante",
+"batch.deadEndsUpdating":"Aggiornamento strade senza uscita…",
+"planStage.net":"Caricamento rete stradale…",
+"planStage.boundary":"Calcolo confini della città…",
+"planStage.osm":"Caricamento sentieri e piste ciclabili…",
+"planStage.routing":"Percorso #{cur} / ~{est}",
+"planStage.mopup":"Copertura strade rimanenti (#{cur})…",
+"planStage.deadends":"Aggiornamento strade senza uscita (#{cur}/{est})…",
+"planStage.tourGraph":"Analisi rete stradale…",
+"planStage.tourOptimizing":"Ottimizzazione percorso unico…"
 }

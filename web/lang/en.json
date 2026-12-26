@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"Dead-end street coverage is now enabled by default and exposed via prominent amber toggle pills in the City 50 km floating bar, Zone panel, and Route tab.",
 "news.3_1_9.buildingAddress":"Tapping any building on the map now highlights its footprint and displays its exact street and house number (from local map addresses with online reverse-geocoding fallback) plus a one-tap Copy button.",
 "news.3_1_9.menuCamera":"Replaced blind circular main-menu orbiting with a 3D obstacle-aware showcase camera that avoids buildings, canopies, and trees so trams at stations like Baunatal ZOB stay clearly framed.",
-"news.3_1_9.tramTrailerGlb":"Modeled a matching 3D GLB low-floor tram trailer car (Beiwagen) in the DriveSim Transit DUEWAG NGT 6C style with animated sliding doors, steering bogies, low-floor salon interior, and live LED destination displays."
+"news.3_1_9.tramTrailerGlb":"Modeled a matching 3D GLB low-floor tram trailer car (Beiwagen) in the DriveSim Transit DUEWAG NGT 6C style with animated sliding doors, steering bogies, low-floor salon interior, and live LED destination displays.",
+"batch.alreadyGenerated":"Already generated · {days} routes · {km}",
+"batch.reopenBtn":"Routes ({n})",
+"batch.deadEndsInstant":"Dead-ends updated instantly",
+"batch.deadEndsUpdating":"Updating dead-ends…",
+"planStage.net":"Loading road network…",
+"planStage.boundary":"Resolving city boundary…",
+"planStage.osm":"Loading footpaths & cycleways…",
+"planStage.routing":"Route #{cur} / ~{est}",
+"planStage.mopup":"Covering remaining streets (#{cur})…",
+"planStage.deadends":"Updating dead-ends (#{cur}/{est})…",
+"planStage.tourGraph":"Analyzing street network…",
+"planStage.tourOptimizing":"Optimizing unique route…"
 }

@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"Chế độ đi qua đường cụt nay bật mặc định với nút hổ phách nổi bật ngay trên thanh Thành phố 50 km, thẻ Khu vực và thẻ Lộ trình.",
 "news.3_1_9.buildingAddress":"Chạm vào bất kỳ ngôi nhà nào trên bản đồ sẽ làm nổi bật khung nhà, hiển thị tên đường và số nhà chính xác (từ dữ liệu cục bộ kèm dự phòng trực tuyến) cùng nút sao chép.",
 "news.3_1_9.menuCamera":"Camera menu chính nay nhận diện 3D tòa nhà, mái che và cây cối để chọn góc quay thoáng, giúp tàu điện tại Baunatal ZOB luôn rõ nét trong khung hình.",
-"news.3_1_9.tramTrailerGlb":"Đã dựng mô hình toa rơ-moóc tàu điện sàn thấp 3D GLB đồng bộ phong cách DriveSim Transit DUEWAG NGT 6C với cửa trượt động, giá chuyển hướng, nội thất khoang khách và bảng LED trực tiếp."
+"news.3_1_9.tramTrailerGlb":"Đã dựng mô hình toa rơ-moóc tàu điện sàn thấp 3D GLB đồng bộ phong cách DriveSim Transit DUEWAG NGT 6C với cửa trượt động, giá chuyển hướng, nội thất khoang khách và bảng LED trực tiếp.",
+"batch.alreadyGenerated":"Đã tạo sẵn · {days} tuyến · {km}",
+"batch.reopenBtn":"Tuyến ({n})",
+"batch.deadEndsInstant":"Đã cập nhật đường cụt ngay lập tức",
+"batch.deadEndsUpdating":"Đang cập nhật đường cụt…",
+"planStage.net":"Đang tải mạng lưới đường…",
+"planStage.boundary":"Đang xác định ranh giới thành phố…",
+"planStage.osm":"Đang tải đường đi bộ và xe đạp…",
+"planStage.routing":"Tuyến #{cur} / ~{est}",
+"planStage.mopup":"Phủ các đoạn đường còn lại (#{cur})…",
+"planStage.deadends":"Cập nhật đường cụt (#{cur}/{est})…",
+"planStage.tourGraph":"Đang phân tích mạng lưới đường…",
+"planStage.tourOptimizing":"Đang tối ưu hóa tuyến đường độc nhất…"
 }

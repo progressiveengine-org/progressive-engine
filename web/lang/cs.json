@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"Zahrnutí slepých ulic je nyní výchozí a snadno dostupné přes výrazná jantarová tlačítka v liště Město 50 km i na kartách Zóna a Trasa.",
 "news.3_1_9.buildingAddress":"Klepnutím na libovolný dům na mapě se zvýrazní jeho obrys, zobrazí přesná ulice a číslo popisné (z lokálních dat s online zálohou) a tlačítko pro kopírování.",
 "news.3_1_9.menuCamera":"Kamera v hlavním menu nyní v 3D respektuje budovy, přístřešky i stromy a volí volný výhled, aby tramvaje například na Baunatal ZOB zůstaly vždy v záběru.",
-"news.3_1_9.tramTrailerGlb":"Vymodelován byl 3D GLB nízkopodlažní tramvajový vlečný vůz ve stylu DriveSim Transit DUEWAG NGT 6C s posuvnými dveřmi, otočnými podvozky, interiérem a živým LED panelem."
+"news.3_1_9.tramTrailerGlb":"Vymodelován byl 3D GLB nízkopodlažní tramvajový vlečný vůz ve stylu DriveSim Transit DUEWAG NGT 6C s posuvnými dveřmi, otočnými podvozky, interiérem a živým LED panelem.",
+"batch.alreadyGenerated":"Již vygenerováno · {days} tras · {km}",
+"batch.reopenBtn":"Trasy ({n})",
+"batch.deadEndsInstant":"Slepé ulice okamžitě aktualizovány",
+"batch.deadEndsUpdating":"Aktualizace slepých ulic…",
+"planStage.net":"Načítání silniční sítě…",
+"planStage.boundary":"Zjišťování hranic města…",
+"planStage.osm":"Načítání stezek a cyklostezek…",
+"planStage.routing":"Trasa #{cur} / ~{est}",
+"planStage.mopup":"Pokrytí zbývajících ulic (#{cur})…",
+"planStage.deadends":"Aktualizace slepých ulic (#{cur}/{est})…",
+"planStage.tourGraph":"Analýza uliční sítě…",
+"planStage.tourOptimizing":"Optimalizace jedinečné trasy…"
 }

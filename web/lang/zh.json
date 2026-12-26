@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"尽头路覆盖现已默认开启，并在「城市 50 公里」浮动栏、区域页与路线页提供醒目的琥珀色快捷开关。",
 "news.3_1_9.buildingAddress":"点击地图上的任意建筑即可高亮其轮廓并显示精确街道和门牌号（本地地址库结合在线逆地理编码），附带一键复制按钮。",
 "news.3_1_9.menuCamera":"主菜单镜头现具备 3D 避障能力，会自动避开建筑、雨棚和树木，确保停在 Baunatal ZOB 等站点的电车始终清晰居中。",
-"news.3_1_9.tramTrailerGlb":"按 DriveSim Transit DUEWAG NGT 6C 风格新建了低地板 3D GLB 电车拖车（Beiwagen），带有可动塞拉门、转向架、客室座椅与实时 LED 路线牌。"
+"news.3_1_9.tramTrailerGlb":"按 DriveSim Transit DUEWAG NGT 6C 风格新建了低地板 3D GLB 电车拖车（Beiwagen），带有可动塞拉门、转向架、客室座椅与实时 LED 路线牌。",
+"batch.alreadyGenerated":"已生成 · {days} 条路线 · {km}",
+"batch.reopenBtn":"路线 ({n})",
+"batch.deadEndsInstant":"死胡同已即时更新",
+"batch.deadEndsUpdating":"正在更新死胡同…",
+"planStage.net":"正在加载路网…",
+"planStage.boundary":"正在解析城市边界…",
+"planStage.osm":"正在加载步行道与自行车道…",
+"planStage.routing":"路线 #{cur} / ~{est}",
+"planStage.mopup":"正在覆盖剩余道路 (#{cur})…",
+"planStage.deadends":"正在更新死胡同 (#{cur}/{est})…",
+"planStage.tourGraph":"正在分析街道网络…",
+"planStage.tourOptimizing":"正在优化不重复路线…"
 }

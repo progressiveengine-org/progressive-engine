@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"L’inclusion des impasses est désormais activée par défaut via des boutons ambre très visibles dans la barre Ville 50 km, l’onglet Zone et l’onglet Itinéraire.",
 "news.3_1_9.buildingAddress":"Toucher un bâtiment sur la carte met en évidence son empreinte et affiche la rue et le numéro exacts (depuis l’index local avec géocodage inverse en ligne en secours) ainsi qu’un bouton Copier.",
 "news.3_1_9.menuCamera":"La caméra du menu principal évite désormais en 3D les bâtiments, auvents et arbres afin que les tramways à Baunatal ZOB restent toujours parfaitement visibles.",
-"news.3_1_9.tramTrailerGlb":"Une remorque de tramway à plancher bas 3D GLB assortie au style DriveSim Transit DUEWAG NGT 6C a été modélisée, avec portes coulissantes animées, bogies directeurs, intérieur et girouettes LED dynamiques."
+"news.3_1_9.tramTrailerGlb":"Une remorque de tramway à plancher bas 3D GLB assortie au style DriveSim Transit DUEWAG NGT 6C a été modélisée, avec portes coulissantes animées, bogies directeurs, intérieur et girouettes LED dynamiques.",
+"batch.alreadyGenerated":"Déjà généré · {days} trajets · {km}",
+"batch.reopenBtn":"Trajets ({n})",
+"batch.deadEndsInstant":"Impasses mises à jour instantanément",
+"batch.deadEndsUpdating":"Mise à jour des impasses…",
+"planStage.net":"Chargement du réseau routier…",
+"planStage.boundary":"Résolution des limites de la ville…",
+"planStage.osm":"Chargement des sentiers et pistes cyclables…",
+"planStage.routing":"Trajet #{cur} / ~{est}",
+"planStage.mopup":"Couverture des rues restantes (#{cur})…",
+"planStage.deadends":"Mise à jour des impasses (#{cur}/{est})…",
+"planStage.tourGraph":"Analyse du réseau de rues…",
+"planStage.tourOptimizing":"Optimisation du parcours unique…"
 }

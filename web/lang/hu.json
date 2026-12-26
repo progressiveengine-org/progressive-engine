@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"A zsákutcák bevonása mostantól alapértelmezetten aktív, és feltűnő borostyán gyorskapcsolót kapott a Város 50 km sávban, a Zóna és az Útvonal lapon.",
 "news.3_1_9.buildingAddress":"A térképen egy épületre koppintva kiemelődik az alaprajza, megjelenik a pontos utca és házszám (helyi adatbázisból vagy online tartalékkal) és másolás gomb.",
 "news.3_1_9.menuCamera":"A főmenü kamerája mostantól 3D-ben kerüli az épületeket, előtetőket és fákat, így a villamosok például a Baunatal ZOB megállóban végig jól láthatók maradnak.",
-"news.3_1_9.tramTrailerGlb":"Elkészült a DriveSim Transit DUEWAG NGT 6C stílusához illeszkedő 3D GLB alacsonypadlós villamos-pótkocsi mozgó tolóajtókkal, forgóvázakkal, utastérrel és élő LED-kijelzőkkel."
+"news.3_1_9.tramTrailerGlb":"Elkészült a DriveSim Transit DUEWAG NGT 6C stílusához illeszkedő 3D GLB alacsonypadlós villamos-pótkocsi mozgó tolóajtókkal, forgóvázakkal, utastérrel és élő LED-kijelzőkkel.",
+"batch.alreadyGenerated":"Már elkészült · {days} útvonal · {km}",
+"batch.reopenBtn":"Útvonalak ({n})",
+"batch.deadEndsInstant":"Zsákutcák azonnal frissítve",
+"batch.deadEndsUpdating":"Zsákutcák frissítése…",
+"planStage.net":"Úthálózat betöltése…",
+"planStage.boundary":"Városhatár meghatározása…",
+"planStage.osm":"Gyalogos- és kerékpárutak betöltése…",
+"planStage.routing":"Útvonal #{cur} / ~{est}",
+"planStage.mopup":"Hátralévő utcák lefedése (#{cur})…",
+"planStage.deadends":"Zsákutcák frissítése (#{cur}/{est})…",
+"planStage.tourGraph":"Utcahálózat elemzése…",
+"planStage.tourOptimizing":"Egyedi útvonal optimalizálása…"
 }

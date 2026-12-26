@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"A inclusão de ruas sem saída agora vem ativa por padrão com botões âmbar bem visíveis na barra Cidade 50 km e nos separadores Zona e Rota.",
 "news.3_1_9.buildingAddress":"Tocar em qualquer edifício no mapa destaca o seu contorno, mostra a rua e o número exatos (de dados locais com alternativa online) e um botão Copiar.",
 "news.3_1_9.menuCamera":"A câmara do menu principal agora evita edifícios, coberturas e árvores em 3D para manter os elétricos em paragens como Baunatal ZOB sempre bem visíveis.",
-"news.3_1_9.tramTrailerGlb":"Foi modelado um reboque de elétrico de piso baixo 3D GLB no estilo DriveSim Transit DUEWAG NGT 6C, com portas deslizantes animadas, bogies direcionais, interior e painéis LED ao vivo."
+"news.3_1_9.tramTrailerGlb":"Foi modelado um reboque de elétrico de piso baixo 3D GLB no estilo DriveSim Transit DUEWAG NGT 6C, com portas deslizantes animadas, bogies direcionais, interior e painéis LED ao vivo.",
+"batch.alreadyGenerated":"Já gerado · {days} rotas · {km}",
+"batch.reopenBtn":"Rotas ({n})",
+"batch.deadEndsInstant":"Ruas sem saída atualizadas na hora",
+"batch.deadEndsUpdating":"Atualizando ruas sem saída…",
+"planStage.net":"Carregando malha viária…",
+"planStage.boundary":"Obtendo limites da cidade…",
+"planStage.osm":"Carregando trilhas e ciclovias…",
+"planStage.routing":"Rota #{cur} / ~{est}",
+"planStage.mopup":"Cobrindo ruas restantes (#{cur})…",
+"planStage.deadends":"Atualizando ruas sem saída (#{cur}/{est})…",
+"planStage.tourGraph":"Analisando rede de ruas…",
+"planStage.tourOptimizing":"Otimizando rota única…"
 }

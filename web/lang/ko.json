@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"막다른 길 포함 옵션이 이제 기본으로 켜지며 도시 50km 바, 구역 탭, 경로 탭에 눈에 띄는 호박색 버튼으로 배치되었습니다.",
 "news.3_1_9.buildingAddress":"지도에서 건물을 탭하면 윤곽이 강조되고 정확한 도로명과 번지(로컬 주소 및 온라인 역지오코딩 지원)와 복사 버튼이 표시됩니다.",
 "news.3_1_9.menuCamera":"메인 메뉴 카메라가 이제 3D 건물, 캐노피, 나무를 피해 열린 시야각을 선택해 Baunatal ZOB 등의 트램이 항상 선명하게 보입니다.",
-"news.3_1_9.tramTrailerGlb":"DriveSim Transit DUEWAG NGT 6C 스타일에 맞춘 저상 3D GLB 트램 트레일러(Beiwagen)를 모델링했습니다. 슬라이딩 도어, 조향 대차, 실내 좌석 및 실시간 LED 행선판을 지원합니다."
+"news.3_1_9.tramTrailerGlb":"DriveSim Transit DUEWAG NGT 6C 스타일에 맞춘 저상 3D GLB 트램 트레일러(Beiwagen)를 모델링했습니다. 슬라이딩 도어, 조향 대차, 실내 좌석 및 실시간 LED 행선판을 지원합니다.",
+"batch.alreadyGenerated":"이미 생성됨 · {days}개 경로 · {km}",
+"batch.reopenBtn":"경로 ({n})",
+"batch.deadEndsInstant":"막다른 길을 즉시 업데이트했습니다",
+"batch.deadEndsUpdating":"막다른 길 업데이트 중…",
+"planStage.net":"도로망 불러오는 중…",
+"planStage.boundary":"도시 경계 확인 중…",
+"planStage.osm":"보행로 및 자전거 도로 불러오는 중…",
+"planStage.routing":"경로 #{cur} / ~{est}",
+"planStage.mopup":"남은 도로 포함 중 (#{cur})…",
+"planStage.deadends":"막다른 길 업데이트 중 (#{cur}/{est})…",
+"planStage.tourGraph":"도로망 분석 중…",
+"planStage.tourOptimizing":"고유 경로 최적화 중…"
 }

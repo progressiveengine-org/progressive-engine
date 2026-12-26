@@ -3934,5 +3934,17 @@
 "news.3_1_9.deadEnds":"Çıkmaz sokakları dâhil etme artık varsayılan olarak açık ve Şehir 50 km çubuğu ile Bölge ve Rota sekmelerinde belirgin kehribar düğmelerle hemen değiştirilebilir.",
 "news.3_1_9.buildingAddress":"Haritada herhangi bir binaya dokunmak binayı vurgular, sokak ve kapı numarasını (yerel veri ve çevrimiçi yedek ile) gösterir ve tek dokunuşla kopyalama düğmesi sunar.",
 "news.3_1_9.menuCamera":"Ana menü kamerası artık 3B binaları, sundurmaları ve ağaçları algılayıp kaçınır; Baunatal ZOB gibi duraklardaki tramvaylar her zaman net görünür.",
-"news.3_1_9.tramTrailerGlb":"DriveSim Transit DUEWAG NGT 6C tasarımına uyumlu alçak tabanlı 3D GLB tramvay römorku (Beiwagen) modellendi: kayar kapılar, yönlenen bojiler, yolcu salonu ve canlı LED tabelalar."
+"news.3_1_9.tramTrailerGlb":"DriveSim Transit DUEWAG NGT 6C tasarımına uyumlu alçak tabanlı 3D GLB tramvay römorku (Beiwagen) modellendi: kayar kapılar, yönlenen bojiler, yolcu salonu ve canlı LED tabelalar.",
+"batch.alreadyGenerated":"Zaten oluşturuldu · {days} rota · {km}",
+"batch.reopenBtn":"Rotalar ({n})",
+"batch.deadEndsInstant":"Çıkmaz sokaklar anında güncellendi",
+"batch.deadEndsUpdating":"Çıkmaz sokaklar güncelleniyor…",
+"planStage.net":"Yol ağı yükleniyor…",
+"planStage.boundary":"Şehir sınırı belirleniyor…",
+"planStage.osm":"Yaya ve bisiklet yolları yükleniyor…",
+"planStage.routing":"Rota #{cur} / ~{est}",
+"planStage.mopup":"Kalan sokaklar kapsanıyor (#{cur})…",
+"planStage.deadends":"Çıkmaz sokaklar güncelleniyor (#{cur}/{est})…",
+"planStage.tourGraph":"Sokak ağı analiz ediliyor…",
+"planStage.tourOptimizing":"Benzersiz rota optimize ediliyor…"
 }
