@@ -3,6 +3,7 @@
  * canvas_fonts.h: the fonts of the native 2D canvas, read with stb_truetype (third_party/plutovg); since 2.5 (lane y)
  * a text is shaped with HarfBuzz and its right-to-left runs ordered as the Unicode Bidirectional Algorithm says (bidi.h).
  */
+#include "core/config.h"
 #include "platform/native/canvas_fonts.h"
 
 #include <algorithm>
@@ -118,6 +119,7 @@ std::string fontDir() {
   if (!fontDirGiven().empty()) return fontDirGiven();
   static const std::string dir = [] {
     std::vector<std::string> places;
+    if (const char* e = std::getenv("PE_FONTS")) places.push_back(e);
     if (const char* e = std::getenv("FAHRSIM_FONTS")) places.push_back(e);
     if (*FS_FONT_DIR) places.push_back(FS_FONT_DIR);
     std::error_code ec;
@@ -131,7 +133,7 @@ std::string fontDir() {
     places.push_back("external/progressive-engine/third_party/fonts");
     for (const std::string& p : places)
       if (std::filesystem::exists(std::filesystem::path(p) / "NotoSans-400.ttf", ec)) return p;
-    std::fprintf(stderr, "fahrsim: the canvas finds no fonts (third_party/fonts; FAHRSIM_FONTS names another folder)\n");
+    std::fprintf(stderr, "%s: the canvas finds no fonts (third_party/fonts; PE_FONTS names another folder)\n", PE_LOG_TAG);
     return std::string();
   }();
   return dir;
@@ -192,7 +194,7 @@ Face* loadFile(FaceFile& f) {
       face->weight = f.weight;
       face->italic = f.italic;
       if (face->load(dir + "/" + f.file, 0)) f.face = std::move(face);
-      else std::fprintf(stderr, "fahrsim: the font %s/%s cannot be read\n", dir.c_str(), f.file.c_str());
+      else std::fprintf(stderr, "%s: the font %s/%s cannot be read\n", PE_LOG_TAG, dir.c_str(), f.file.c_str());
     }
   }
   return f.face.get();

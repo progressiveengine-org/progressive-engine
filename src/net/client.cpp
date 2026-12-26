@@ -323,7 +323,7 @@ Task<bool> ServerClient::connectJob(std::string asked) {
     if (!*alive) co_return false;
     if (asked != url) co_return false;
     std::optional<ServerInfo> got = parseInfo(raw);
-    if (!got) throw ServerError(0, "not_a_server", "This is not a Fahrsim Baunatal server");
+    if (!got) throw ServerError(0, "not_a_server", "This is not a compatible server");
     info = std::move(got);
     me.reset();
     const auto& caps = info->capabilities;

@@ -5,6 +5,7 @@
  * native host's network threads (plat_native: setNetwork); SDL attaches each of them to the
  * Java VM the first time it asks for its JNIEnv, and lets it go when the thread ends.
  */
+#include "core/config.h"
 #include "platform/sdl/sdl_host.h"
 
 #if defined(__ANDROID__)
@@ -34,7 +35,7 @@ bool thrown(JNIEnv* env, const char* what, const std::string& url) {
       } else env->ExceptionClear();
     }
   }
-  std::fprintf(stderr, "fahrsim-sdl: the network (%s) %s: %s\n", what, url.c_str(), why.c_str());
+  std::fprintf(stderr, "%s-sdl: the network (%s) %s: %s\n", PE_LOG_TAG, what, url.c_str(), why.c_str());
   return true;
 }
 

@@ -25,3 +25,7 @@
 #ifndef PE_LOG_TAG
 #define PE_LOG_TAG "pe"
 #endif
+
+#ifndef PE_ANDROID_PACKAGE
+#define PE_ANDROID_PACKAGE "org.progressiveengine.app"
+#endif

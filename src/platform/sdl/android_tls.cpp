@@ -12,6 +12,7 @@
  * socket stays good), what came is kept for readSome().  SDL attaches the thread to the Java VM
  * the first time it asks for its JNIEnv.
  */
+#include "core/config.h"
 #include "platform/sdl/sdl_host.h"
 
 #if defined(__ANDROID__)
@@ -56,7 +57,7 @@ bool thrown(JNIEnv* env, const char* what, jclass quiet = nullptr, bool* wasQuie
     env->DeleteLocalRef(c);
     env->DeleteLocalRef(t);
   }
-  std::fprintf(stderr, "fahrsim-sdl: wss (%s): %s\n", what, why.c_str());
+  std::fprintf(stderr, "%s-sdl: wss (%s): %s\n", PE_LOG_TAG, what, why.c_str());
   return true;
 }
 
@@ -216,7 +217,7 @@ std::unique_ptr<plat::native::NetStream> androidSecureStream(const std::string& 
         verifier, env->GetMethodID(verifierClass, "verify", "(Ljava/lang/String;Ljavax/net/ssl/SSLSession;)Z"), jhost, session);
     if (thrown(env, "verify")) return false;
     if (!matches) {
-      std::fprintf(stderr, "fahrsim-sdl: wss: the certificate is not for %s\n", host.c_str());
+      std::fprintf(stderr, "%s-sdl: wss: the certificate is not for %s\n", PE_LOG_TAG, host.c_str());
       return false;
     }
     // its streams

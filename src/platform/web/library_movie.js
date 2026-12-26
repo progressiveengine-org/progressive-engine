@@ -73,8 +73,9 @@ addToLibrary({
       const header = E(0x1A45DFA3, [
         E(0x4286, U(1)), E(0x42F7, U(1)), E(0x42F2, U(4)), E(0x42F3, U(8)),
         E(0x4282, T('webm')), E(0x4287, U(2)), E(0x4285, U(2))]);
+      const appTag = (typeof Module !== 'undefined' && Module.peAppName) ? Module.peAppName : 'ProgressiveEngine';
       const info = E(0x1549A966, [
-        E(0x2AD7B1, U(1000000)), E(0x4D80, T('DriveSim')), E(0x5741, T('DriveSim')), E(0x4489, FSMOVIE.float64(durationMs))]);
+        E(0x2AD7B1, U(1000000)), E(0x4D80, T(appTag)), E(0x5741, T(appTag)), E(0x4489, FSMOVIE.float64(durationMs))]);
       const tracks = E(0x1654AE6B, [E(0xAE, [
         E(0xD7, U(1)), E(0x73C5, U(1)), E(0x9C, U(0)), E(0x22B59C, T('und')), E(0x86, T(codec)), E(0x83, U(1)),
         E(0xE0, [E(0xB0, U(width)), E(0xBA, U(height))])])]);

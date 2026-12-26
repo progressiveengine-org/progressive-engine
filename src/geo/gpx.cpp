@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+#include "core/config.h"
 #include "geo/gpx.h"
 
 #include <algorithm>
@@ -174,7 +175,7 @@ std::vector<GpxTrackPoint> gpxPointsFromWorldLine(
 std::string serializeGpx(const GpxDocument& doc) {
   std::ostringstream o;
   o << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-    << "<gpx version=\"1.1\" creator=\"DriveSim: Your Streets 3.0.4\" "
+    << "<gpx version=\"1.1\" creator=\"" << PE_APP_TITLE << "\" "
     << "xmlns=\"http://www.topografix.com/GPX/1/1\" "
     << "xmlns:drivesim=\"https://drivesim.org/ns/gpx/1\">\n";
 
@@ -377,7 +378,7 @@ std::string gpxFileName(const std::string& baseTitle) {
     }
   }
   while (!out.empty() && out.back() == '-') out.pop_back();
-  if (out.empty()) out = "drivesim-route";
+  if (out.empty()) out = std::string(PE_LOG_TAG) + "-route";
   if (out.size() < 4 || out.compare(out.size() - 4, 4, ".gpx") != 0) out += ".gpx";
   return out;
 }

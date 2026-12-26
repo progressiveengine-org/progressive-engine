@@ -456,9 +456,9 @@ struct ProvingStreetSummary {
 
 [[nodiscard]] ProvingStreetScenario parseProvingStreetScenario(std::string_view name) noexcept;
 
-class BaunatalProvingStreet3DSolver {
+class ProvingStreet3DSolver {
  public:
-  explicit BaunatalProvingStreet3DSolver(const ProvingStreetConfig& cfg = {});
+  explicit ProvingStreet3DSolver(const ProvingStreetConfig& cfg = {});
 
   void configure(const ProvingStreetConfig& cfg);
   void armIntact();
@@ -473,7 +473,7 @@ class BaunatalProvingStreet3DSolver {
   [[nodiscard]] std::string statusJson() const;
 
  private:
-  void buildBaunatalStreet();
+  void buildProvingStreet();
   void addDent(double lx, double ly, double lz, double depth_m);
 
   ProvingStreetConfig cfg_{};
@@ -488,5 +488,8 @@ class BaunatalProvingStreet3DSolver {
   double initial_heading_rad_ = 0.0;
   double time_s_ = 0.0;
 };
+
+/** Backward-compatible alias for legacy callers. */
+using BaunatalProvingStreet3DSolver = ProvingStreet3DSolver;
 
 }  // namespace pe::physics

@@ -60,6 +60,7 @@
  *     change; in `drawItems()`, `onBeforeRender` bypasses `sameMatConsecutive` and
  *     `onAfterRender` clears `materialId`/`lastProg`/`lastMat` (avoid raw GL in callbacks).
  */
+#include "core/config.h"
 #include "engine/renderer.h"
 #include "platform/plat.h"
 
@@ -278,7 +279,7 @@ GLuint compileStage(GLenum type, const std::string& source, const std::string& w
     glGetShaderiv(sh, GL_INFO_LOG_LENGTH, &len);
     std::string log(static_cast<size_t>(len > 0 ? len : 1), '\0');
     glGetShaderInfoLog(sh, len, nullptr, log.data());
-    std::fprintf(stderr, "fahrsim: the %s shader of %s does not compile:\n%s\n", type == GL_VERTEX_SHADER ? "vertex" : "fragment", what.c_str(), log.c_str());
+    std::fprintf(stderr, "%s: the %s shader of %s does not compile:\n%s\n", PE_LOG_TAG, type == GL_VERTEX_SHADER ? "vertex" : "fragment", what.c_str(), log.c_str());
     // the lines around the first error, numbered
     int errLine = 0;
     size_t e = log.find("0:");
@@ -337,7 +338,7 @@ Program* linkProgram(const std::string& vs, const std::string& fs, const std::st
     glGetProgramiv(p->id, GL_INFO_LOG_LENGTH, &len);
     std::string log(static_cast<size_t>(len > 0 ? len : 1), '\0');
     glGetProgramInfoLog(p->id, len, nullptr, log.data());
-    std::fprintf(stderr, "fahrsim: the program of %s does not link:\n%s\n", what.c_str(), log.c_str());
+    std::fprintf(stderr, "%s: the program of %s does not link:\n%s\n", PE_LOG_TAG, what.c_str(), log.c_str());
     return p;
   }
   p->ok = true;
@@ -1197,7 +1198,7 @@ struct Renderer::Impl {
         }
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE) return;
       }
-      std::fprintf(stderr, "fahrsim: a render target of %d×%d is not complete\n", t.width, t.height);
+      std::fprintf(stderr, "%s: a render target of %d×%d is not complete\n", PE_LOG_TAG, t.width, t.height);
     }
   }
 

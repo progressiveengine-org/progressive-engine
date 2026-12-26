@@ -11,6 +11,7 @@
  * detached worker thread without stalling the GL/UI loop, delivering the fix back on the
  * main thread via plat::native::post().
  */
+#include "core/config.h"
 #include "platform/sdl/sdl_host.h"
 
 #if defined(__ANDROID__)
@@ -61,7 +62,7 @@ struct JniFrame {
 bool clearExc(JNIEnv* env, const char* what) {
   if (!env->ExceptionCheck()) return false;
   env->ExceptionClear();
-  std::fprintf(stderr, "fahrsim-sdl: geo: Java exception in %s\n", what);
+  std::fprintf(stderr, "%s-sdl: geo: Java exception in %s\n", PE_LOG_TAG, what);
   return true;
 }
 

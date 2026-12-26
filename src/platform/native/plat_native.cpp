@@ -30,6 +30,7 @@
 #include "core/js.h"
 #include "platform/native/native.h"
 #include "platform/native/netstream.h"
+#include "core/config.h"
 #include "platform/plat.h"
 
 namespace fs::plat {
@@ -254,7 +255,7 @@ static bool rangeOf(const Request& request, double& a, double& b) {
   static std::atomic<unsigned> count{0};
   std::error_code ec;
   const std::string tmp = (std::filesystem::temp_directory_path(ec) /
-                           ("fahrsim-fetch-" + std::to_string(std::random_device{}()) + "-" + std::to_string(count++)))
+                           (std::string(PE_LOG_TAG) + "-fetch-" + std::to_string(std::random_device{}()) + "-" + std::to_string(count++)))
                               .string();
 #if defined(_WIN32)
   // (Windows' own curl.exe through cmd.exe: double quotes; a %…% that names no variable stays as it is there)

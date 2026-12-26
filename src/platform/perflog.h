@@ -11,6 +11,8 @@
  */
 #pragma once
 
+#include "core/config.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -266,9 +268,9 @@ class PerfLog {
     }
 
     std::ostringstream os;
-    os << "<details>\n<summary>DriveSim Performance Log (v" << appVersion_ << " · " << totalFrames_ << " frames)</summary>\n\n";
+    os << "<details>\n<summary>" << PE_GAME_NAME << " Performance Log (v" << appVersion_ << " · " << totalFrames_ << " frames)</summary>\n\n";
     os << "```text\n";
-    os << "# DriveSim Anonymous Performance Log\n";
+    os << "# " << PE_GAME_NAME << " Anonymous Performance Log\n";
     os << "# Privacy: numeric engine/map timings & counters only — NO device, OS, GPU, screen size, IP, GPS, or address data.\n";
     os << "app_version=" << appVersion_
        << " quality=" << qualityPreset_

@@ -6,6 +6,7 @@
  */
 #include "platform/glhost.h"
 #include "platform/native/canvas_native.h"
+#include "core/config.h"
 #include "platform/native/gl_native.h"
 
 #include <cstdio>
@@ -63,7 +64,7 @@ void makeBuffers(int width, int height) {
   glBindFramebuffer(GL_FRAMEBUFFER, h.fbo);
   glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, h.color, 0);
   glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, h.depth);
-  if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) std::fprintf(stderr, "fahrsim: the off-screen picture of %d×%d is not complete\n", width, height);
+  if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) std::fprintf(stderr, "%s: the off-screen picture of %d×%d is not complete\n", PE_LOG_TAG, width, height);
 }
 
 }  // namespace
@@ -106,7 +107,7 @@ bool createContext(const std::string&, int width, int height, const ContextOptio
   if (h.display == EGL_NO_DISPLAY) h.display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
   EGLint major = 0, minor = 0;
   if (h.display == EGL_NO_DISPLAY || !eglInitialize(h.display, &major, &minor)) {
-    std::fprintf(stderr, "fahrsim: no EGL display (no pictures)\n");
+    std::fprintf(stderr, "%s: no EGL display (no pictures)\n", PE_LOG_TAG);
     return false;
   }
   eglBindAPI(EGL_OPENGL_ES_API);
@@ -117,14 +118,14 @@ bool createContext(const std::string&, int width, int height, const ContextOptio
     // (a surfaceless display may have no pbuffer configuration: any configuration that draws with ES 3 will do)
     const EGLint any[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_NONE};
     if (!eglChooseConfig(h.display, any, &config, 1, &count) || count < 1) {
-      std::fprintf(stderr, "fahrsim: no OpenGL ES 3 configuration (no pictures)\n");
+      std::fprintf(stderr, "%s: no OpenGL ES 3 configuration (no pictures)\n", PE_LOG_TAG);
       return false;
     }
   }
   const EGLint contextAttribs[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
   h.context = eglCreateContext(h.display, config, EGL_NO_CONTEXT, contextAttribs);
   if (h.context == EGL_NO_CONTEXT) {
-    std::fprintf(stderr, "fahrsim: no OpenGL ES 3 context (no pictures)\n");
+    std::fprintf(stderr, "%s: no OpenGL ES 3 context (no pictures)\n", PE_LOG_TAG);
     return false;
   }
   // without a surface where the driver allows it, else a 1×1 pbuffer: the picture is our own framebuffer either way
@@ -132,7 +133,7 @@ bool createContext(const std::string&, int width, int height, const ContextOptio
     const EGLint pb[] = {EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE};
     h.surface = eglCreatePbufferSurface(h.display, config, pb);
     if (h.surface == EGL_NO_SURFACE || !eglMakeCurrent(h.display, h.surface, h.surface, h.context)) {
-      std::fprintf(stderr, "fahrsim: the OpenGL ES context cannot be made current (no pictures)\n");
+      std::fprintf(stderr, "%s: the OpenGL ES context cannot be made current (no pictures)\n", PE_LOG_TAG);
       return false;
     }
   }

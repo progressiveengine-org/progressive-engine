@@ -28,6 +28,7 @@
  *   (quad-preserving thinning + centroid scaling) from heavy opaque geometry (adaptive 3D
  *   vertex-grid clustering) and writes a clean single-node GLB 2.0 output.
  */
+#include "core/config.h"
 #include "engine/gltf.h"
 
 #include <algorithm>
@@ -1644,7 +1645,7 @@ Bytes decimateGlb(const Bytes& glb, size_t maxTriangles, std::string* why) {
   Json doc = Json::makeObject();
   Json asset = Json::makeObject();
   asset.set("version", Json("2.0"));
-  asset.set("generator", Json("DriveSim decimateGlb"));
+  asset.set("generator", Json(std::string(PE_GAME_NAME) + " decimateGlb"));
   doc.set("asset", std::move(asset));
   doc.set("scene", Json(0));
   Json scenes = Json::makeArray(), sc = Json::makeObject(), scNodes = Json::makeArray();

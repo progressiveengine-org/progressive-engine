@@ -136,7 +136,7 @@ std::unique_ptr<NetStream> appleSecureStream(const std::string& host, const std:
   nw_release(endpoint);
   nw_release(params);
   if (!c->conn) return nullptr;
-  c->queue = dispatch_queue_create("org.drivesim.wss", DISPATCH_QUEUE_SERIAL);
+  c->queue = dispatch_queue_create("org.progressiveengine.wss", DISPATCH_QUEUE_SERIAL);
   nw_connection_set_queue(c->conn, c->queue);
   std::shared_ptr<State> st = c->st;
   nw_connection_set_state_changed_handler(c->conn, ^(nw_connection_state_t state, nw_error_t) {

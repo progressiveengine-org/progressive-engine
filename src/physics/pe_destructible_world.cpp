@@ -1759,11 +1759,11 @@ ProvingStreetScenario parseProvingStreetScenario(std::string_view name) noexcept
   return ProvingStreetScenario::ComfortSignGauntlet;
 }
 
-BaunatalProvingStreet3DSolver::BaunatalProvingStreet3DSolver(const ProvingStreetConfig& cfg) {
+ProvingStreet3DSolver::ProvingStreet3DSolver(const ProvingStreetConfig& cfg) {
   configure(cfg);
 }
 
-void BaunatalProvingStreet3DSolver::configure(const ProvingStreetConfig& cfg) {
+void ProvingStreet3DSolver::configure(const ProvingStreetConfig& cfg) {
   cfg_ = cfg;
   cfg_.speed_kmh = std::clamp(cfg_.speed_kmh, 12.0, 115.0);
   cfg_.steel_grade_mpa = std::clamp(cfg_.steel_grade_mpa, 180.0, 460.0);
@@ -1771,7 +1771,7 @@ void BaunatalProvingStreet3DSolver::configure(const ProvingStreetConfig& cfg) {
   armIntact();
 }
 
-void BaunatalProvingStreet3DSolver::buildBaunatalStreet() {
+void ProvingStreet3DSolver::buildProvingStreet() {
   world_.clear();
   world_.setDefaultGroundY(0.0);
   world_.setSteelGradeMpa(cfg_.steel_grade_mpa);
@@ -1851,13 +1851,13 @@ void BaunatalProvingStreet3DSolver::buildBaunatalStreet() {
   }
 }
 
-void BaunatalProvingStreet3DSolver::armIntact() {
+void ProvingStreet3DSolver::armIntact() {
   time_s_ = 0.0;
   veh_omega_y_ = veh_vpitch_ = veh_vroll_ = veh_vheave_ = 0.0;
   dents_.clear();
   last_audio_.clear();
 
-  buildBaunatalStreet();
+  buildProvingStreet();
 
   double hw = 0.94, hl = 2.35, vh = 1.62;
   if (cfg_.vehicle_kind == 1) {
@@ -1912,13 +1912,13 @@ void BaunatalProvingStreet3DSolver::armIntact() {
   summary_.outcome = "ARMED";
 }
 
-void BaunatalProvingStreet3DSolver::launch() {
+void ProvingStreet3DSolver::launch() {
   if (summary_.impacted || time_s_ > 0.1) armIntact();
   summary_.launched = true;
   summary_.outcome = "DRIVING PROVING STREET";
 }
 
-void BaunatalProvingStreet3DSolver::addDent(double lx, double ly, double lz, double depth_m) {
+void ProvingStreet3DSolver::addDent(double lx, double ly, double lz, double depth_m) {
   const double d_c = std::clamp(depth_m, 0.006, 0.24);
   for (auto& d : dents_) {
     if (std::hypot(d.local_x - lx, d.local_z - lz) < 0.28) {
@@ -1933,7 +1933,7 @@ void BaunatalProvingStreet3DSolver::addDent(double lx, double ly, double lz, dou
   }
 }
 
-ProvingStreetSummary BaunatalProvingStreet3DSolver::step(double dt_s) {
+ProvingStreetSummary ProvingStreet3DSolver::step(double dt_s) {
   const double clamped = std::clamp(dt_s, 0.0, 0.035);
   if (summary_.launched && clamped > 0.0) {
     time_s_ += clamped;
@@ -2040,7 +2040,7 @@ ProvingStreetSummary BaunatalProvingStreet3DSolver::step(double dt_s) {
   return summary_;
 }
 
-std::string BaunatalProvingStreet3DSolver::statusJson() const {
+std::string ProvingStreet3DSolver::statusJson() const {
   const auto& ws = summary_.world_stats;
   std::ostringstream os;
   os << std::fixed << std::setprecision(2);

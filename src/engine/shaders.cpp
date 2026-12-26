@@ -32,6 +32,7 @@
  *   `linkProgram()` -> `attributeLocations()`, `customAttributes()`;
  *   `useGeometry()` -> `attributeLocation()`.
  */
+#include "core/config.h"
 #include "engine/shaders.h"
 
 #include <algorithm>
@@ -187,7 +188,7 @@ std::string applyPatch(std::string source, ShaderPatch::Stage stage, const Shade
       std::string id = patch->key + "|" + needle;
       if (!told[id]) {
         told[id] = true;
-        std::fprintf(stderr, "fahrsim: a shader patch (%s) found no \"%s\" in the %s shader\n", patch->key.c_str(), needle.c_str(),
+        std::fprintf(stderr, "%s: a shader patch (%s) found no \"%s\" in the %s shader\n", PE_LOG_TAG, patch->key.c_str(), needle.c_str(),
                      stage == ShaderPatch::Vertex ? "vertex" : "fragment");
       }
       continue;
@@ -289,7 +290,7 @@ std::string resolveIncludes(const std::string& source) {
             out += resolveIncludes(src);
             out.append(source, close + 1, end - close - 1);
             done = true;
-          } else std::fprintf(stderr, "fahrsim: no shader chunk <%s>\n", name.c_str());
+          } else std::fprintf(stderr, "%s: no shader chunk <%s>\n", PE_LOG_TAG, name.c_str());
         }
       }
     }

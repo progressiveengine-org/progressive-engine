@@ -8,6 +8,7 @@
  * on a background ALooper thread at the requested rate (1..100 Hz) and posts fused
  * ImuSample snapshots back to the main thread via plat::native::post().
  */
+#include "core/config.h"
 #include "platform/sdl/sdl_host.h"
 
 #if defined(__ANDROID__)
@@ -57,7 +58,7 @@ void quatToEulerDeg(double qx, double qy, double qz, double qw, double& pitchDeg
 
 ASensorManager* acquireSensorManager() {
 #if __ANDROID_API__ >= 26
-  if (ASensorManager* mgr = ASensorManager_getInstanceForPackage("org.drivesim.app")) return mgr;
+  if (ASensorManager* mgr = ASensorManager_getInstanceForPackage(PE_ANDROID_PACKAGE)) return mgr;
 #endif
 #if defined(__clang__)
 #pragma clang diagnostic push

@@ -79,7 +79,7 @@ bool thrown(JNIEnv* env, const char* what) {
   if (!env->ExceptionCheck()) return false;
   env->ExceptionDescribe();
   env->ExceptionClear();
-  std::fprintf(stderr, "fahrsim-sdl: files: %s went wrong (Java's exception above)\n", what);
+  std::fprintf(stderr, "%s-sdl: files: %s went wrong (Java's exception above)\n", PE_LOG_TAG, what);
   return true;
 }
 
@@ -277,7 +277,7 @@ void saveDialog(const plat::native::SavedFile& f, std::function<void(const std::
         std::string written;
         if (!list) {
           // (no dialog here – no portal, no zenity: into the Downloads folder, as a browser does)
-          std::fprintf(stderr, "fahrsim-sdl: no save dialog (%s)\n", SDL_GetError());
+          std::fprintf(stderr, "%s-sdl: no save dialog (%s)\n", PE_LOG_TAG, SDL_GetError());
 #if !defined(SDL_PLATFORM_ANDROID)
           if (const char* d = SDL_GetUserFolder(SDL_FOLDER_DOWNLOADS)) {
             const std::string path = std::string(d) + "/" + plainName(p->file.name);
@@ -287,7 +287,7 @@ void saveDialog(const plat::native::SavedFile& f, std::function<void(const std::
         } else if (list[0]) {
           if (writeTo(list[0], p->file.bytes)) written = list[0];
         }
-        std::printf("fahrsim-sdl: %s %s\n", written.empty() ? "not saved:" : "saved", written.empty() ? p->file.name.c_str() : written.c_str());
+        std::printf("%s-sdl: %s %s\n", PE_LOG_TAG, written.empty() ? "not saved:" : "saved", written.empty() ? p->file.name.c_str() : written.c_str());
         if (p->then) p->then(written);
       },
       pending, nullptr, pattern == "*" ? nullptr : filters, pattern == "*" ? 0 : 1, start.empty() ? nullptr : start.c_str());
@@ -336,10 +336,10 @@ void installFiles() {
 #endif
       f.name = std::filesystem::path(path).filename().string();
     if (!plat::native::readFile(path, f.bytes)) {
-      std::fprintf(stderr, "fahrsim-sdl: the file chosen could not be read: %s\n", path.c_str());
+      std::fprintf(stderr, "%s-sdl: the file chosen could not be read: %s\n", PE_LOG_TAG, path.c_str());
       co_return std::nullopt;
     }
-    std::printf("fahrsim-sdl: chosen %s (%zu bytes)\n", f.name.c_str(), f.bytes.size());
+    std::printf("%s-sdl: chosen %s (%zu bytes)\n", PE_LOG_TAG, f.name.c_str(), f.bytes.size());
     co_return f;
   };
 
@@ -383,7 +383,7 @@ void installFiles() {
 #if defined(SDL_PLATFORM_ANDROID)
     const std::string at = intoDownloads(f);
     if (!at.empty()) {
-      std::printf("fahrsim-sdl: saved %s (Downloads/%s: %s)\n", f.name.c_str(), PE_GAME_NAME, at.c_str());
+      std::printf("%s-sdl: saved %s (Downloads/%s: %s)\n", PE_LOG_TAG, f.name.c_str(), PE_GAME_NAME, at.c_str());
       return true;
     }
 #endif
@@ -395,7 +395,7 @@ void installFiles() {
   plat::native::shareHook = [](const plat::native::SavedFile& f) {
     const std::string at = intoDownloads(f);
     if (!at.empty()) {
-      std::printf("fahrsim-sdl: shared %s (%s)\n", f.name.c_str(), at.c_str());
+      std::printf("%s-sdl: shared %s (%s)\n", PE_LOG_TAG, f.name.c_str(), at.c_str());
       return shareAddress(at, f.mime, f.name);
     }
     // (before Android 10: saved where the user says, then shared from there)

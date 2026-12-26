@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+#include "core/config.h"
 #include "core/task.h"
 
 #include <cstdio>
@@ -11,9 +12,9 @@ void taskFailedUnobserved(std::exception_ptr e) {
   try {
     if (e) std::rethrow_exception(e);
   } catch (const std::exception& ex) {
-    std::fprintf(stderr, "fahrsim: uncaught in a task: %s\n", ex.what());
+    std::fprintf(stderr, "%s: uncaught in a task: %s\n", PE_LOG_TAG, ex.what());
   } catch (...) {
-    std::fprintf(stderr, "fahrsim: uncaught in a task\n");
+    std::fprintf(stderr, "%s: uncaught in a task\n", PE_LOG_TAG);
   }
 }
 

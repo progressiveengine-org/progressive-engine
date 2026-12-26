@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+#include "core/config.h"
 #include "geo/gpstracker.h"
 
 #include <algorithm>
@@ -1824,11 +1825,11 @@ std::optional<GpsTrackRecord> RealWorldNavigator::fromGpx(
 
 GpxDocument RealWorldNavigator::toGpx(const GpsTrackRecord& rec) {
   GpxDocument doc;
-  doc.name = rec.title.empty() ? "DriveSim GPS Track" : rec.title;
+  doc.name = rec.title.empty() ? (std::string(PE_GAME_NAME) + " GPS Track") : rec.title;
   char desc[160];
   std::snprintf(desc, sizeof(desc),
-                "DriveSim 3.0.9 GPS track (%s) - %.2f km, %d GPS points, %d IMU samples",
-                rec.transport.c_str(), rec.distanceM * 0.001,
+                "%s GPS track (%s) - %.2f km, %d GPS points, %d IMU samples",
+                PE_GAME_NAME, rec.transport.c_str(), rec.distanceM * 0.001,
                 static_cast<int>(rec.points.size()),
                 std::max(rec.totalImuSamples, static_cast<int>(rec.imuLog.size())));
   doc.desc = desc;

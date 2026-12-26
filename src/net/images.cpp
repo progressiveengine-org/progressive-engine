@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Origin: src/net/images.ts @ v1.7.7
+#include "core/config.h"
 #include "net/images.h"
 
 #include <algorithm>
@@ -195,7 +196,7 @@ Task<std::optional<ServerImage>> uploadImage(ServerClient& c, Bytes file, std::s
   parts.push_back({"file", name.empty() ? "image" : name, type, std::move(file)});
   if (!thumb.empty()) parts.push_back({"thumb", "thumb.jpg", "image/jpeg", std::move(thumb)});
   // (a boundary that the bytes are most unlikely to hold)
-  std::string boundary = "----fahrsim";
+  std::string boundary = std::string("----") + PE_LOG_TAG;
   std::random_device rd;
   for (int i = 0; i < 24; i++) boundary += "0123456789abcdefghijklmnopqrstuvwxyz"[rd() % 36];
   RequestOptions o;

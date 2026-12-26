@@ -12,6 +12,7 @@
 #include <thread>
 
 #include "platform/json.h"
+#include "core/config.h"
 #include "platform/native/native.h"
 #include "platform/native/netstream.h"
 #include "platform/websocket.h"
@@ -21,7 +22,7 @@ namespace fs::plat::native {
 namespace {
 
 void say(const std::string& text) {
-  std::printf("fahrsim-sdl: net-check: %s\n", text.c_str());
+  std::printf("%s-sdl: net-check: %s\n", PE_LOG_TAG, text.c_str());
   std::fflush(stdout);
 }
 

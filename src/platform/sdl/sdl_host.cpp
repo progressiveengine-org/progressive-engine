@@ -616,7 +616,7 @@ GLuint shader(GLenum kind, const char* src) {
   if (!ok) {
     char log[1024] = {0};
     glGetShaderInfoLog(s, sizeof log, nullptr, log);
-    std::fprintf(stderr, "fahrsim-sdl: the overlay's shader: %s\n", log);
+    std::fprintf(stderr, "%s-sdl: the overlay's shader: %s\n", PE_LOG_TAG, log);
   }
   return s;
 }
@@ -1247,7 +1247,7 @@ bool open(const Options& options, std::string* why) {
     SDL_AudioSpec spec{SDL_AUDIO_F32, 2, static_cast<int>(h.audioRate)};
     h.audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
     if (h.audio) SDL_ResumeAudioStreamDevice(h.audio);
-    else std::fprintf(stderr, "fahrsim-sdl: no sound (%s)\n", SDL_GetError());
+    else std::fprintf(stderr, "%s-sdl: no sound (%s)\n", PE_LOG_TAG, SDL_GetError());
   }
   sized(false);
   sdlGpuUnderlaySupported = true;
