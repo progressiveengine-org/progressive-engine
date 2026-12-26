@@ -170,8 +170,8 @@ int main() {
     railing.size_x = 2.4; railing.size_y = 1.05; railing.size_z = 0.12;
     railing.has_red_white_stripes = true;
     const int rid = w.addFromGlbDescriptor(railing);
-    check(w.objects()[static_cast<std::size_t>(rid)].kind == DestructibleKind::ZobUmlaufsperreRailing,
-          "Red/white barrier GLB must auto-classify as ZobUmlaufsperreRailing");
+    check(w.objects()[static_cast<std::size_t>(rid)].kind == DestructibleKind::ZobUmlaufsperre,
+          "Red/white barrier GLB must auto-classify as ZobUmlaufsperre");
   }
 
   std::printf("[PASS] pe_destructible_world_test: PE 0.3.0 Unified DestructibleWorld3D verified!\n");
