@@ -9,7 +9,7 @@
 #     add_subdirectory(external/progressive-engine)
 #
 cmake_minimum_required(VERSION 3.20)
-project(progressive-engine VERSION 0.2.0 LANGUAGES CXX C)
+project(progressive-engine VERSION 0.3.0 LANGUAGES CXX C)
 
 if(ANDROID)
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
