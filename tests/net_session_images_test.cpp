@@ -75,7 +75,8 @@ void testImagesHelpers() {
   assert(img.has_value());
   assert(img->id == "img1" && near(img->lat, 51.25) && near(img->lon, 9.41) && img->visibility == "public");
 
-  ServerClient client("https://example.test");
+  ServerClient client;
+  client.setServer("https://example.test");
   ImageCache cache(client);
   cache.add(*img);
   assert(cache.get("img1") != nullptr);
