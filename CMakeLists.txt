@@ -371,6 +371,7 @@ if(PE_TESTS)
     pe_destructible_world_test
     pe_glass_fracture_test
     pe_jbeam_test
+    pe_sim_physics_test
     sierra_water_test
     sierra_boats_test
     sierra_water_gpu_test
