@@ -96,7 +96,7 @@ void testJsonParserAndUnicode() {
 }
 
 void testRuntimeRegistrationAndFormatting() {
-  OK(i18n::registerDict("en", R"({"name.sub":"3D Engine","key.Space":"Space","key.Enter":"Enter","key.Shift":"Shift","key.Escape":"Esc","greet":"Hello {who}, distance {d} m","press":"Press [[KeyZ]] and [[Space]]","tbGas":"Throttle (hold)","drive":"Use [[KeyW]]","onlyEn":"Fallback text"})"),
+  OK(i18n::registerDict("en", R"JSON({"name.sub":"3D Engine","key.Space":"Space","key.Enter":"Enter","key.Shift":"Shift","key.Escape":"Esc","greet":"Hello {who}, distance {d} m","press":"Press [[KeyZ]] and [[Space]]","tbGas":"Throttle (hold)","drive":"Use [[KeyW]]","onlyEn":"Fallback text"})JSON"),
      "registerDict updates en");
   i18n::registerText("de", "greet", "Hallo {who}, Distanz {d} m");
   i18n::registerText("de", "press", "Drücke [[KeyZ]] und [[Space]]");
