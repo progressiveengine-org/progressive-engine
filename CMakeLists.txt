@@ -82,7 +82,8 @@ if(PE_WASM)
     "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/net/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/worldedit/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/*.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/physics/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/water/*.cpp")
   list(FILTER PE_WASM_SOURCES EXCLUDE REGEX "/src/platform/(native|sdl)/")
   if(PE_I18N_BUILTIN_CPP)
     list(FILTER PE_WASM_SOURCES EXCLUDE REGEX "/src/i18n/builtin_default\\.cpp$")
@@ -213,7 +214,7 @@ endif()
 
 # Core engine layer libraries.
 set(PE_LAYERS "")
-foreach(layer core platform engine i18n audio input spatial net worldedit physics)
+foreach(layer core platform engine i18n audio input spatial net worldedit physics water)
   file(GLOB_RECURSE layer_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/${layer}/*.cpp")
   if(layer STREQUAL "platform")
     list(FILTER layer_sources EXCLUDE REGEX "/src/platform/(web|sdl)/")
@@ -248,6 +249,7 @@ target_link_libraries(pe_spatial PUBLIC pe_core pe_engine)
 target_link_libraries(pe_net PUBLIC pe_core pe_platform)
 target_link_libraries(pe_worldedit PUBLIC pe_core pe_platform pe_engine pe_spatial)
 target_link_libraries(pe_physics PUBLIC pe_core)
+target_link_libraries(pe_water PUBLIC pe_core pe_platform pe_engine)
 if(WIN32)
   target_link_libraries(pe_net PUBLIC ws2_32)
 endif()
@@ -360,7 +362,10 @@ if(PE_TESTS)
     renderer_perf_test
     lighting_gi_test
     pe_destructible_world_test
-    pe_glass_fracture_test)
+    pe_glass_fracture_test
+    sierra_water_test
+    sierra_boats_test
+    sierra_water_gpu_test)
   foreach(t ${PE_TEST_TARGETS})
     add_executable(${t} "${CMAKE_CURRENT_SOURCE_DIR}/tests/${t}.cpp")
     target_compile_definitions(${t} PRIVATE "FS_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
