@@ -356,6 +356,8 @@ if(PE_TESTS)
     cover_probe_test
     vertical_traversal_test
     atmosphere_test
+    sky_test
+    skinmat_test
     weather_test
     biomes_test
     surface_fx_test

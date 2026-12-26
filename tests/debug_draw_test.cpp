@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "engine/debug_draw.h"
+#include "engine/debugdraw.h"
 
 using namespace fs;
 
@@ -235,6 +236,61 @@ void testGuards() {
   assert(dd.solidSegmentCount() == 3u * 6u);
 }
 
+void testLayeredDebugDraw() {
+  DebugDraw dd;
+  assert(!dd.visible());
+  assert(dd.vertexCount() == 0u);
+  assert(dd.segmentCount() == 0u);
+
+  DebugDrawData data;
+  data.hasVehicle = true;
+  data.vehicleX = 10.0;
+  data.vehicleY = 1.0;
+  data.vehicleZ = -5.0;
+  data.hasWheels = true;
+  for (int i = 0; i < 4; ++i) {
+    data.wheels[i] = DebugWheel{10.0 + (i % 2 ? 0.8 : -0.8), 0.32, -5.0 + (i < 2 ? -1.3 : 1.3), 0.32, true};
+  }
+  data.jbeamNodes = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}};
+  data.jbeamBeams = {{0, 1, 0}, {1, 2, 1}, {2, 0, 2}};
+  data.traffic.push_back(DebugVehicleBox{25.0, 0.0, 10.0, 0.2, 4.4, 1.8, 1.45, 0.0, 0.0, -5.0});
+  data.pedestrians.push_back(DebugPedCylinder{5.0, 0.0, 2.0, 0.5, 0.32, 1.75});
+  data.colliders.push_back(DebugColliderPrim{0, 0.0, 0.0, 0.0, 5.0, 0.0, 0.1, 2.5});
+  data.colliders.push_back(DebugColliderPrim{1, 3.0, 0.0, 4.0, 3.0, 4.0, 0.25, 3.0});
+  data.roadLines.push_back(DebugPolyline{{Vector3(0, 0, 0), Vector3(0, 0, -10), Vector3(10, 0, -10)}, false});
+  data.hasSun = true;
+  data.sunOrigin = Vector3(10.0, 4.0, -5.0);
+  data.sunDir = Vector3(0.4, 0.7, 0.3);
+
+  DebugDrawFlags flags;
+  flags.master = false;
+  dd.update(data, flags);
+  assert(!dd.visible());
+  assert(dd.segmentCount() == 0u);
+
+  flags.master = true;
+  flags.xray = false;
+  dd.update(data, flags);
+  assert(dd.visible());
+  assert(dd.segmentCount() > 30u);
+  assert(dd.layerCounts().vehicleObb > 0u);
+  assert(dd.layerCounts().wheels > 0u);
+  assert(dd.layerCounts().jBeam > 0u);
+  assert(dd.layerCounts().traffic > 0u);
+  assert(dd.layerCounts().pedestrians > 0u);
+  assert(dd.layerCounts().scenery > 0u);
+  assert(dd.layerCounts().roadLines > 0u);
+  assert(dd.layerCounts().sunLight > 0u);
+
+  flags.xray = true;
+  dd.update(data, flags);
+  assert(dd.visible());
+
+  dd.clear();
+  assert(!dd.visible());
+  assert(dd.segmentCount() == 0u);
+}
+
 }  // namespace
 
 int main() {
@@ -242,6 +298,7 @@ int main() {
   testSceneAndToggle();
   testPrimitivesAndFlush();
   testGuards();
+  testLayeredDebugDraw();
   std::printf("debug_draw: all checks passed\n");
   return 0;
 }
