@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "core/config.h"
 #include "platform/dom.h"
@@ -33,8 +34,8 @@
 namespace fs::sdl {
 
 struct Options {
-  /** the window's name until the game says its own in the player's language (setTitle) */
-  std::string title = std::string(PE_GAME_NAME) == "DriveSim" ? "DriveSim: Your Streets" : std::string(PE_GAME_NAME);
+  /** the window's name until the app sets its localized title (`setTitle`) */
+  std::string title = PE_APP_TITLE;
   /** the window's size (points) */
   int width = 1280, height = 720;
   /** wait for the screen's refresh before each picture */
@@ -99,5 +100,14 @@ plat::Response androidFetch(const plat::Request& request);
  * host name checked by the platform (android_tls.cpp – for plat::native::setSecureStreams).
  */
 std::unique_ptr<plat::native::NetStream> androidSecureStream(const std::string& host, const std::string& port, int ms);
+
+/** Resolve a sibling directory next to the executable (e.g. packaged `web/` or `fonts/`), or `""`. */
+std::string besideProgram(const char* name, const char* mustHave);
+/** Query OS preferred locale tags (e.g. `{"de-DE", "de", "en"}`), falling back to `fallback`. */
+std::vector<std::string> deviceLanguages(const std::vector<std::string>& fallback = {"en"});
+/** Mount SDL3 Android APK assets (`fonts/`, `SDL_LoadFile`), HTTP, and TLS providers. */
+void installAndroidPlatform(const char* fontDir = "fonts");
+/** Mount persistent `localStorage.txt` and `blobs/` under `SDL_GetPrefPath(org, app)`. */
+void installStorage(const char* org, const char* app);
 
 }  // namespace fs::sdl

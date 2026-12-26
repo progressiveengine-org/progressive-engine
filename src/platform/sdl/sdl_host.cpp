@@ -8,12 +8,14 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <map>
 #include <vector>
 
 #include "platform/frame.h"
 #include "platform/glhost.h"
 #include "platform/native/audio_native.h"
+#include "platform/native/canvas_fonts.h"
 #include "platform/native/canvas_native.h"
 #include "platform/native/dom_native.h"
 #include "platform/native/gl_native.h"
@@ -86,7 +88,7 @@ struct Host {
   /** the app is in the background (Android): no pictures until it comes back */
   bool background = false;
   /** application title used for SDL hints and confirmation dialogs */
-  std::string appTitle = std::string(PE_GAME_NAME) == "DriveSim" ? "DriveSim: Your Streets" : std::string(PE_GAME_NAME);
+  std::string appTitle = PE_APP_TITLE;
   /** guards against nested modal confirm loops */
   bool inConfirm = false;
 };
@@ -1526,6 +1528,55 @@ void close() {
   //  program and textures – handles of the context that has gone –, not the fingers or the background)
   plat::gl::native::forgetContext();
   h = Host();
+}
+
+std::string besideProgram(const char* name, const char* mustHave) {
+  const char* base = SDL_GetBasePath();
+  if (!base) return "";
+  const std::string dir = std::string(base) + name;
+  return std::filesystem::exists(dir + "/" + mustHave) ? dir : "";
+}
+
+std::vector<std::string> deviceLanguages(const std::vector<std::string>& fallback) {
+  std::vector<std::string> out;
+  int n = 0;
+  if (SDL_Locale** locales = SDL_GetPreferredLocales(&n)) {
+    for (int i = 0; i < n; i++) {
+      if (!locales[i] || !locales[i]->language) continue;
+      std::string l = locales[i]->language;
+      if (locales[i]->country) out.push_back(l + "-" + locales[i]->country);
+      out.push_back(l);
+    }
+    SDL_free(locales);
+  }
+  if (out.empty()) return fallback;
+  return out;
+}
+
+void installAndroidPlatform(const char* fontDir) {
+#if defined(SDL_PLATFORM_ANDROID)
+  plat::native::setFileReader([](const std::string& path, Bytes& out) {
+    size_t n = 0;
+    void* data = SDL_LoadFile(path.c_str(), &n);
+    if (!data) return false;
+    out.assign(static_cast<const uint8_t*>(data), static_cast<const uint8_t*>(data) + n);
+    SDL_free(data);
+    return true;
+  });
+  if (fontDir && *fontDir) canvasFonts::useFontDir(fontDir);
+  plat::native::setNetwork(sdl::androidFetch);
+  plat::native::setSecureStreams(sdl::androidSecureStream);
+#else
+  (void)fontDir;
+#endif
+}
+
+void installStorage(const char* org, const char* app) {
+  if (char* pref = SDL_GetPrefPath(org, app)) {
+    plat::native::keepLocalStorage(std::string(pref) + "localStorage.txt");
+    plat::native::keepBlobs(std::string(pref) + "blobs");
+    SDL_free(pref);
+  }
 }
 
 }  // namespace fs::sdl
