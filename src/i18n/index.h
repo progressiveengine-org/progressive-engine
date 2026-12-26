@@ -137,21 +137,18 @@ std::string formatUnit(double value, Unit unit, std::string_view lang, int digit
 /** Month and year of a point in time ("May 2023"). */
 std::string formatMonth(double time, std::string_view lang);
 
-std::string violationTitle(std::string_view id, std::string_view lang, const TrParams& data);
-std::string violationWhy(std::string_view id, std::string_view lang);
-
-/** The rule a fault refers to (the German citation, or a word where there is none). */
-std::string violationRef(std::string_view id, std::string_view lang);
-
-std::string lessonTitle(std::string_view id, std::string_view lang);
-std::string lessonIntro(std::string_view id, std::string_view lang);
-
 /** For the tests and tools: the texts of a language that has been loaded (nullptr: it has not). */
 const Dict* dictOf(std::string_view code);
 
 namespace i18n {
 /** Read the texts of a language from the JSON of its file (false: that is no object of texts). */
 bool parseDict(std::string_view json, Dict& out);
+/** Register or replace a language dictionary from a JSON object string at runtime. */
+bool registerDict(std::string code, std::string_view json);
+/** Insert or update a single translation entry for `code` at runtime. */
+void registerText(std::string_view code, std::string_view key, std::string value);
+/** Wrap a left-to-right token inside U+2066..U+2069 directional isolates for RTL sentences. */
+std::string ltrIsolate(std::string_view s);
 /**
  * The address of a file of texts beside the page: "fr.json" → <the page's folder>/lang/fr.json?v=<stamp>
  * (plat::locationBase() may end in the page's own name: the file lies beside it; the stamp

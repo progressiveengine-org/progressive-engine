@@ -1,21 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * What the program knows before any language is fetched – the tables of builtin.cpp, which
- * tools/i18n-export.mjs writes from the original's src/i18n (see there):
+ * Compile-time language table and built-in dictionaries for Progressive Engine's i18n module.
  *
- *   - the table LANGS of index.ts and the languages of EXAM_LANGS (exam/index.ts);
- *   - the stamp of the texts, which goes into the address of every language file that is
- *     fetched ("lang/fr.json?v=<stamp>"): a browser that still has the files of an earlier
- *     build never mixes them with this one's;
- *   - the texts that are part of the program: German and English (the original imports them
- *     at once – the loading screen and the messages of a failed start need words before any
- *     file has arrived) and the English words of the learning modes (EXAM_EN), each as the
- *     JSON of its file in web/lang.
+ * By default Progressive Engine compiles `src/i18n/builtin_default.cpp` (a minimal engine-only
+ * fallback dictionary plus the standard 28-locale metadata table). Host applications can either:
+ *   - set CMake cache variables `PE_I18N_BUILTIN_CPP` (+ optional `PE_I18N_INCLUDE_DIR`) to compile
+ *     their own application dictionary bundle directly into `pe_i18n`, OR
+ *   - register dictionaries at runtime via `fs::i18n::registerDict()` / `fs::i18n::registerText()`.
  *
- * All of it is constant data (no constructors run for it), so it may be asked for at any
- * time, also while the program starts.  For src/i18n itself: the game asks index.h.
- * (Nothing but <cstddef> is included here: builtin.cpp, with its half megabyte of texts, is
- * compiled in a moment.)
+ * All definitions are constant data (no static constructors), safe to query during early startup.
  */
 #pragma once
 
@@ -28,7 +21,7 @@ struct BuiltinLang {
   const char* name;
   const char* locale;
   bool rtl;
-  /** part of the program (no loader in LANGS) */
+  /** Compiled into the binary (true) vs fetched lazily on demand (false). */
   bool builtin;
 };
 
@@ -39,14 +32,10 @@ struct BuiltinText {
 };
 
 extern const char BUILTIN_STAMP[];
-/** the version of the original the texts were taken from ("1.7.7") */
 extern const char BUILTIN_SOURCE[];
 extern const BuiltinLang BUILTIN_LANGS[];
 extern const size_t BUILTIN_LANG_COUNT;
-extern const char* const BUILTIN_EXAM_LANGS[];
-extern const size_t BUILTIN_EXAM_LANG_COUNT;
 extern const BuiltinText BUILTIN_DICTS[];
 extern const size_t BUILTIN_DICT_COUNT;
-extern const BuiltinText BUILTIN_EXAM_EN;
 
 }  // namespace fs::i18n
