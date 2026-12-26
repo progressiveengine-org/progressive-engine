@@ -248,7 +248,7 @@ target_link_libraries(pe_i18n PUBLIC pe_core pe_platform)
 target_link_libraries(pe_audio PUBLIC pe_core pe_platform)
 target_link_libraries(pe_input PUBLIC pe_core pe_platform)
 target_link_libraries(pe_spatial PUBLIC pe_core pe_engine)
-target_link_libraries(pe_net PUBLIC pe_core pe_platform pe_i18n)
+target_link_libraries(pe_net PUBLIC pe_core pe_platform pe_i18n pe_reality)
 target_link_libraries(pe_worldedit PUBLIC pe_core pe_platform pe_engine pe_spatial)
 target_link_libraries(pe_physics PUBLIC pe_core)
 target_link_libraries(pe_water PUBLIC pe_core pe_platform pe_engine)
@@ -364,6 +364,7 @@ if(PE_TESTS)
     procedural_vfx_test
     debug_draw_test
     net_primitives_test
+    net_session_images_test
     worldedit_test
     renderer_perf_test
     lighting_gi_test
