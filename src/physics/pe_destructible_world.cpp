@@ -769,7 +769,7 @@ int DestructibleWorld3D::addFromGlbDescriptor(const GlbPropDescriptor& desc) {
                                desc.cx + c * hl, desc.cz + s * hl,
                                desc.ground_y, AnchorType::CastInConcrete);
   }
-  if (desc.is_long_barrier && horiz_span > 2.5 && desc.size_y <= 1.2) {
+  if ((desc.is_long_barrier || desc.has_red_white_stripes) && horiz_span >= 1.2 && desc.size_y <= 1.3) {
     const double hl = 0.5 * horiz_span;
     if (desc.has_red_white_stripes) {
       return addZobUmlaufsperreRun(desc.tile_key,
