@@ -42,7 +42,7 @@
 #include <string>
 #include <vector>
 
-#include "audio/siren.h"
+#include "audio/doppler.h"
 #include "platform/audio.h"
 
 namespace fs {

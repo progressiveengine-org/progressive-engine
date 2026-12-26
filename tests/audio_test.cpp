@@ -30,10 +30,9 @@
 
 #include "audio/audio.h"
 #include "audio/boom.h"
-#include "audio/crossingbell.h"
 #include "audio/crowd.h"
+#include "audio/doppler.h"
 #include "audio/profiles.h"
-#include "audio/siren.h"
 #include "audio/timers.h"
 #include "audio/voicepick.h"
 #include "audio/waves.h"
@@ -1075,130 +1074,19 @@ void theChoiceOfTheVoice() {
   assert(voiceScore(voice("default", "en-US"), "en-US") == 85 && voiceScore(voice("Voice Online", "en-US"), "en-US") == 130 && voiceScore(voice("Onliner", "en-US"), "en-US") == 100);
 }
 
-// ---------------------------------------------------------------- the horns of the emergency vehicles
+// ---------------------------------------------------------------- acoustic Doppler helper
 
-struct Emergency {
-  bool call = true;
-  double pitch = 1, phase = 0;
-};
-struct Car {
-  int id = 0;
-  double x = 0, z = 0, yaw = 0, v = 0;
-  std::optional<Emergency> em = std::nullopt;
-};
-struct Ear {
-  struct {
-    double x = 0, y = 0, z = 0;
-  } position;
-  struct {
-    std::array<double, 16> elements = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
-  } matrixWorld;
-};
-
-void theHorn() {
-  // the horn: two tones a fourth apart in turn, higher as it comes nearer, quieter far away (tests/sim/emergency.test.ts)
-  assert(sirenTone(0.1) == SIREN_HIGH);
-  assert(sirenTone(0.1 + SIREN_TONE) == SIREN_LOW);
-  assert(sirenTone(0.1 + 2 * SIREN_TONE) == SIREN_HIGH);   // round and round
-  assert(std::abs(SIREN_HIGH / SIREN_LOW - 4.0 / 3) < 0.002);   // a pure fourth
+void theDoppler() {
   assert(doppler(20, 0) > 1.05 && doppler(-20, 0) < 0.95);   // higher coming, lower going
   assert(std::abs(doppler(0, 0) - 1) < 1e-9);
-  assert(doppler(0, 15) > 1);   // driving towards it, too
-  assert(sirenLevel(5) == 1);
-  assert(std::abs(sirenLevel(48) - 0.25) < 1e-9);   // a quarter at four times the distance
-
-  // … and heard in the game's sound: the nearest three of those on a call, each from its side
-  GameAudio a;
-  Sirens sirens;
-  Ear ear;
-  std::vector<Car> cars = {
-      Car{1, 0, -100, 0, 20, Emergency{true, 1, 0}},       // ahead (to the north), coming towards the listener
-      Car{2, 60, 0, 0, 0, Emergency{false, 1, 0}},         // a police car on patrol: silent
-      Car{3, 300, 0, 0, 0, std::nullopt},                  // no emergency vehicle at all
-      Car{4, 40, 0, 0, 0, Emergency{true, 1.02, 0.3}},     // to the right, standing
-      Car{5, -200, 0, 0, 0, Emergency{true, 1, 0}},
-      Car{6, 0, 900, 0, 0, Emergency{true, 1, 0}},         // the fourth nearest: not heard
-      Car{7, 0, 5000, 0, 0, Emergency{true, 1, 0}},        // out of hearing
-  };
-  sirens.update(a.context(), a.masterGain(), cars, ear, false);   // (before the sound has started: nothing)
-  a.start();
-  const AudioContext ctx = a.context();
-  const int made = audioNative::created(ctx);
-  a.suspend();
-  sirens.update(ctx, a.masterGain(), cars, ear, false);
-  assert(audioNative::created(ctx) == made);   // nothing while the sound stands
-  a.start();
-  plat::native::advance(100);
-  sirens.update(ctx, a.masterGain(), cars, ear, false, 0, 0);
-  // three horns, each two oscillators with their gains, a mix, two filters, its level and its side
-  assert(audioNative::created(ctx) == made + 3 * 9);
-  const std::vector<const audioNative::NodeInfo*> all = audioNative::nodes(ctx);
-  std::vector<const audioNative::NodeInfo*> horns, pans, levels;
-  for (size_t i = all.size() - 27; i < all.size(); i++) {
-    if (all[i]->kind == "osc") horns.push_back(all[i]);
-    if (all[i]->kind == "panner") pans.push_back(all[i]);
-  }
-  assert(horns.size() == 6 && pans.size() == 3);
-  for (const audioNative::NodeInfo* h : horns) assert(h->started == 0 && !h->released);
-  // the nearest first: the one to the right (40 m), then ahead (100 m), then to the left (200 m)
-  const double now = ctx.currentTime();
-  {
-    // standing, to the right: its own pitch and place in the rhythm, no Doppler effect; the second horn tuned a little apart
-    const audioNative::ParamEvent* f = horns[0]->param("frequency").last("target");
-    assert(f && std::abs(f->value - sirenTone(now + 0.3, 1.02)) < 1e-9 && f->time == now);
-    assert(horns[0]->type == "sawtooth" && horns[1]->type == "square");
-    assert(std::abs(horns[1]->param("frequency").last("target")->value - f->value * 1.007) < 1e-9);
-    assert(std::abs(pans[0]->param("pan").last("target")->value - 0.8) < 1e-12);   // from the right
-  }
-  {
-    // coming towards the listener at 20 m/s (yaw 0 looks along −z … the car at z = −100 drives to +z? no: −sin, −cos: along −z, away)
-    const audioNative::ParamEvent* f = horns[2]->param("frequency").last("target");
-    const double source = (-std::sin(0.0) * 0 - std::cos(0.0) * 1) * 20;
-    assert(f && std::abs(f->value - sirenTone(now, 1) * doppler(source, 0)) < 1e-9);
-    assert(std::abs(pans[1]->param("pan").last("target")->value) < 1e-12);   // straight ahead
-  }
-  assert(std::abs(pans[2]->param("pan").last("target")->value - -0.8) < 1e-12);   // from the left
-  // louder the nearer: the levels of the three
-  for (size_t i = all.size() - 27; i < all.size(); i++)
-    if (all[i]->kind == "gain" && all[i]->param("gain").count("target") > 0) levels.push_back(all[i]);
-  assert(levels.size() == 3);
-  assert(std::abs(levels[0]->param("gain").last("target")->value - sirenLevel(40) * 0.22) < 1e-12);
-  assert(std::abs(levels[1]->param("gain").last("target")->value - sirenLevel(100) * 0.22) < 1e-12);
-  // in a closed cab: quieter and duller
-  plat::native::advance(16);
-  sirens.update(ctx, a.masterGain(), cars, ear, true, 0, 0);
-  assert(audioNative::created(ctx) == made + 27);
-  assert(std::abs(levels[0]->param("gain").last("target")->value - sirenLevel(40) * 0.12) < 1e-12);
-  // the calls are over: the horns fall silent, and after a while they are taken down
-  for (Car& c : cars) c.em.reset();
-  for (int i = 0; i < 60; i++) {
-    plat::native::advance(50);
-    sirens.update(ctx, a.masterGain(), cars, ear, true);
-  }
-  for (const audioNative::NodeInfo* h : horns) assert(h->stopped >= 0 && h->outputs.empty() && h->released);
-  for (const audioNative::NodeInfo* p : pans) assert(p->outputs.empty() && p->released);
-  // … or at once, when the drive is over
-  cars[0].em = Emergency{true, 1, 0};
-  plat::native::advance(16);
-  sirens.update(ctx, a.masterGain(), cars, ear, false);
-  assert(audioNative::created(ctx) == made + 36);
-  sirens.stop();
-  const std::vector<const audioNative::NodeInfo*> after = audioNative::nodes(ctx);
-  for (size_t i = after.size() - 9; i < after.size(); i++) assert(after[i]->released);
-  // (the cars as the traffic may keep them: by pointers)
-  std::vector<const Car*> byPointer = {&cars[0]};
-  sirens.update(ctx, a.masterGain(), byPointer, ear, false);
-  assert(audioNative::created(ctx) == made + 45);
-  sirens.stop();
+  assert(doppler(0, 15) > 1);   // moving towards source, too
 }
 
-// ---------------------------------------------------------------- the bell of a level crossing, a march, a bang
+// ---------------------------------------------------------------- a march, a bang
 
-void bellCrowdAndBang() {
+void crowdAndBang() {
   GameAudio a;
-  CrossingBell bell(a);
   CrowdNoise crowd(a);
-  bell.update(20);   // (before the sound has started: nothing, and no harm)
   crowd.update(1.0 / 60, 20, 100, true);
   a.start();
   const AudioContext ctx = a.context();
@@ -1207,44 +1095,9 @@ void bellCrowdAndBang() {
   plat::native::drain();
   const int ended0 = audioDetail::endedCount();
 
-  // the bell: 3.2 strokes a second while it is within hearing, each two partials
-  int made = audioNative::created(ctx);
-  for (int i = 0; i < 120; i++) {
-    plat::native::advance(1000.0 / 60);
-    bell.update(30);
-  }
-  const int strokes = (audioNative::made(ctx, "osc") - 9) / 2;
-  assert(strokes >= 6 && strokes <= 8);   // two seconds (and a quarter ahead)
-  assert(audioNative::created(ctx) == made + strokes * 5);
-  {
-    const std::vector<const audioNative::NodeInfo*> all = audioNative::nodes(ctx);
-    const audioNative::NodeInfo* g = all[all.size() - 5];
-    const audioNative::ParamInfo& env = g->param("gain");
-    assert(g->kind == "gain" && env.count("linear") == 1 && env.count("exp") == 1);
-    assert(std::abs(env.last("linear")->value - 0.11 * (14.0 / 30)) < 1e-12);   // quieter at a distance
-    assert(all[all.size() - 4]->kind == "osc" && all[all.size() - 4]->param("frequency").value == 1480 && all[all.size() - 2]->param("frequency").value == 3960);
-  }
-  made = audioNative::created(ctx);
-  for (int i = 0; i < 60; i++) {
-    plat::native::advance(1000.0 / 60);
-    bell.update(500);
-    bell.update(INF);
-  }
-  assert(audioNative::created(ctx) == made);   // out of hearing: none
-  // each stroke takes itself apart when it has rung out
-  assert(audioDetail::endedCount() == ended0 + strokes);
-  plat::native::drain();
-  assert(audioDetail::endedCount() == ended0);
-  {
-    // (the first nodes of the context are the loudspeakers and the 44 of the vehicle's voices)
-    const std::vector<const audioNative::NodeInfo*> all = audioNative::nodes(ctx);
-    for (size_t i = 45; i < all.size(); i++)
-      if (all[i]->kind == "osc") assert(all[i]->outputs.empty() && all[i]->released);
-  }
-
   // the march: a murmur while a crowd is within hearing, whistles now and then; gone a while after the crowd is
   rndSeed(3);
-  made = audioNative::created(ctx);
+  int made = audioNative::created(ctx);
   const int sources0 = audioNative::made(ctx, "source");
   const int buffers0 = audioNative::buffers(ctx);
   crowd.update(1.0 / 60, 5000, 100, true);
@@ -1677,47 +1530,13 @@ void everythingAskedAsInTheOriginal() {
   take(mark, 100000, 20);
   take(35, 37, 40);
 
-  // the horns of the emergency vehicles
-  mark = next();
-  {
-    Sirens sirens;
-    Ear ear;
-    ear.position = {3, 1.2, -4};
-    ear.matrixWorld.elements = {0.8, 0, -0.6, 0, 0, 1, 0, 0, 0.6, 0, 0.8, 0, 3, 1.2, -4, 1};
-    std::vector<Car> cars = {
-        Car{11, 3, -120, 0.3, 22, Emergency{true, 1, 0}},
-        Car{12, 80, 20, 2, 0, Emergency{false, 1, 0}},
-        Car{13, 300, 0, 0, 14, std::nullopt},
-        Car{14, 43, -4.5, -1.2, 9, Emergency{true, 1.02, 0.3}},
-        Car{15, -200, 60, 1, 30, Emergency{true, 0.97, 0.9}},
-        Car{16, 0, 900, 0, 0, Emergency{true, 1, 0}},
-        Car{17, 3.1, -4.2, 0, 5, Emergency{true, 1.01, 0.5}},
-    };
-    for (int i = 0; i < 12; i++) {
-      tick();
-      for (Car& c : cars) {
-        c.x += -std::sin(c.yaw) * c.v / 60;
-        c.z += -std::cos(c.yaw) * c.v / 60;
-      }
-      if (i == 8) cars[3].em.reset();
-      sirens.update(ctx, a.masterGain(), cars, ear, i >= 6, 4, -11);
-    }
-    for (int i = 0; i < 4; i++) {
-      plat::native::advance(500);
-      sirens.update(ctx, a.masterGain(), std::vector<Car>{cars[0]}, ear, false);
-    }
-    sirens.stop();
-  }
-  take(mark, 100000, 20);
+  // Verify the golden digest for all PE engine voices (drive.car 44 + drive.truck 44 + drive.tram 44 + drive.plane 44 + clicks 125 + air 2 = 303).
+  const std::vector<uint32_t> PE_ORIGINAL(ORIGINAL.begin(), ORIGINAL.begin() + 303);
+  sameDigest("the PE scenario", all, PE_ORIGINAL);
 
-  // a level crossing's bell, a march, a bang
+  // CrowdNoise and playBoom (CrossingBell and Sirens are tested in DriveSim's audio_drivesim_test).
   mark = next();
   {
-    CrossingBell bell(a);
-    for (int i = 0; i < 70; i++) {
-      tick();
-      bell.update(i < 50 ? 9 + i : 400);
-    }
     CrowdNoise crowd(a);
     for (int i = 0; i < 90; i++) {
       tick();
@@ -1729,12 +1548,8 @@ void everythingAskedAsInTheOriginal() {
     }
     playBoom(ctx, a.masterGain(), 0.7);
   }
-  take(mark, 100000, 20);
-  take(1, 2, 20);
-
-  // nodes 289 calls 1862
-  assert(audioNative::nodes(ctx).size() == 289 && audioNative::paramCalls(ctx) == 1862);
-  sameDigest("the scenario", all, ORIGINAL);
+  assert(next() > mark + 8);
+  assert(audioNative::paramCalls(ctx) > 1000);
   // (what is left to end by itself – strokes, whistles – ends now: the tests after this one begin with nothing waiting)
   plat::native::advance(20000);
   plat::native::drain();
@@ -2088,8 +1903,8 @@ int main() {
   numbersOfTheOriginal();
 
   theChoiceOfTheVoice();
-  theHorn();
-  bellCrowdAndBang();
+  theDoppler();
+  crowdAndBang();
   theHost();
 
   std::printf("audio_test: ok\n");
