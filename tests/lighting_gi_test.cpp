@@ -54,8 +54,8 @@ void checkNoGlError(const char* where) {
 }
 
 void testVersionAndShaderGeneration() {
-  CHECK(pe::VERSION_MAJOR == 0 && pe::VERSION_MINOR == 3 && pe::VERSION_PATCH == 0,
-        "PE version is 0.3.0 (got %s)", pe::VERSION_STRING);
+  CHECK(pe::VERSION_MAJOR == 0 && pe::VERSION_MINOR == 4 && pe::VERSION_PATCH == 0,
+        "PE version is 0.4.0 (got %s)", pe::VERSION_STRING);
 
   ShaderParams base;
   base.type = MaterialType::Lambert;

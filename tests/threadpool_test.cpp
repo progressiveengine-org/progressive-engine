@@ -34,8 +34,8 @@ static void check(bool ok, const char* what) {
 }
 
 int main() {
-  check(std::strcmp(PE_VERSION_STRING, "0.3.0") == 0, "PE_VERSION_STRING is 0.3.0");
-  check(pe::VERSION_MAJOR == 0 && pe::VERSION_MINOR == 3 && pe::VERSION_PATCH == 0, "numeric version matches 0.3.0");
+  check(std::strcmp(PE_VERSION_STRING, "0.4.0") == 0, "PE_VERSION_STRING is 0.4.0");
+  check(pe::VERSION_MAJOR == 0 && pe::VERSION_MINOR == 4 && pe::VERSION_PATCH == 0, "numeric version matches 0.4.0");
 
   ThreadPool& pool = ThreadPool::get();
   const int workers = pool.workers();

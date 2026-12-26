@@ -3,9 +3,9 @@
 #pragma once
 
 #define PE_VERSION_MAJOR 0
-#define PE_VERSION_MINOR 3
+#define PE_VERSION_MINOR 4
 #define PE_VERSION_PATCH 0
-#define PE_VERSION_STRING "0.3.0"
+#define PE_VERSION_STRING "0.4.0"
 
 namespace fs::pe {
 
